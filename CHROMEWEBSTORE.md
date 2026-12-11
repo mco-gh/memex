@@ -1,0 +1,196 @@
+# Chrome Web Store Listing — Memex
+
+> Last Updated: 2026-12-11
+
+Everything to paste into the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole)
+(the same account as Starweight). Fields are in the order the dashboard asks for them.
+
+## Package
+
+Upload `dist/memex-chrome.zip`, built by `scripts/package-extension.sh`. It's the same
+file as the latest GitHub release.
+
+## Store Listing tab
+
+**Extension Name** (from the manifest): Memex
+
+**Short Description** (from the manifest, 123 of 132 characters):
+
+```
+Save articles to your own private library with tags and notes. Each night, Memex finds new articles like the ones you save.
+```
+
+**Detailed Description** (plain text; the store ignores markdown):
+
+```
+Memex is a reading library that learns what you like. Save any article in one click, find it again in seconds, and every morning get new articles that match what you've saved, from the sites you choose.
+
+Your library lives in a private GitHub repository in your own account. There's no Memex server and no Memex account, and nobody but you can see what you save.
+
+FEATURES
+• Add to Memex: save the page you're on from the toolbar button, the right-click menu (for a page or a link) or the Alt+Shift+M shortcut. Add tags and a note; selected text becomes the note.
+• Watch this site: one click adds the site to the list Memex checks every night.
+• Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
+• Discover: every night a job in your own GitHub account reads what's new on the sites you watch and suggests the articles closest in meaning to the ones you saved. Save a suggestion or wave it off, and tomorrow's picks learn from it.
+
+GETTING STARTED
+1. Open https://mco.dev/memex/ and follow the three steps: make your private library repo on GitHub from the template, make a key (a fine-grained access token for that one repo), and connect.
+2. In Memex's Settings, press "Copy code for the extension".
+3. Open this extension and paste the code. That's it.
+
+PRIVACY
+The extension reads a page only when you ask it to save it: its address, title, summary, site name and first paragraphs, and any text you've selected. It sends that only to GitHub, into your own private repository, using the token you created. Nothing goes to the developer, and there are no analytics, ads or trackers. Discovery runs inside your GitHub account, and its language model runs there too, so nothing you save is sent to an AI service. Privacy policy: https://mco.dev/memex/privacy.html
+
+PERMISSIONS
+• Active tab and scripting: read the page you're on, only when you press Add to Memex or choose it from the right-click menu.
+• Context menus: the "Add page to Memex", "Add link to Memex" and "Watch this site in Memex" menu items.
+• Storage: remembers your repository name, your access token and a copy of your library, on your computer.
+
+Named after the memex, the desk Vannevar Bush imagined in 1945's "As We May Think". Not affiliated with GitHub or with any other product called Memex.
+
+Help and source code: https://github.com/mco-gh/memex
+```
+
+**Category**: Productivity → Workflow & Planning (or Tools, if that suits better)
+
+**Language**: English
+
+**Graphic assets** (all in `store-assets/`; see "Regenerating the assets" below):
+
+| Asset | Dimensions | Status | File |
+|-------|-----------|--------|------|
+| Store icon | 128×128 PNG | ✅ Ready | `extension/icons/128.png` |
+| Screenshot 1 | 1280×800 | ✅ Ready | `store-assets/screenshot-1.jpg` (the popup, saving an article) |
+| Screenshot 2 | 1280×800 | ✅ Ready | `store-assets/screenshot-2.jpg` (the library) |
+| Screenshot 3 | 1280×800 | ✅ Ready | `store-assets/screenshot-3.jpg` (Discover) |
+| Small promo tile | 440×280 | ✅ Ready | `store-assets/promo-tile-440x280.jpg` |
+| Marquee promo tile | 1400×560 | Not made (optional, only used if Google features it) | |
+
+Screenshot notes: the popup in screenshot 1 is the real `popup.html`, run with a stand-in
+for the browser APIs and GitHub; the article and library are the made-up sample data from
+the app's demo (example.com links), not real publications.
+
+**Official URL**: none (needs a verified domain; optional)
+
+**Homepage URL**: https://mco.dev/memex/
+
+**Support URL**: https://github.com/mco-gh/memex/issues
+
+**Mature content**: No
+
+## Privacy tab
+
+**Single purpose**:
+
+```
+Saves the web page the user chooses (its address, title and opening text, with the user's tags and note) to the user's own Memex reading library, stored in a private GitHub repository the user owns.
+```
+
+**Permission justifications**:
+
+| Permission | Justification to paste |
+|------------|------------------------|
+| `activeTab` | When the user presses the toolbar button, the keyboard shortcut or a right-click menu item, the extension reads the current tab's address and title so it can save that page to the user's library. It has no access to any tab the user hasn't acted on. |
+| `scripting` | Together with activeTab, runs one function in the page the user chose to save, at that moment only, to read its title, summary, site name, preview image address and first few paragraphs (at most 1,200 characters) plus any text the user selected. Nothing is injected into pages otherwise. |
+| `contextMenus` | Adds three right-click items: "Add page to Memex", "Add link to Memex" and "Watch this site in Memex". |
+| `storage` | Keeps the user's settings on their computer: the name of their library repository, the GitHub access token they created for it, and a cached copy of their library so the popup opens instantly and can show their tags. |
+
+There are no host permissions: the extension talks only to api.github.com, which allows
+cross-origin requests, so none are needed.
+
+**Remote code**: No, I am not using remote code. (All JavaScript is in the package.)
+
+**Data usage**: tick these, because what the user saves is sent to GitHub (into the user's
+own repository):
+
+- [x] **Authentication information**: the GitHub access token the user pastes in, kept in extension storage and sent only to GitHub to read and write the user's repository.
+- [x] **Web history**: the address and title of each page the user chooses to save. (Not their browsing history: only pages they press Add to Memex on.)
+- [x] **Website content**: the summary, first paragraphs and selected text of a page the user chooses to save.
+
+Leave the rest unticked (no personally identifiable info, health, financial, personal
+communications, location or user activity).
+
+Certifications (check all three):
+- [x] I do not sell or transfer user data to third parties, outside of the approved use cases
+- [x] I do not use or transfer user data for purposes that are unrelated to my item's single purpose
+- [x] I do not use or transfer user data to determine creditworthiness or for lending purposes
+
+(Sending the saved page to the user's own GitHub repository is the extension's single
+purpose, done at the user's request, which is an approved use.)
+
+**Privacy policy URL**: https://mco.dev/memex/privacy.html
+
+**Test instructions** (the dashboard's optional field for reviewers; see "Reviewer access" below):
+
+```
+Memex saves to the user's own private GitHub repository, so it needs a connection code to do anything beyond showing the "Connect" screen.
+
+Quick test with our test repository: open the extension, paste the connection code below into the box and press Connect. Then open any article (for example https://jvns.ca/), press the toolbar button, add a tag, and press "Add to Memex". The page appears at https://mco.dev/memex/ when you connect there with the same repository and token (Settings shows the repo).
+
+Connection code: <paste the code from a throwaway test repository here>
+
+Or test with your own account: follow the three setup steps at https://mco.dev/memex/ (about three minutes), then copy the code from Settings → "Copy code for the extension".
+```
+
+## Distribution tab
+
+**Payments**: Free of charge
+
+**Visibility**: Public
+
+**Regions**: All regions
+
+## Reviewer access
+
+Reviewers can't do more than see the Connect screen without a library. Either leave the
+"Quick test" paragraph out (they can set up their own in three minutes), or give them a
+throwaway one, which is the most likely to get a quick approval:
+
+1. Make a second library from the template, for example `memex-review`, private.
+2. Make a fine-grained token with access to **only that repo** (Contents and Actions:
+   read and write), expiring in 30 days.
+3. Connect to it at mco.dev/memex in a private window, press **Copy code for the
+   extension**, and paste the code into the Test instructions.
+4. After approval, delete the token (and the repo if you like).
+
+Never use your real library's token for this.
+
+## Version History
+
+| Version | Date | Changes | Status |
+|---------|------|---------|--------|
+| 0.3.0 | 2026-12-11 | First store submission: privacy policy, excerpt capped at 1,200 characters, Firefox id memex@mco.dev | Draft |
+| 0.2.0 | 2026-12-11 | Renamed from Reader to Memex; shortcut Alt+Shift+M | GitHub release only |
+| 0.1.0 | 2026-12-11 | First release, as Reader | GitHub release only |
+
+## Review Notes
+
+### Things a reviewer might ask about
+
+- **The access token**: the user creates it on GitHub and pastes it in (inside the
+  connection code). It's stored in `chrome.storage.local` and sent only to
+  api.github.com. The setup page recommends a fine-grained token limited to the one repo.
+- **The name**: "memex" is Vannevar Bush's 1945 term for a personal library machine. The
+  listing says it isn't affiliated with other products using the word.
+
+### Rejection History
+
+None yet.
+
+## Regenerating the assets
+
+Serve `mco.dev/static` (`python3 -m http.server 4174`), build the extension and its test
+harness, then render:
+
+```bash
+scripts/package-extension.sh
+sed 's#<script type="module" src="popup.js">#<script type="module" src="../../test/popup-stub.js"></script>&#' dist/chrome/popup.html > dist/chrome/harness.html
+cd store-assets
+B=http://localhost:4174/memex/store-assets
+node render.mjs "$B/screenshot.html?shot=popup" 1280 800 screenshot-1.jpg shot-popup.js
+node render.mjs "$B/screenshot.html?shot=library" 1280 800 screenshot-2.jpg
+node render.mjs "$B/screenshot.html?shot=discover" 1280 800 screenshot-3.jpg
+node render.mjs "$B/tile.html" 440 280 promo-tile-440x280.jpg
+```
+
+(`render.mjs` uses Chrome Beta; set `CHROME` to use another browser binary.)

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Memex promo tile</title>
+<!-- The 440×280 small promo tile: node render.mjs "http://localhost:4174/memex/store-assets/tile.html" 440 280 promo-tile-440x280.jpg -->
+<style>
+  html, body { margin: 0; width: 440px; height: 280px; overflow: hidden; }
+  body {
+    display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 0 38px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff;
+    background: linear-gradient(120deg, #ff6a3d, #e8336f 50%, #5b3df5);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 44px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand img { width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.4); }
+  p { margin: 0; font-family: "Iowan Old Style", "Charter", ui-serif, Georgia, serif; font-size: 27px; line-height: 1.18; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="brand"><img src="../icons/icon-192.png" alt="">Memex</div>
+  <p>Save what you read.<br>Find more like it.</p>
+</body>
+</html>

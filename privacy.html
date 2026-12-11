@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Memex privacy policy</title>
+  <meta name="description" content="What the Memex app and browser extension read, where it goes (only your own GitHub repo), and what stays on your computer.">
+  <meta name="color-scheme" content="light">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = JSON.parse(localStorage.getItem('memex:scheme')) ?? 'light'; } catch {}
+  </script>
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .policy { display: flex; flex-direction: column; gap: 1.1rem; }
+    .policy h1 { margin: 0.4rem 0 0; font-family: var(--serif, Georgia, serif); font-size: 2rem; line-height: 1.15; }
+    .policy .updated { margin: 0; color: var(--muted); }
+    .policy h2 { margin: 0 0 0.4rem; font-size: 1.1rem; font-weight: 900; }
+    .policy p, .policy li { line-height: 1.55; }
+    .policy p { margin: 0 0 0.5rem; }
+    .policy ul { margin: 0 0 0.5rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a class="brand" href="./">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset=".5" stop-color="#e8336f"/><stop offset="1" stop-color="#5b3df5"/></linearGradient></defs>
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#lg)"/>
+          <path d="M10 7.5h12a1 1 0 0 1 1 1V25l-7-4.4L9 25V8.5a1 1 0 0 1 1-1z" fill="#fff"/>
+          <path d="M16 10.6l1.05 2.35 2.35 1.05-2.35 1.05L16 17.4l-1.05-2.35L12.6 14l2.35-1.05z" fill="#e8336f"/>
+        </svg>
+        <span>Memex</span>
+      </a>
+      <p class="credit">Made with ❤️ by <a href="https://mco.dev/">Marc</a><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All apps</a></p>
+    </div>
+  </header>
+
+  <main>
+    <article class="policy">
+      <div>
+        <h1>Privacy policy</h1>
+        <p class="updated">For the Memex web app (mco.dev/memex) and the Memex browser extension. Last updated 11 December 2026.</p>
+      </div>
+
+      <section class="card">
+        <h2>The short version</h2>
+        <p>Memex has no server of its own, no accounts, no analytics, no ads and no tracking. What you save goes to <b>one place: a private GitHub repository in your own GitHub account</b>, which you create and control. The developer never receives it and can’t see it.</p>
+      </section>
+
+      <section class="card">
+        <h2>What the extension reads</h2>
+        <p>The extension reads a page <b>only when you ask it to</b>: when you press <b>Add to Memex</b>, choose <b>Add page</b> or <b>Add link</b> from the right-click menu, or press <b>Watch this site</b>. It doesn’t run on pages in the background and doesn’t record the pages you visit.</p>
+        <p>When you save a page, it reads:</p>
+        <ul>
+          <li>the page’s address and title;</li>
+          <li>its summary, preview image address, site name, author and publication date, from the page’s own metadata;</li>
+          <li>the first few paragraphs of the article (at most 1,200 characters), so you can search them later;</li>
+          <li>any text you’ve selected on the page, which becomes the article’s note.</li>
+        </ul>
+        <p>It adds the tags and note you type. When you press <b>Watch this site</b>, it saves only the site’s address.</p>
+      </section>
+
+      <section class="card">
+        <h2>Where it goes</h2>
+        <p>The app and the extension send what you save <b>only to GitHub</b> (api.github.com), into the <code>library.json</code> file of your own repository. They use a fine-grained access token that you create on GitHub, which can be limited to that one repository. GitHub stores it under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub’s privacy statement</a>. Memex never sells, shares or transfers your data to anyone else, and never uses it for anything but showing you your library and suggestions.</p>
+      </section>
+
+      <section class="card">
+        <h2>What stays on your computer</h2>
+        <ul>
+          <li><b>Extension:</b> your repository’s name, your access token and a copy of your library, in the browser’s extension storage. Disconnecting in the extension deletes them.</li>
+          <li><b>Web app:</b> the same, in the browser’s storage for mco.dev, plus your Appearance choice and any changes waiting to be sent while you’re offline. <b>Disconnect</b> in Settings deletes them.</li>
+        </ul>
+        <p>Your token is only ever sent to GitHub.</p>
+      </section>
+
+      <section class="card">
+        <h2>Nightly discovery</h2>
+        <p>Discovery is a GitHub Actions workflow inside <b>your</b> repository, running on GitHub’s computers under your account. It reads the articles you saved and the public sites you chose to watch, identifies itself as MemexBot, and obeys each site’s robots.txt. It turns articles into “meaning fingerprints” with a small language model that runs right there on the runner, so nothing is sent to an AI service. It writes its results into the <code>.memex/</code> folder of your repository and nowhere else.</p>
+      </section>
+
+      <section class="card">
+        <h2>Your control</h2>
+        <p>Everything Memex keeps about you is in your repository, where you can read it, edit it, download it or delete it at any time. Deleting the repository deletes your library and turns off discovery. Revoking the token on GitHub cuts off the app and the extension at once. Removing the extension deletes what it stored in your browser.</p>
+      </section>
+
+      <section class="card">
+        <h2>Changes and questions</h2>
+        <p>If this policy changes, the new version will be posted here with a new date. Questions or problems: <a href="https://github.com/mco-gh/memex/issues" target="_blank" rel="noopener">open an issue on GitHub</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="foot">© 2026 Marc Cohen</footer>
+</body>
+</html>

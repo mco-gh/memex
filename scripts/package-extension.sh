@@ -6,8 +6,8 @@
 #   dist/firefox/  and dist/memex-firefox.zip   Firefox
 #
 # Firefox gets a different background key (it runs background scripts, not a service
-# worker) and browser_specific_settings: its add-on id (reader@mco.dev, never change it)
-# and the "collects no data" declaration. They're added here, not in manifest.json,
+# worker) and browser_specific_settings: its add-on id (memex@mco.dev: permanent once on Firefox Add-ons, never change it)
+# and its data collection declaration (what is sent to GitHub). They're added here, not in manifest.json,
 # because Chrome lists unknown keys as errors.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,7 +25,7 @@ node -e '
   const m = require("./extension/manifest.json");
   m.background = { scripts: ["background.js"], type: "module" };
   m.browser_specific_settings = {
-    gecko: { id: "reader@mco.dev", strict_min_version: "140.0", data_collection_permissions: { required: ["none"] } },
+    gecko: { id: "memex@mco.dev", strict_min_version: "140.0", data_collection_permissions: { required: ["browsingActivity", "websiteContent", "authenticationInfo"] } },
   };
   process.stdout.write(JSON.stringify(m, null, 2) + "\n");
 ' > dist/firefox/manifest.json

@@ -27,7 +27,7 @@ export function capturePage() {
     site: meta('meta[property="og:site_name"]') || meta('meta[name="application-name"]'),
     author: meta('meta[name="author"]') || meta('meta[property="article:author"]'),
     published: meta('meta[property="article:published_time"]') || document.querySelector('time[datetime]')?.getAttribute('datetime') || '',
-    excerpt,
+    excerpt: excerpt.slice(0, 1200),
     selection: String(getSelection() || '').trim().slice(0, 1000),
   };
 }

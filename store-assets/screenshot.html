@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<title>Memex store screenshot</title>
+<!--
+  A 1280×800 store screenshot. Serve mco.dev/static over http (python3 -m http.server 4174)
+  and open /memex/store-assets/screenshot.html?shot=popup | library | discover.
+  The extension popup is the real popup.html, run by test/popup-stub.js with the sample
+  library (made-up articles on example.com); the app panels are the real app's ?demo.
+-->
+<style>
+  :root {
+    --coral: #ff6a3d; --rose: #e8336f; --violet: #5b3df5; --ink: #1f1a2e; --muted: #6b6478;
+    --grad: linear-gradient(120deg, var(--coral), var(--rose) 50%, var(--violet));
+    --serif: "Iowan Old Style", "Charter", ui-serif, Georgia, serif;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    font-family: var(--font); color: var(--ink);
+    background:
+      radial-gradient(900px 600px at 0% 0%, #ffe3d6 0, transparent 60%),
+      radial-gradient(800px 600px at 100% 100%, #e6defd 0, transparent 60%),
+      #fbf7f0;
+    display: grid; grid-template-columns: 380px 1fr; align-items: center; gap: 36px; padding: 0 48px 0 64px;
+  }
+  .pitch h1 { margin: 0 0 18px; font-family: var(--serif); font-size: 50px; line-height: 1.06; letter-spacing: -0.02em; }
+  .pitch h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pitch p { margin: 0 0 14px; font-size: 20px; line-height: 1.45; color: var(--muted); }
+  .pitch .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .pitch .brand img { width: 40px; height: 40px; }
+
+  .window { position: relative; height: 700px; border-radius: 18px; background: #fff; box-shadow: 0 40px 90px -30px rgb(60 30 90 / 0.45), 0 0 0 1px rgb(0 0 0 / 0.06); overflow: hidden; }
+  .chrome { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; background: #f1edf5; border-bottom: 1px solid #e4dfea; }
+  .dots { display: flex; gap: 7px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #ddd5e3; }
+  .url { flex: 1; height: 32px; border-radius: 16px; background: #fff; display: flex; align-items: center; padding: 0 16px; font-size: 14px; color: var(--muted); }
+  .ext { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 2px var(--rose); }
+  .ext img { width: 20px; height: 20px; }
+
+  .article { padding: 44px 64px; max-width: 640px; }
+  .article .kicker { font-size: 14px; font-weight: 700; color: #2f6fdc; text-transform: uppercase; letter-spacing: 0.08em; }
+  .article h2 { margin: 10px 0 14px; font-family: var(--serif); font-size: 40px; line-height: 1.1; }
+  .article .dek { font-size: 19px; color: var(--muted); line-height: 1.45; margin: 0 0 26px; }
+  .article .line { height: 12px; border-radius: 6px; background: #eeeaf1; margin-bottom: 14px; }
+  .article .photo { height: 190px; border-radius: 12px; margin: 10px 0 26px; background: linear-gradient(135deg, #ffd9c7, #f7c1d4 50%, #d8cdfb); }
+
+  .popup { position: absolute; top: 60px; right: 12px; width: 360px; height: 500px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 24px 60px -18px rgb(30 10 50 / 0.45), 0 0 0 1px rgb(0 0 0 / 0.08); }
+  .app { position: absolute; inset: 52px 0 0 0; width: 100%; height: calc(100% - 52px); border: 0; }
+</style>
+</head>
+<body>
+  <div class="pitch" id="pitch"></div>
+  <div class="window">
+    <div class="chrome">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="url" id="url"></div>
+      <div class="ext" id="ext"><img src="../extension/icons/32.png" alt=""></div>
+    </div>
+    <div id="content"></div>
+  </div>
+<script>
+  const shot = new URLSearchParams(location.search).get('shot') || 'popup';
+  const pitches = {
+    popup: ['Save any article <span>in one click</span>', 'Add tags and a note, right from your browser’s toolbar or right-click menu.', 'It goes to your own private GitHub repo. No Memex server, no tracking.'],
+    library: ['Find it again <span>in seconds</span>', 'Search titles, tags, notes and the text itself. Filter by tag or site.', 'Your library lives in your own private GitHub repo.'],
+    discover: ['New articles <span>like the ones you save</span>', 'Every night Memex reads the sites you watch and picks what matches your library.', 'Save one or wave it off: tomorrow’s picks learn from it.'],
+  };
+  const [h, p1, p2] = pitches[shot];
+  document.getElementById('pitch').innerHTML = `<div class="brand"><img src="../icons/icon-192.png" alt="">Memex</div><h1>${h}</h1><p>${p1}</p><p>${p2}</p>`;
+  const content = document.getElementById('content');
+  if (shot === 'popup') {
+    document.getElementById('url').textContent = 'example.com/the-long-walk/the-bench-is-the-most-important-thing-in-the-city';
+    content.innerHTML = `
+      <div class="article">
+        <div class="kicker">The Long Walk · Cities</div>
+        <h2>The bench is the most important thing in the city</h2>
+        <p class="dek">Where people can sit, they stay. A short history of public seating, and why so many cities removed it.</p>
+        <div class="photo"></div>
+        <div class="line"></div><div class="line"></div><div class="line" style="width:80%"></div>
+        <div class="line"></div><div class="line" style="width:60%"></div>
+      </div>
+      <iframe class="popup" src="../dist/chrome/harness.html?scene"></iframe>`;
+  } else {
+    document.getElementById('ext').style.boxShadow = 'none';
+    document.getElementById('url').textContent = 'mco.dev/memex';
+    content.innerHTML = `<iframe class="app" src="../index.html?demo${shot === 'discover' ? '#discover' : ''}"></iframe>`;
+  }
+</script>
+</body>
+</html>

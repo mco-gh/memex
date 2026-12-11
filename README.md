@@ -51,7 +51,7 @@ node discover.mjs --data ~/path/to/memex-data
 
 ### Releasing the extension
 
-Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, then `gh release create vX.Y.Z dist/memex-chrome.zip dist/memex-firefox.zip`. The app links to `releases/latest/download/…`. The Firefox add-on id `reader@mco.dev` must never change.
+Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, then `gh release create vX.Y.Z dist/memex-chrome.zip dist/memex-firefox.zip`. The app links to `releases/latest/download/…`. The Firefox add-on id `memex@mco.dev` must never change. The store listings are in [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md) and [FIREFOX.md](FIREFOX.md), with their images in `store-assets/`; the privacy policy is [privacy.html](privacy.html).
 
 After changing the app, bump `VERSION` in `sw.js`.
 

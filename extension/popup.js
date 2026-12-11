@@ -89,7 +89,7 @@ function renderPage() {
   const site = findSite(lib, page.url);
   const host = hostOf(page.url);
   $('watch-text').innerHTML = '';
-  $('watch-text').append(site ? `📡 Watching ${host} for new articles` : `📡 Get suggestions from ${host}`);
+  $('watch-text').append(site ? `📡 Watching ${site.title || host} for new articles` : `📡 Get suggestions from ${host}`);
   $('watch-btn').textContent = site ? 'Stop' : 'Watch this site';
   $('watch-btn').dataset.siteId = site?.id || '';
 }
