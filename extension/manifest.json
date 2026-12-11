@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Reader",
+  "version": "0.1.0",
+  "description": "Save articles to your own Reader library with tags and notes, and watch sites for new articles that match what you save.",
+  "homepage_url": "https://mco.dev/reader/",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Add to Reader",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+R" }, "description": "Add this page to Reader" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

@@ -1,0 +1,56 @@
+# Reader
+
+Save what you read. Find more like it. **[mco.dev/reader](https://mco.dev/reader/)**
+
+- **Save** any article with one click from the browser extension (Chrome, Edge, Brave, Firefox), the app's Add button, a bookmarklet, or the share menu once the app is installed on Android. Add tags and a note if you like.
+- **Search** your library: every word must match; `tag:name`, `site:host`, `"exact phrase"` and `-word` work too. Matches in titles count most, then tags, notes, summaries and the full text.
+- **Watch** sites. Every night Reader checks them for new articles and suggests the ones closest in meaning to what you've saved. Saving a suggestion or dismissing it ("Not for me") changes what it picks next time: it learns what you like.
+
+There's no Reader server. Your library is `library.json` in **your own private GitHub repo**, and the nightly discovery is a GitHub Actions workflow in that repo.
+
+## How it fits together
+
+```
+ extension ─┐                               ┌─ nightly: GitHub Actions in your repo
+            ├─ GitHub API ─▶ your private ◀─┤  runs engine/discover.mjs:
+ web app  ──┘  (your token)   repo          │  reads library.json, checks watched
+                              library.json  │  sites, embeds and scores articles,
+                              .reader/*.json└─ writes .reader/ (never library.json)
+```
+
+| Path | What it is |
+|---|---|
+| `index.html`, `app.js`, `store.js`, `styles.css` | The web app (static, no build step). `store.js` applies changes at once and commits them to GitHub a moment later, batched; offline they wait in IndexedDB. |
+| `shared/lib.js` | The data model, shared by app, extension and engine: items, sites, tags, the change "ops", URL normalization, search, vectors. |
+| `shared/github.js` | GitHub REST calls. Every write re-reads `library.json` and re-applies the ops, so a save from the extension and an edit in the app never overwrite each other. |
+| `extension/` | The browser extension (MV3). `scripts/package-extension.sh` copies `shared/` in and builds `dist/chrome/`, `dist/firefox/` and their ZIPs. |
+| `engine/` | The discovery job. Polite fetching (robots.txt, one request a second per site, identifies as ReaderBot), RSS/Atom discovery with a fallback to page links, Readability for article text, and [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) embeddings computed on the runner. |
+| `template/` | The contents of [mco-gh/reader-data](https://github.com/mco-gh/reader-data), the template repo people copy as their private library. Its workflow checks out this repo's `engine/` and `shared/` each night, so engine fixes reach everyone without touching their repos. |
+
+### Scoring
+
+A new article's score is half its similarity to the closest saved article plus half the mean of the top three, minus a penalty if it's very close to something you dismissed. Articles above your "How close a match must be" setting (default 0.35) are kept, at most "Most new suggestions a night" per run. Old suggestions are re-scored every night against your current library and fade out after 30 days. Suggested tags come from the closest saved articles.
+
+## Development
+
+```bash
+python3 -m http.server 4174   # from mco.dev/static, then open localhost:4174/reader/?demo
+node --test test/*.test.mjs   # data model, search, GitHub retries, robots.txt, feeds
+```
+
+The discovery job runs locally against a copy of a library repo:
+
+```bash
+cd engine && npm ci
+node discover.mjs --data ~/path/to/reader-data
+```
+
+`test/fake-github.js` answers GitHub API calls from memory; `test/popup-stub.js` stands in for the `chrome.*` APIs so the popup can be tested in a normal tab (see the comment at its top).
+
+### Releasing the extension
+
+Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, then `gh release create vX.Y.Z dist/reader-chrome.zip dist/reader-firefox.zip`. The app links to `releases/latest/download/…`. The Firefox add-on id `reader@mco.dev` must never change.
+
+After changing the app, bump `VERSION` in `sw.js`.
+
+© 2026 Marc Cohen

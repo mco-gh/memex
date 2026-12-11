@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Add to Reader</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icons/32.png" alt="" width="22" height="22">
+    <b>Reader</b>
+    <span class="spacer"></span>
+    <a id="open-app" target="_blank" title="Open your library">Library ↗</a>
+    <button type="button" id="menu-btn" class="icon" title="Settings" aria-label="Settings" hidden>⋯</button>
+  </header>
+
+  <!-- Not connected yet -->
+  <section id="connect" hidden>
+    <h1>Connect to your library</h1>
+    <p>Reader saves to your own private GitHub repo. Set it up at <a id="setup-link" target="_blank">mco.dev/reader</a>, then copy the code from <b>Settings → Copy code for the extension</b> and paste it here.</p>
+    <form id="connect-form">
+      <textarea id="code" rows="3" placeholder="reader:…" spellcheck="false" aria-label="Connection code" required></textarea>
+      <p class="error" id="connect-error" hidden></p>
+      <button class="primary">Connect</button>
+    </form>
+  </section>
+
+  <!-- Saving a page -->
+  <section id="save" hidden>
+    <p class="status" id="saved-status" hidden></p>
+    <div class="page">
+      <span class="fav" id="fav"></span>
+      <div class="page-text">
+        <span class="site" id="site"></span>
+        <textarea id="title" rows="2" aria-label="Title" maxlength="300"></textarea>
+      </div>
+    </div>
+    <label for="tag-input">Tags</label>
+    <div class="tag-input" id="tags"><input id="tag-input" placeholder="Add a tag, then Enter" autocomplete="off" maxlength="40"></div>
+    <div class="quick-tags" id="quick-tags"></div>
+    <label for="note">Note</label>
+    <textarea id="note" rows="2" placeholder="Optional" maxlength="4000"></textarea>
+    <p class="error" id="save-error" hidden></p>
+    <div class="actions">
+      <button type="button" class="link danger" id="remove" hidden>Remove</button>
+      <span class="spacer"></span>
+      <button type="button" class="primary" id="save-btn">Add to Reader</button>
+    </div>
+    <div class="watch" id="watch-row">
+      <span id="watch-text"></span>
+      <button type="button" class="soft" id="watch-btn"></button>
+    </div>
+  </section>
+
+  <!-- Can't save this kind of page -->
+  <section id="nope" hidden>
+    <p class="center">This page can’t be saved. Reader saves web pages (addresses starting with http or https).</p>
+  </section>
+
+  <!-- Settings -->
+  <section id="menu" hidden>
+    <h1>Settings</h1>
+    <p>Connected to <b id="repo-name"></b>.</p>
+    <p class="hint">Shortcut: <kbd id="shortcut">Alt+Shift+R</kbd> opens this. Right-click a page or link for “Add to Reader”.</p>
+    <div class="actions">
+      <button type="button" class="soft" id="back">Back</button>
+      <span class="spacer"></span>
+      <button type="button" class="soft danger" id="disconnect">Disconnect</button>
+    </div>
+  </section>
+</body>
+</html>

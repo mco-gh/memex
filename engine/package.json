@@ -1,0 +1,16 @@
+{
+  "name": "reader-engine",
+  "private": true,
+  "description": "Reader's nightly discovery job. Runs in GitHub Actions inside your own library repo.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "discover": "node discover.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.7.0",
+    "@mozilla/readability": "^0.6.0",
+    "fast-xml-parser": "^5.2.0",
+    "linkedom": "^0.18.0"
+  }
+}

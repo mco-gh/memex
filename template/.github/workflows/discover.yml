@@ -1,0 +1,70 @@
+# Reader's nightly discovery. It reads library.json, checks the sites you watch for new
+# articles, and writes suggestions that match what you've saved into .reader/.
+# It only ever commits files under .reader/; library.json is yours.
+#
+# The code it runs is Reader's engine, fetched fresh from github.com/mco-gh/reader each
+# night. The embedding model runs right here on the runner: nothing you've saved is sent
+# to any AI service.
+name: Discover
+
+on:
+  schedule:
+    - cron: '23 6 * * *'   # every day at 06:23 UTC
+  workflow_dispatch:       # the app's "Look now" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discover
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: library
+
+      - uses: actions/checkout@v4
+        with:
+          repository: mco-gh/reader
+          path: reader
+          sparse-checkout: |
+            engine
+            shared
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: reader/engine/package-lock.json
+
+      # The language model (23 MB) is downloaded once and kept between runs.
+      - uses: actions/cache@v4
+        with:
+          path: .models
+          key: reader-models-v1
+
+      - name: Install
+        run: npm ci --omit=dev --no-audit --no-fund
+        working-directory: reader/engine
+
+      - name: Discover
+        env:
+          READER_MODEL_CACHE: ${{ github.workspace }}/.models
+        run: node reader/engine/discover.mjs --data library
+
+      - name: Save results
+        working-directory: library
+        run: |
+          git add .reader
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Discover: $(node -p "const s=require('./.reader/status.json').counts; s.added + ' new suggestion' + (s.added===1?'':'s')")"
+          # You may have saved something while this ran; .reader/ is ours alone, so a rebase never conflicts.
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
