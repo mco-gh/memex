@@ -4,7 +4,15 @@
 
 Everything to paste into [addons.mozilla.org](https://addons.mozilla.org/developers/)
 (AMO), in the order the "Submit a New Add-on" flow asks for it. It's free, with the
-same Firefox account as Starweight.
+same Firefox account as Starweight. All file paths here are inside
+`/Users/mco/p/mco.dev/static/memex`.
+
+**Before you start**: do the two steps in "Before you start" in
+[CHROMEWEBSTORE.md](CHROMEWEBSTORE.md), if you haven't already: check the ZIPs, and make
+the reviewers' test library and its connection code. The same code works here.
+
+Then go to https://addons.mozilla.org/developers/, sign in, and press **Submit a New
+Add-on**.
 
 ## 1. Distribution
 
@@ -80,7 +88,8 @@ account, but a free one is enough.)
 
 **Categories**: Feeds, News & Blogging; Bookmarks
 
-**Tags**: reading list, read later, bookmarks, articles, recommendations
+**Tags**: reading list, read later, bookmarks, articles, recommendations (if the
+submission form doesn't ask for tags, add them afterwards on **Edit Product Page**)
 
 **Support email**: leave blank (it would be shown publicly).
 
@@ -103,11 +112,17 @@ Memex has no server, no analytics and no accounts of its own. The add-on reads a
 ```
 Memex saves the page the user chooses to the user's own private GitHub repository through the GitHub REST API (api.github.com, which allows CORS, so there are no host permissions). Permissions: activeTab + scripting run one function (capture.js) in the tab, only when the user presses the toolbar button, the shortcut or a context menu item; contextMenus adds those menu items; storage keeps the repository name, the user's GitHub token and a cached copy of their library. No remote code, no analytics, and no requests to anywhere but api.github.com.
 
-To test: <either "use this connection code for a throwaway test repository: …" or the next sentence>. Follow the three setup steps at https://mco.dev/memex/ (a free GitHub account, about three minutes), press Settings → "Copy code for the extension", paste it into the add-on's popup, then press the toolbar button on any article and "Add to Memex". Source: https://github.com/mco-gh/memex
+To test with our test repository: open the add-on from the toolbar, paste the connection code below into the box and press Connect. Then open any article (for example https://jvns.ca/), press the toolbar button, add a tag and a note, and press "Add to Memex". The popup confirms "Added to your library". The right-click menu on any page or link has the same items. Source: https://github.com/mco-gh/memex
+
+Connection code:
+<paste the code you copied in "Before you start">
 ```
 
-(See "Reviewer access" in CHROMEWEBSTORE.md for making a throwaway test repository and
-code. Never give reviewers your real library's token.)
+Replace the last line with the connection code before you submit. These notes are seen
+only by Mozilla's reviewers, never on the public listing.
+
+When you've filled everything in, press **Submit Version**. Mozilla emails you when the
+review is done; that can take from a few hours to a couple of weeks.
 
 ## 5. After submitting: listing images
 
@@ -118,6 +133,19 @@ On the add-on's **Edit Product Page → Images**:
   1. "Save any article in one click, with tags and a note"
   2. "Search your library by title, tag, note or text"
   3. "Every morning, new articles like the ones you save"
+
+## 6. After approval
+
+1. Update the **Version History** table below (Status: Published, with the date).
+2. Tell Claude the listing's address (https://addons.mozilla.org/firefox/addon/…/), so
+   the Memex About box can offer an **Add to Firefox** button instead of the ZIP and its
+   temporary-install steps.
+
+## Future versions
+
+Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, and on
+the add-on's page in the Developer Hub choose **Upload New Version** with the new
+`dist/memex-firefox.zip`. The add-on ID stays `memex@mco.dev` forever.
 
 ## Version History
 

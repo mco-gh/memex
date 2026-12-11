@@ -4,11 +4,41 @@
 
 Everything to paste into the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole)
 (the same account as Starweight). Fields are in the order the dashboard asks for them.
+All file paths here are inside `/Users/mco/p/mco.dev/static/memex`.
 
-## Package
+## Before you start (once, for both stores)
 
-Upload `dist/memex-chrome.zip`, built by `scripts/package-extension.sh`. It's the same
-file as the latest GitHub release.
+**1. Check the ZIPs.** You need `dist/memex-chrome.zip` and `dist/memex-firefox.zip`,
+version 0.3.1. `dist/` isn't in git, so if it's missing or out of date, either run
+`scripts/package-extension.sh` in this folder, or download both ZIPs from
+https://github.com/mco-gh/memex/releases/latest (they're the same files).
+
+**2. Make a test library for the reviewers** (about 5 minutes). Without one, a reviewer
+can only see the extension's "Connect" screen, which can delay approval. Never give them
+your real library's token.
+
+1. Open a **private window** (so your own connection in your normal window is untouched)
+   and go to https://mco.dev/memex/.
+2. Press **Create my library on GitHub**. On GitHub's page, change the repository name
+   from `memex-data` to `memex-review`, keep it **Private**, and press **Create repository**.
+3. Back on Memex, press **Make my key on GitHub**. The permissions are already filled in.
+   Set **Expiration** to 30 days, and under **Repository access** choose **Only select
+   repositories** → `memex-review`. Press **Generate token** and copy it.
+4. On Memex, enter `mco-gh/memex-review` and the token, and press **Connect**.
+5. Open **Settings** (the sliders button) and press **Copy code for the extension**.
+   Paste the code somewhere safe for now: it goes into both stores' reviewer notes below.
+   Then close the private window.
+
+When both stores have approved Memex, delete that token on GitHub (Settings → Developer
+settings → Fine-grained tokens), and the `memex-review` repo if you like.
+
+## Submitting
+
+1. In the dashboard press **+ New item** and upload `dist/memex-chrome.zip`.
+2. Fill in the **Store listing**, **Privacy** and **Distribution** tabs from the sections
+   below. (The dashboard saves drafts, so you can stop and come back.)
+3. Press **Submit for review**. When it asks whether to publish automatically once
+   approved, either is fine. Review usually takes a few days.
 
 ## Store Listing tab
 
@@ -120,16 +150,16 @@ purpose, done at the user's request, which is an approved use.)
 
 **Privacy policy URL**: https://mco.dev/memex/privacy.html
 
-**Test instructions** (the dashboard's optional field for reviewers; see "Reviewer access" below):
+**Test instructions** (the dashboard's optional field for reviewers): paste this, with the
+connection code from "Before you start" in place of the last line:
 
 ```
 Memex saves to the user's own private GitHub repository, so it needs a connection code to do anything beyond showing the "Connect" screen.
 
-Quick test with our test repository: open the extension, paste the connection code below into the box and press Connect. Then open any article (for example https://jvns.ca/), press the toolbar button, add a tag, and press "Add to Memex". The page appears at https://mco.dev/memex/ when you connect there with the same repository and token (Settings shows the repo).
+To test with our test repository: open the extension from the toolbar, paste the connection code below into the box and press Connect. Then open any article (for example https://jvns.ca/), press the toolbar button, add a tag and a note, and press "Add to Memex". The popup confirms "Added to your library". The right-click menu on any page or link has the same "Add to Memex" items, and "Watch this site" adds the site to the list Memex checks nightly.
 
-Connection code: <paste the code from a throwaway test repository here>
-
-Or test with your own account: follow the three setup steps at https://mco.dev/memex/ (about three minutes), then copy the code from Settings → "Copy code for the extension".
+Connection code:
+<paste the code you copied in "Before you start">
 ```
 
 ## Distribution tab
@@ -140,20 +170,20 @@ Or test with your own account: follow the three setup steps at https://mco.dev/m
 
 **Regions**: All regions
 
-## Reviewer access
+## After approval
 
-Reviewers can't do more than see the Connect screen without a library. Either leave the
-"Quick test" paragraph out (they can set up their own in three minutes), or give them a
-throwaway one, which is the most likely to get a quick approval:
+1. Update the **Version History** table below (Status: Published, with the date).
+2. Tell Claude the listing's address (it looks like
+   `https://chromewebstore.google.com/detail/memex/…`), so the Memex About box can offer
+   an **Add to Chrome** button instead of the ZIP download, as Starweight's page does.
 
-1. Make a second library from the template, for example `memex-review`, private.
-2. Make a fine-grained token with access to **only that repo** (Contents and Actions:
-   read and write), expiring in 30 days.
-3. Connect to it at mco.dev/memex in a private window, press **Copy code for the
-   extension**, and paste the code into the Test instructions.
-4. After approval, delete the token (and the repo if you like).
+## Future versions
 
-Never use your real library's token for this.
+Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, upload
+the new `dist/memex-chrome.zip` on the item's **Package** page and submit it for review.
+Also publish the same ZIPs as a GitHub release for people who install by hand. (Keep `@`
+out of the release notes: GitHub rejected two releases with notes containing an
+email-like address.)
 
 ## Version History
 
