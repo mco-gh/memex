@@ -1,5 +1,5 @@
 #!/bin/bash
-# Render the PNG app icons from the SVG sources with headless Chrome, which draws
+# Render the PNG app icons (small.svg, a bolder M without the spark, is the 16 px extension icon) from the SVG sources with headless Chrome, which draws
 # SVG gradients and paths correctly (ImageMagick's built-in SVG renderer does not).
 # Run from the repo root:  bash build/icons/render.sh
 set -euo pipefail

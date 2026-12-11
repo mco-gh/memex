@@ -123,4 +123,5 @@ On the add-on's **Edit Product Page → Images**:
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.3.0 | 2026-12-11 | First Firefox submission; add-on id memex@mco.dev; data collection declared | Draft |
+| 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; submit this one | Draft |
+| 0.3.0 | 2026-12-11 | First Firefox submission; add-on id memex@mco.dev; data collection declared | Superseded by 0.3.1 |
