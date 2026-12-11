@@ -27,7 +27,7 @@ The name comes from the *memex*, the desk Vannevar Bush imagined in his 1945 ess
 | `shared/github.js` | GitHub REST calls. Every write re-reads `library.json` and re-applies the ops, so a save from the extension and an edit in the app never overwrite each other. |
 | `extension/` | The browser extension (MV3). `scripts/package-extension.sh` copies `shared/` in and builds `dist/chrome/`, `dist/firefox/` and their ZIPs. |
 | `engine/` | The discovery job. Polite fetching (robots.txt, one request a second per site, identifies as MemexBot), RSS/Atom discovery with a fallback to page links, Readability for article text, and [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) embeddings computed on the runner. |
-| `template/` | The contents of [mco-gh/memex-data](https://github.com/mco-gh/memex-data), the template repo people copy as their private library. Its workflow checks out this repo's `engine/` and `shared/` each night, so engine fixes reach everyone without touching their repos. |
+| `template/` | The contents of [mco-gh/memex-data-template](https://github.com/mco-gh/memex-data-template), the template repo people copy as their private library. Its workflow checks out this repo's `engine/` and `shared/` each night, so engine fixes reach everyone without touching their repos. |
 
 ### Scoring
 
