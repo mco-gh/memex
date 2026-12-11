@@ -10,7 +10,7 @@ let extractor;
 
 export async function embed(texts) {
   if (!texts.length) return [];
-  if (process.env.READER_MODEL_CACHE) env.cacheDir = process.env.READER_MODEL_CACHE;
+  if (process.env.MEMEX_MODEL_CACHE) env.cacheDir = process.env.MEMEX_MODEL_CACHE;
   extractor ??= await pipeline('feature-extraction', MODEL, { dtype: 'q8' });
   const out = [];
   for (let i = 0; i < texts.length; i += BATCH) {

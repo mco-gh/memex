@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
-  <title>Add to Reader</title>
+  <title>Add to Memex</title>
   <link rel="stylesheet" href="popup.css">
   <script type="module" src="popup.js"></script>
 </head>
 <body>
   <header>
     <img src="icons/32.png" alt="" width="22" height="22">
-    <b>Reader</b>
+    <b>Memex</b>
     <span class="spacer"></span>
     <a id="open-app" target="_blank" title="Open your library">Library ↗</a>
     <button type="button" id="menu-btn" class="icon" title="Settings" aria-label="Settings" hidden>⋯</button>
@@ -19,9 +19,9 @@
   <!-- Not connected yet -->
   <section id="connect" hidden>
     <h1>Connect to your library</h1>
-    <p>Reader saves to your own private GitHub repo. Set it up at <a id="setup-link" target="_blank">mco.dev/reader</a>, then copy the code from <b>Settings → Copy code for the extension</b> and paste it here.</p>
+    <p>Memex saves to your own private GitHub repo. Set it up at <a id="setup-link" target="_blank">mco.dev/memex</a>, then copy the code from <b>Settings → Copy code for the extension</b> and paste it here.</p>
     <form id="connect-form">
-      <textarea id="code" rows="3" placeholder="reader:…" spellcheck="false" aria-label="Connection code" required></textarea>
+      <textarea id="code" rows="3" placeholder="memex:…" spellcheck="false" aria-label="Connection code" required></textarea>
       <p class="error" id="connect-error" hidden></p>
       <button class="primary">Connect</button>
     </form>
@@ -46,7 +46,7 @@
     <div class="actions">
       <button type="button" class="link danger" id="remove" hidden>Remove</button>
       <span class="spacer"></span>
-      <button type="button" class="primary" id="save-btn">Add to Reader</button>
+      <button type="button" class="primary" id="save-btn">Add to Memex</button>
     </div>
     <div class="watch" id="watch-row">
       <span id="watch-text"></span>
@@ -56,14 +56,14 @@
 
   <!-- Can't save this kind of page -->
   <section id="nope" hidden>
-    <p class="center">This page can’t be saved. Reader saves web pages (addresses starting with http or https).</p>
+    <p class="center">This page can’t be saved. Memex saves web pages (addresses starting with http or https).</p>
   </section>
 
   <!-- Settings -->
   <section id="menu" hidden>
     <h1>Settings</h1>
     <p>Connected to <b id="repo-name"></b>.</p>
-    <p class="hint">Shortcut: <kbd id="shortcut">Alt+Shift+R</kbd> opens this. Right-click a page or link for “Add to Reader”.</p>
+    <p class="hint">Shortcut: <kbd id="shortcut">Alt+Shift+M</kbd> opens this. Right-click a page or link for “Add to Memex”.</p>
     <div class="actions">
       <button type="button" class="soft" id="back">Back</button>
       <span class="spacer"></span>

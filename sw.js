@@ -2,7 +2,7 @@
 // offline. GitHub's API is another origin and is never cached here.
 // Bump VERSION whenever any file below changes.
 const VERSION = 'v1';
-const CACHE = `reader-${VERSION}`;
+const CACHE = `memex-${VERSION}`;
 const ASSETS = [
   './',
   './index.html',
@@ -27,7 +27,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('reader-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('memex-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

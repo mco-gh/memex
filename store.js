@@ -6,12 +6,12 @@ import { Library } from './shared/github.js';
 import { BOT_DIR, applyOp, normalizeLibrary } from './shared/lib.js';
 import { demoBot, demoLibrary } from './demo.js';
 
-const CONFIG_KEY = 'reader:config';
+const CONFIG_KEY = 'memex:config';
 const BOT_FILES = ['suggestions', 'status', 'sites', 'items', 'vectors'];
 
 // ─── A tiny IndexedDB key-value store ──────────────────────────────────────────────
 const db = new Promise((resolve, reject) => {
-  const req = indexedDB.open('reader', 1);
+  const req = indexedDB.open('memex', 1);
   req.onupgradeneeded = () => req.result.createObjectStore('kv');
   req.onsuccess = () => resolve(req.result);
   req.onerror = () => reject(req.error);
@@ -32,7 +32,7 @@ export class Store extends EventTarget {
   sha = null;
   pending = [];             // changes not yet committed
   lib = normalizeLibrary(null);    // base + pending: what you see
-  bot = {};                 // the nightly job's files from .reader/
+  bot = {};                 // the nightly job's files from .memex/
   repoInfo = null;          // { private, branch, url }
   sync = { state: 'idle', error: '' };   // idle | saving | ok | offline | error
   #timer = 0;
@@ -43,6 +43,12 @@ export class Store extends EventTarget {
   emit() { this.dispatchEvent(new Event('change')); }
 
   async init() {
+    // Memex was called Reader at first: carry over a connection saved under the old name.
+    for (const old of ['reader:config', 'reader:scheme']) {
+      const v = localStorage.getItem(old);
+      if (v !== null && localStorage.getItem(old.replace('reader:', 'memex:')) === null) localStorage.setItem(old.replace('reader:', 'memex:'), v);
+      localStorage.removeItem(old);
+    }
     try { this.config = JSON.parse(localStorage.getItem(CONFIG_KEY)); } catch {}
     if (!this.config?.repo) return;
     this.mode = 'github';

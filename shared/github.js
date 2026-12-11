@@ -8,7 +8,7 @@ export class GitHubError extends Error {
   constructor(message, status) { super(message); this.status = status; }
 }
 
-/** "you/reader-data", "https://github.com/you/reader-data" or "github.com/you/reader-data.git" → "you/reader-data" */
+/** "you/memex-data", "https://github.com/you/memex-data" or "github.com/you/memex-data.git" → "you/memex-data" */
 export function parseRepo(text) {
   const m = String(text || '').trim().replace(/\.git$/, '').match(/(?:github\.com[/:])?([\w.-]+)\/([\w.-]+)\/?$/i);
   return m ? `${m[1]}/${m[2]}` : null;
@@ -19,7 +19,7 @@ export class Library {
   constructor({ repo, token }) {
     this.repo = parseRepo(repo);
     this.token = String(token || '').trim();
-    if (!this.repo) throw new GitHubError('That doesn’t look like a repository. Use the form owner/name, like “you/reader-data”.');
+    if (!this.repo) throw new GitHubError('That doesn’t look like a repository. Use the form owner/name, like “you/memex-data”.');
     if (!this.token) throw new GitHubError('Paste your access token.');
   }
 
@@ -112,7 +112,7 @@ export class Library {
   }
 
   async createLibrary() {
-    return this.writeJSON(LIBRARY_PATH, emptyLibrary(), null, 'Start a Reader library');
+    return this.writeJSON(LIBRARY_PATH, emptyLibrary(), null, 'Start a Memex library');
   }
 
   /** Starts the discovery workflow now instead of waiting for tonight. Needs Actions: write. */

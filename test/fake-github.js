@@ -1,8 +1,8 @@
-// An in-memory stand-in for the parts of GitHub's API Reader uses, for tests. Install it
+// An in-memory stand-in for the parts of GitHub's API Memex uses, for tests. Install it
 // with installFakeGitHub() and every fetch to api.github.com is answered from memory.
 import { utf8ToBase64 } from '../shared/lib.js';
 
-export function installFakeGitHub({ repo = 'me/reader-data', files = {}, isPrivate = true, token = 'test-token' } = {}) {
+export function installFakeGitHub({ repo = 'me/memex-data', files = {}, isPrivate = true, token = 'test-token' } = {}) {
   const store = new Map(Object.entries(files).map(([p, data]) => [p, { text: JSON.stringify(data), sha: Math.random().toString(16).slice(2) }]));
   const calls = [];
   const realFetch = globalThis.fetch;

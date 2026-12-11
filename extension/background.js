@@ -1,13 +1,13 @@
-// Right-click menu: "Add page to Reader", "Add link to Reader", "Watch this site".
+// Right-click menu: "Add page to Memex", "Add link to Memex", "Watch this site".
 // The toolbar badge shows ✓ when a save worked and ! when it didn't.
 import { canSave, commit, getConfig, itemFromPage, readTab } from './common.js';
 import { makeItem } from './shared/lib.js';
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: 'save-page', title: 'Add page to Reader', contexts: ['page', 'selection'] });
-    chrome.contextMenus.create({ id: 'save-link', title: 'Add link to Reader', contexts: ['link'] });
-    chrome.contextMenus.create({ id: 'watch-site', title: 'Watch this site in Reader', contexts: ['page'] });
+    chrome.contextMenus.create({ id: 'save-page', title: 'Add page to Memex', contexts: ['page', 'selection'] });
+    chrome.contextMenus.create({ id: 'save-link', title: 'Add link to Memex', contexts: ['link'] });
+    chrome.contextMenus.create({ id: 'watch-site', title: 'Watch this site in Memex', contexts: ['page'] });
   });
 });
 

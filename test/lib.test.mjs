@@ -60,7 +60,7 @@ test('vectors survive encoding', () => {
 
 test('commit retries when someone else saved first', async () => {
   const gh = installFakeGitHub({ files: { 'library.json': emptyLibrary() } });
-  const api = new Library({ repo: 'me/reader-data', token: 'test-token' });
+  const api = new Library({ repo: 'me/memex-data', token: 'test-token' });
   const { sha } = await api.readLibrary();
   // Another device commits; our write with the old sha must be retried on the new copy.
   const other = emptyLibrary();
@@ -71,7 +71,7 @@ test('commit retries when someone else saved first', async () => {
   assert.equal(saved.items.length, 2);
   assert.match(gh.message('library.json'), /Save “Mine”/);
   assert.ok(sha);
-  await assert.rejects(new Library({ repo: 'me/reader-data', token: 'wrong' }).check(), /didn’t accept that token/);
+  await assert.rejects(new Library({ repo: 'me/memex-data', token: 'wrong' }).check(), /didn’t accept that token/);
   gh.uninstall();
 });
 
@@ -80,7 +80,7 @@ test('robots.txt rules', () => {
   assert.equal(isAllowed(rules, '/private/x'), false);
   assert.equal(isAllowed(rules, '/private/ok/1'), true);
   assert.equal(isAllowed(rules, '/public'), true);
-  assert.equal(isAllowed(parseRobots('User-agent: ReaderBot\nDisallow: /'), '/a'), false);
+  assert.equal(isAllowed(parseRobots('User-agent: MemexBot\nDisallow: /'), '/a'), false);
 });
 
 test('feeds: RSS and Atom', () => {

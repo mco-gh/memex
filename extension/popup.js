@@ -16,7 +16,7 @@ $('connect-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const config = parseCode($('code').value);
   $('connect-error').hidden = true;
-  if (!config) { $('connect-error').textContent = 'That isn’t a Reader code. Copy it again from Settings in the Reader app.'; $('connect-error').hidden = false; return; }
+  if (!config) { $('connect-error').textContent = 'That isn’t a Memex code. Copy it again from Settings in the Memex app.'; $('connect-error').hidden = false; return; }
   const btn = e.submitter;
   btn.disabled = true;
   btn.textContent = 'Connecting…';
@@ -83,7 +83,7 @@ function renderPage() {
   existing = findItem(lib, page.url);
   $('saved-status').hidden = !existing;
   if (existing) $('saved-status').textContent = `✓ In your library since ${new Date(existing.addedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
-  $('save-btn').textContent = existing ? 'Save changes' : 'Add to Reader';
+  $('save-btn').textContent = existing ? 'Save changes' : 'Add to Memex';
   $('remove').hidden = !existing;
 
   const site = findSite(lib, page.url);
@@ -115,7 +115,7 @@ async function save() {
     $('save-error').textContent = e.message;
     $('save-error').hidden = false;
     btn.disabled = false;
-    btn.textContent = existing ? 'Save changes' : 'Add to Reader';
+    btn.textContent = existing ? 'Save changes' : 'Add to Memex';
   }
 }
 $('save-btn').addEventListener('click', save);

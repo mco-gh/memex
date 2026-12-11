@@ -1,7 +1,7 @@
 {
-  "name": "reader-engine",
+  "name": "memex-engine",
   "private": true,
-  "description": "Reader's nightly discovery job. Runs in GitHub Actions inside your own library repo.",
+  "description": "Memex's nightly discovery job. Runs in GitHub Actions inside your own library repo.",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {

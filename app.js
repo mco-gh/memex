@@ -213,7 +213,7 @@ function renderDiscover() {
   if (ui.looking) line = 'Looking for new articles now. This takes a minute or two…';
   else if (store.mode === 'demo') line = `Last looked ${timeAgo(status.lastRun)} · checked ${status.counts.checked} sites · ${status.counts.added} new`;
   else if (status?.lastRun) line = `Last looked ${timeAgo(status.lastRun)} · checked ${status.counts.checked} of ${status.counts.sites} site${status.counts.sites === 1 ? '' : 's'} · ${status.counts.added} new. Looks again every night.`;
-  else line = 'Reader looks for new articles every night, starting tonight.';
+  else line = 'Memex looks for new articles every night, starting tonight.';
   $('discover-status').textContent = line;
   $('look-now').classList.toggle('spinning', ui.looking);
   $('look-now').disabled = ui.looking || store.mode === 'demo';
@@ -243,7 +243,7 @@ function renderDiscover() {
   $('discover-foot').hidden = empty;
   if (empty) {
     const [title, text] = !lib.items.length ? ['Save a few articles first', 'Suggestions are matched against what you save. A handful is enough to start; a dozen or more works better.']
-      : !lib.sites.length ? ['Watch a few sites', 'Tell Reader where to look: add sites on the Watching tab, or press Watch this site in the extension.']
+      : !lib.sites.length ? ['Watch a few sites', 'Tell Memex where to look: add sites on the Watching tab, or press Watch this site in the extension.']
       : status?.note ? ['Nothing to suggest yet', status.note]
       : status?.lastRun ? ['You’re all caught up', 'Nothing new matched your library well enough. More tomorrow. To see more suggestions, lower “How close a match must be” in Settings.']
       : ['Nothing to suggest yet', 'The first run happens tonight. Or press Look now.'];
@@ -457,8 +457,8 @@ $('sites').addEventListener('click', (e) => {
 
 const tokenUrl = new URL('https://github.com/settings/personal-access-tokens/new');
 tokenUrl.search = new URLSearchParams({
-  name: 'Reader',
-  description: 'Lets the Reader app and extension (mco.dev/reader) save to my reader-data repo and start its discovery workflow.',
+  name: 'Memex',
+  description: 'Lets the Memex app and extension (mco.dev/memex) save to my memex-data repo and start its discovery workflow.',
   expires_in: '366',
   contents: 'write',
   actions: 'write',
@@ -510,7 +510,7 @@ $('settings-btn').addEventListener('click', () => { renderSettings(); $('setting
 store.addEventListener('change', () => { if ($('settings').open) renderSettings(); });
 
 $('copy-code').addEventListener('click', async () => {
-  const code = `reader:${btoa(JSON.stringify({ repo: store.config.repo, token: store.config.token }))}`;
+  const code = `memex:${btoa(JSON.stringify({ repo: store.config.repo, token: store.config.token }))}`;
   try { await navigator.clipboard.writeText(code); toast('Copied. Paste it into the extension.'); }
   catch { prompt('Copy this code into the extension:', code); }
 });
@@ -543,7 +543,7 @@ $('new-tag-form').addEventListener('submit', (e) => {
 });
 $('export').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(store.lib, null, 1)], { type: 'application/json' });
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `reader-library-${new Date().toISOString().slice(0, 10)}.json` });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `memex-library-${new Date().toISOString().slice(0, 10)}.json` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
@@ -555,7 +555,7 @@ function syncScheme() {
   for (const input of document.querySelectorAll('input[name="scheme"]')) input.checked = input.value === value;
   $('scheme-system').textContent = `System (${darkQuery.matches ? 'dark' : 'light'})`;
 }
-$('scheme').addEventListener('change', (e) => { schemeMeta.content = e.target.value; localStorage.setItem('reader:scheme', JSON.stringify(e.target.value)); syncScheme(); });
+$('scheme').addEventListener('change', (e) => { schemeMeta.content = e.target.value; localStorage.setItem('memex:scheme', JSON.stringify(e.target.value)); syncScheme(); });
 darkQuery.addEventListener('change', syncScheme);
 
 // iPhone and iPad: Safari has no install API, so show how to install by hand instead.
@@ -577,7 +577,7 @@ $('install').addEventListener('click', async () => {
 });
 
 // Bookmarklet: opens this page with the article's link and title.
-$('bookmarklet').href = `javascript:void(open('${new URL('./', location.href).href}?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'reader'))`;
+$('bookmarklet').href = `javascript:void(open('${new URL('./', location.href).href}?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'memex'))`;
 $('bookmarklet').addEventListener('click', (e) => { e.preventDefault(); toast('Drag it to your bookmarks bar.'); });
 
 // Arriving with something to save: the bookmarklet, the share menu (?url, ?title, ?text).

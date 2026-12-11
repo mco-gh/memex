@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Reader's nightly job. GitHub Actions runs it inside your private library repo:
+// Memex's nightly job. GitHub Actions runs it inside your private library repo:
 //
 //   node discover.mjs --data <path to your library repo>
 //
@@ -8,7 +8,7 @@
 // 3. Checks every watched site for new articles (its RSS/Atom feed, or its links).
 // 4. Scores each new article by how close it is in meaning to the things you saved,
 //    and how far from the suggestions you dismissed; keeps the best as suggestions.
-// 5. Writes the results under .reader/ for the app to show. It never touches library.json.
+// 5. Writes the results under .memex/ for the app to show. It never touches library.json.
 //
 // Every save and every dismissal changes the scores the next night: that's the learning.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -226,7 +226,7 @@ if (positives.length) {
 }
 counts.suggestions = suggestions.length;
 
-// ─── 5. Write .reader/ ────────────────────────────────────────────────────────────
+// ─── 5. Write .memex/ ────────────────────────────────────────────────────────────
 
 await writeJSON('items.json', itemsState);
 await writeJSON('vectors.json', vectors);

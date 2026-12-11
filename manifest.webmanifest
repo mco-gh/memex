@@ -1,7 +1,7 @@
 {
-  "id": "/reader/",
-  "name": "Reader",
-  "short_name": "Reader",
+  "id": "/memex/",
+  "name": "Memex",
+  "short_name": "Memex",
   "description": "Save what you read, tag it, search it, and get nightly suggestions of new articles that match.",
   "lang": "en",
   "start_url": "./",

@@ -1,12 +1,14 @@
-# Reader
+# Memex
 
-Save what you read. Find more like it. **[mco.dev/reader](https://mco.dev/reader/)**
+Save what you read. Find more like it. **[mco.dev/memex](https://mco.dev/memex/)**
 
 - **Save** any article with one click from the browser extension (Chrome, Edge, Brave, Firefox), the app's Add button, a bookmarklet, or the share menu once the app is installed on Android. Add tags and a note if you like.
 - **Search** your library: every word must match; `tag:name`, `site:host`, `"exact phrase"` and `-word` work too. Matches in titles count most, then tags, notes, summaries and the full text.
-- **Watch** sites. Every night Reader checks them for new articles and suggests the ones closest in meaning to what you've saved. Saving a suggestion or dismissing it ("Not for me") changes what it picks next time: it learns what you like.
+- **Watch** sites. Every night Memex checks them for new articles and suggests the ones closest in meaning to what you've saved. Saving a suggestion or dismissing it ("Not for me") changes what it picks next time: it learns what you like.
 
-There's no Reader server. Your library is `library.json` in **your own private GitHub repo**, and the nightly discovery is a GitHub Actions workflow in that repo.
+There's no Memex server. Your library is `library.json` in **your own private GitHub repo**, and the nightly discovery is a GitHub Actions workflow in that repo.
+
+The name comes from the *memex*, the desk Vannevar Bush imagined in his 1945 essay [“As We May Think”](https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/): a store of everything you read, there whenever you need it.
 
 ## How it fits together
 
@@ -15,7 +17,7 @@ There's no Reader server. Your library is `library.json` in **your own private G
             ├─ GitHub API ─▶ your private ◀─┤  runs engine/discover.mjs:
  web app  ──┘  (your token)   repo          │  reads library.json, checks watched
                               library.json  │  sites, embeds and scores articles,
-                              .reader/*.json└─ writes .reader/ (never library.json)
+                              .memex/*.json└─ writes .memex/ (never library.json)
 ```
 
 | Path | What it is |
@@ -24,8 +26,8 @@ There's no Reader server. Your library is `library.json` in **your own private G
 | `shared/lib.js` | The data model, shared by app, extension and engine: items, sites, tags, the change "ops", URL normalization, search, vectors. |
 | `shared/github.js` | GitHub REST calls. Every write re-reads `library.json` and re-applies the ops, so a save from the extension and an edit in the app never overwrite each other. |
 | `extension/` | The browser extension (MV3). `scripts/package-extension.sh` copies `shared/` in and builds `dist/chrome/`, `dist/firefox/` and their ZIPs. |
-| `engine/` | The discovery job. Polite fetching (robots.txt, one request a second per site, identifies as ReaderBot), RSS/Atom discovery with a fallback to page links, Readability for article text, and [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) embeddings computed on the runner. |
-| `template/` | The contents of [mco-gh/reader-data](https://github.com/mco-gh/reader-data), the template repo people copy as their private library. Its workflow checks out this repo's `engine/` and `shared/` each night, so engine fixes reach everyone without touching their repos. |
+| `engine/` | The discovery job. Polite fetching (robots.txt, one request a second per site, identifies as MemexBot), RSS/Atom discovery with a fallback to page links, Readability for article text, and [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) embeddings computed on the runner. |
+| `template/` | The contents of [mco-gh/memex-data](https://github.com/mco-gh/memex-data), the template repo people copy as their private library. Its workflow checks out this repo's `engine/` and `shared/` each night, so engine fixes reach everyone without touching their repos. |
 
 ### Scoring
 
@@ -34,7 +36,7 @@ A new article's score is half its similarity to the closest saved article plus h
 ## Development
 
 ```bash
-python3 -m http.server 4174   # from mco.dev/static, then open localhost:4174/reader/?demo
+python3 -m http.server 4174   # from mco.dev/static, then open localhost:4174/memex/?demo
 node --test test/*.test.mjs   # data model, search, GitHub retries, robots.txt, feeds
 ```
 
@@ -42,14 +44,14 @@ The discovery job runs locally against a copy of a library repo:
 
 ```bash
 cd engine && npm ci
-node discover.mjs --data ~/path/to/reader-data
+node discover.mjs --data ~/path/to/memex-data
 ```
 
 `test/fake-github.js` answers GitHub API calls from memory; `test/popup-stub.js` stands in for the `chrome.*` APIs so the popup can be tested in a normal tab (see the comment at its top).
 
 ### Releasing the extension
 
-Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, then `gh release create vX.Y.Z dist/reader-chrome.zip dist/reader-firefox.zip`. The app links to `releases/latest/download/…`. The Firefox add-on id `reader@mco.dev` must never change.
+Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, then `gh release create vX.Y.Z dist/memex-chrome.zip dist/memex-firefox.zip`. The app links to `releases/latest/download/…`. The Firefox add-on id `reader@mco.dev` must never change.
 
 After changing the app, bump `VERSION` in `sw.js`.
 

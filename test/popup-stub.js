@@ -1,5 +1,5 @@
 // Lets the extension popup run in an ordinary tab for testing: a stand-in for the
-// chrome.* APIs it uses, and the fake GitHub. Open /reader/dist/chrome/harness.html
+// chrome.* APIs it uses, and the fake GitHub. Open /memex/dist/chrome/harness.html
 // (made by: sed 's#<script type="module" src="popup.js">#<script type="module" src="../../test/popup-stub.js"></script>&#' popup.html > harness.html)
 import { installFakeGitHub } from './fake-github.js';
 import { emptyLibrary, applyOp, makeItem } from '../shared/lib.js';

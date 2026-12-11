@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Reader — save what you read, find more like it</title>
-  <meta name="description" content="Save articles with one click, tag them, and search them later. Every night Reader checks the sites you watch and suggests new articles that match what you saved. Your library lives in your own private GitHub repo.">
+  <title>Memex — save what you read, find more like it</title>
+  <meta name="description" content="Save articles with one click, tag them, and search them later. Every night Memex checks the sites you watch and suggests new articles that match what you saved. Your library lives in your own private GitHub repo.">
   <meta name="color-scheme" content="light">
   <script>
-    try { document.querySelector('meta[name="color-scheme"]').content = JSON.parse(localStorage.getItem('reader:scheme')) ?? 'light'; } catch {}
+    try { document.querySelector('meta[name="color-scheme"]').content = JSON.parse(localStorage.getItem('memex:scheme')) ?? 'light'; } catch {}
   </script>
   <meta name="theme-color" content="#fbf7f0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141420" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="Reader">
+  <meta property="og:title" content="Memex">
   <meta property="og:description" content="Save what you read. Find more like it. Your library lives in your own private GitHub repo.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://mco.dev/reader/">
+  <meta property="og:url" content="https://mco.dev/memex/">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Reader">
+  <meta name="apple-mobile-web-app-title" content="Memex">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -33,7 +33,7 @@
           <path d="M10 7.5h12a1 1 0 0 1 1 1V25l-7-4.4L9 25V8.5a1 1 0 0 1 1-1z" fill="#fff"/>
           <path d="M16 10.6l1.05 2.35 2.35 1.05-2.35 1.05L16 17.4l-1.05-2.35L12.6 14l2.35-1.05z" fill="#e8336f"/>
         </svg>
-        <span>Reader</span>
+        <span>Memex</span>
       </a>
       <p class="credit">Made with ❤️ by <a href="https://mco.dev/">Marc</a><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All apps</a></p>
     </div>
@@ -53,10 +53,10 @@
     <section id="setup" hidden>
       <div class="hero">
         <h1>Save what you read.<br><span class="grad">Find more like it.</span></h1>
-        <p class="lede">One click saves an article to your library, with tags if you like. Every night Reader checks the sites you watch and brings back new articles that match what you saved. The more you save, the better it gets.</p>
+        <p class="lede">One click saves an article to your library, with tags if you like. Every night Memex checks the sites you watch and brings back new articles that match what you saved. The more you save, the better it gets.</p>
         <div class="hero-points">
           <span>🔒 Your library lives in <b>your own private GitHub repo</b></span>
-          <span>🙈 No Reader server, no account, no tracking</span>
+          <span>🙈 No Memex server, no account, no tracking</span>
           <span>🧩 Extension for Chrome and Firefox</span>
         </div>
       </div>
@@ -65,19 +65,19 @@
         <h2 id="setup-h">Set up your library <span class="pill">free · about 3 minutes, once</span></h2>
         <ol class="steps">
           <li>
-            <b>Make your library repo.</b> This makes a <b>private</b> copy of Reader’s empty library in your GitHub account. Keep it private and press <b>Create repository</b>.
-            <a class="soft-btn small" id="make-repo" href="https://github.com/new?template_name=reader-data&amp;template_owner=mco-gh&amp;name=reader-data&amp;visibility=private&amp;description=My%20Reader%20library" target="_blank" rel="noopener">Create my library on GitHub ↗</a>
+            <b>Make your library repo.</b> This makes a <b>private</b> copy of Memex’s empty library in your GitHub account. Keep it private and press <b>Create repository</b>.
+            <a class="soft-btn small" id="make-repo" href="https://github.com/new?template_name=memex-data&amp;template_owner=mco-gh&amp;name=memex-data&amp;visibility=private&amp;description=My%20Memex%20library" target="_blank" rel="noopener">Create my library on GitHub ↗</a>
             <span class="help">No GitHub account? <a href="https://github.com/signup" target="_blank" rel="noopener">Make one</a>; it’s free.</span>
           </li>
           <li>
-            <b>Make a key for it.</b> A fine-grained access token lets Reader read and write that one repo and nothing else. On the page that opens, under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <code>reader-data</code>. The permissions are already filled in. Press <b>Generate token</b> and copy it.
+            <b>Make a key for it.</b> A fine-grained access token lets Memex read and write that one repo and nothing else. On the page that opens, under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <code>memex-data</code>. The permissions are already filled in. Press <b>Generate token</b> and copy it.
             <a class="soft-btn small" id="make-token" target="_blank" rel="noopener">Make my key on GitHub ↗</a>
           </li>
           <li>
             <b>Connect.</b>
             <form class="connect" id="connect-form">
               <label class="field-label" for="repo">Your library repo</label>
-              <input type="text" id="repo" class="mono" placeholder="your-name/reader-data" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+              <input type="text" id="repo" class="mono" placeholder="your-name/memex-data" autocomplete="off" autocapitalize="off" spellcheck="false" required>
               <label class="field-label" for="token">Access token</label>
               <input type="password" id="token" class="mono" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required>
               <p class="error" id="connect-error" role="alert" hidden></p>
@@ -90,7 +90,7 @@
           <div>
             <b>Where your key goes</b>
             <ul>
-              <li>Your token is kept <b>in this browser only</b> and sent <b>only to GitHub</b>. Reader has no server to send it to.</li>
+              <li>Your token is kept <b>in this browser only</b> and sent <b>only to GitHub</b>. Memex has no server to send it to.</li>
               <li>It can reach <b>only the repo you pick</b>, and only its contents and workflow runs. Delete it any time in GitHub’s <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">token settings</a>.</li>
             </ul>
           </div>
@@ -108,7 +108,7 @@
       <p class="demo-banner" id="demo-banner" hidden>✨ These are made-up sample articles. Nothing is saved. <button type="button" class="link-btn" id="leave-demo">Set up my own library</button></p>
       <p class="warn" id="public-warning" hidden>⚠️ Your library repo is <b>public</b>, so anyone can read what you save. Make it private in its <a id="repo-settings-link" target="_blank" rel="noopener">GitHub settings</a> (Danger Zone → Change visibility).</p>
 
-      <nav class="tabs" role="tablist" aria-label="Reader">
+      <nav class="tabs" role="tablist" aria-label="Memex">
         <button type="button" role="tab" id="tab-library" aria-controls="pane-library" aria-selected="true">Library <span class="count" id="n-library"></span></button>
         <button type="button" role="tab" id="tab-discover" aria-controls="pane-discover" aria-selected="false">Discover <span class="count hot" id="n-discover"></span></button>
         <button type="button" role="tab" id="tab-sites" aria-controls="pane-sites" aria-selected="false">Watching <span class="count" id="n-sites"></span></button>
@@ -140,7 +140,7 @@
         <div class="empty" id="library-empty" hidden>
           <div class="empty-art" aria-hidden="true">📚</div>
           <p class="empty-title">Your library is empty</p>
-          <p>Save your first article with the <b>Reader extension</b>, the <b>Add</b> button, or the share menu on your phone once Reader is installed.</p>
+          <p>Save your first article with the <b>Memex extension</b>, the <b>Add</b> button, or the share menu on your phone once Memex is installed.</p>
           <button type="button" class="soft-btn" command="show-modal" commandfor="about">How to get the extension</button>
         </div>
         <p class="empty small" id="no-results" hidden>Nothing matches. Try fewer words, or <button type="button" class="link-btn" id="clear-search">clear the search</button>.</p>
@@ -162,7 +162,7 @@
           <p class="empty-title" id="discover-empty-title">Nothing to suggest yet</p>
           <p id="discover-empty-text"></p>
         </div>
-        <p class="help center" id="discover-foot">Saving or dismissing a suggestion teaches Reader what you like. Tomorrow’s picks take it into account.</p>
+        <p class="help center" id="discover-foot">Saving or dismissing a suggestion teaches Memex what you like. Tomorrow’s picks take it into account.</p>
       </div>
 
       <!-- Sites -->
@@ -173,13 +173,13 @@
             <input type="text" inputmode="url" id="site-url" placeholder="example.com/blog" autocomplete="off" required>
             <button class="primary-btn">Watch</button>
           </div>
-          <p class="help">A blog, a magazine’s home page or one section of it. Reader uses the site’s RSS feed if it has one, and its links if not. Or press <b>Watch this site</b> in the extension.</p>
+          <p class="help">A blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. Or press <b>Watch this site</b> in the extension.</p>
         </form>
         <ul class="sites" id="sites"></ul>
         <div class="empty" id="sites-empty" hidden>
           <div class="empty-art" aria-hidden="true">📡</div>
           <p class="empty-title">You’re not watching any sites yet</p>
-          <p>Add the sites where you keep finding good things. Each night Reader reads what’s new on them and suggests the articles that match your library.</p>
+          <p>Add the sites where you keep finding good things. Each night Memex reads what’s new on them and suggests the articles that match your library.</p>
         </div>
       </div>
     </section>
@@ -197,7 +197,7 @@
         <label class="field-label" for="ed-url">Link</label>
         <input type="url" id="ed-url" placeholder="https://…" required autocomplete="off">
         <label class="field-label" for="ed-title">Title</label>
-        <input type="text" id="ed-title" placeholder="Leave empty and Reader fills it in tonight" autocomplete="off" maxlength="300">
+        <input type="text" id="ed-title" placeholder="Leave empty and Memex fills it in tonight" autocomplete="off" maxlength="300">
         <label class="field-label" for="ed-tag-input">Tags</label>
         <div class="tag-input" id="ed-tags">
           <input type="text" id="ed-tag-input" list="tag-list" placeholder="Add a tag, then Enter" autocomplete="off" maxlength="40" enterkeyhint="enter">
@@ -271,7 +271,7 @@
         <legend>App</legend>
         <button type="button" class="soft-btn" id="install" hidden>Install app</button>
         <p class="help" id="install-tip" hidden><span>To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>, then “Add to Home Screen”.</span></p>
-        <p class="help">Installed on Android, Reader shows up in the Share menu, so you can save from any app.</p>
+        <p class="help">Installed on Android, Memex shows up in the Share menu, so you can save from any app.</p>
       </fieldset>
     </div>
     <form method="dialog" class="dialog-foot">
@@ -281,39 +281,43 @@
 
   <!-- ───────── About ───────── -->
   <dialog id="about" closedby="any" aria-labelledby="about-h">
-    <div class="dialog-head"><h2 id="about-h">About Reader</h2></div>
+    <div class="dialog-head"><h2 id="about-h">About Memex</h2></div>
     <div class="dialog-body prose">
       <section>
         <h3>Get the extension</h3>
-        <p>The Reader extension adds an <b>Add to Reader</b> button to your browser’s toolbar and right-click menu, and a <b>Watch this site</b> button.</p>
+        <p>The Memex extension adds an <b>Add to Memex</b> button to your browser’s toolbar and right-click menu, and a <b>Watch this site</b> button.</p>
         <div class="btn-row">
-          <a class="soft-btn" href="https://github.com/mco-gh/reader/releases/latest/download/reader-chrome.zip">🧩 Chrome, Edge, Brave (ZIP)</a>
-          <a class="soft-btn" href="https://github.com/mco-gh/reader/releases/latest/download/reader-firefox.zip">🦊 Firefox (ZIP)</a>
+          <a class="soft-btn" href="https://github.com/mco-gh/memex/releases/latest/download/memex-chrome.zip">🧩 Chrome, Edge, Brave (ZIP)</a>
+          <a class="soft-btn" href="https://github.com/mco-gh/memex/releases/latest/download/memex-firefox.zip">🦊 Firefox (ZIP)</a>
         </div>
         <details>
           <summary>How to install the ZIP</summary>
           <p><b>Chrome, Edge, Brave:</b> unzip it, open <code>chrome://extensions</code>, turn on <b>Developer mode</b>, press <b>Load unpacked</b> and choose the unzipped folder.</p>
-          <p><b>Firefox:</b> open <code>about:debugging#/runtime/this-firefox</code>, press <b>Load Temporary Add-on</b> and choose the ZIP. (Firefox forgets temporary add-ons when it restarts, until Reader is on Firefox Add-ons.)</p>
+          <p><b>Firefox:</b> open <code>about:debugging#/runtime/this-firefox</code>, press <b>Load Temporary Add-on</b> and choose the ZIP. (Firefox forgets temporary add-ons when it restarts, until Memex is on Firefox Add-ons.)</p>
           <p>Then open the extension, and paste the code from <b>Settings → Copy code for the extension</b>.</p>
         </details>
-        <p>No extension? Drag this to your bookmarks bar and press it on any article: <a class="bookmarklet" id="bookmarklet">+ Reader</a></p>
+        <p>No extension? Drag this to your bookmarks bar and press it on any article: <a class="bookmarklet" id="bookmarklet">+ Memex</a></p>
       </section>
       <section>
         <h3>How discovery works</h3>
-        <p>Every night, GitHub Actions runs Reader’s discovery job inside your library repo, on GitHub’s computers. It checks each site you watch for new articles, using the site’s RSS feed or its links, and obeys each site’s robots.txt. A small language model, running right there, turns every article into a “meaning fingerprint”. New articles whose fingerprints are closest to the ones you saved, and furthest from the ones you dismissed, become your suggestions.</p>
+        <p>Every night, GitHub Actions runs Memex’s discovery job inside your library repo, on GitHub’s computers. It checks each site you watch for new articles, using the site’s RSS feed or its links, and obeys each site’s robots.txt. A small language model, running right there, turns every article into a “meaning fingerprint”. New articles whose fingerprints are closest to the ones you saved, and furthest from the ones you dismissed, become your suggestions.</p>
       </section>
       <section>
         <h3>Privacy</h3>
         <ul>
-          <li>Reader has <b>no server</b>, no accounts and no analytics. This page and the extension talk <b>only to GitHub</b>, using your token.</li>
+          <li>Memex has <b>no server</b>, no accounts and no analytics. This page and the extension talk <b>only to GitHub</b>, using your token.</li>
           <li>Your library is a file in <b>your own private repo</b>. You can read it, edit it, download it or delete it there, and every change is in its history.</li>
           <li>Discovery runs in <b>your</b> GitHub account. The language model runs on the runner itself, so <b>nothing you save is sent to an AI service</b>.</li>
           <li>The only other requests are the discovery job reading the public sites you chose to watch, and the articles you saved.</li>
         </ul>
       </section>
       <section>
+        <h3>Why “Memex”</h3>
+        <p>In 1945 Vannevar Bush imagined the <i>memex</i>, a desk that would store everything a person reads and bring any of it back in an instant, so their memory could reach further. He described it in his essay <a href="https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/" target="_blank" rel="noopener">“As We May Think”</a>. This app is a small, personal take on that idea.</p>
+      </section>
+      <section>
         <h3>Good to know</h3>
-        <p>The code is on <a href="https://github.com/mco-gh/reader" target="_blank" rel="noopener">GitHub</a>. Suggestions improve as your library grows: a dozen saved articles is a good start. Private repos get 2,000 free Actions minutes a month; a nightly run takes one or two.</p>
+        <p>The code is on <a href="https://github.com/mco-gh/memex" target="_blank" rel="noopener">GitHub</a>. Suggestions improve as your library grows: a dozen saved articles is a good start. Private repos get 2,000 free Actions minutes a month; a nightly run takes one or two.</p>
       </section>
     </div>
     <form method="dialog" class="dialog-foot">
@@ -321,6 +325,6 @@
     </form>
   </dialog>
 
-  <noscript><p class="load-error">Reader needs JavaScript to run.</p></noscript>
+  <noscript><p class="load-error">Memex needs JavaScript to run.</p></noscript>
 </body>
 </html>

@@ -4,16 +4,16 @@ import { Library } from './shared/github.js';
 import { hostOf, makeItem, normalizeLibrary } from './shared/lib.js';
 import { capturePage } from './capture.js';
 
-export const APP_URL = 'https://mco.dev/reader/';
+export const APP_URL = 'https://mco.dev/memex/';
 
 export async function getConfig() {
   const { config } = await chrome.storage.local.get('config');
   return config?.repo && config?.token ? config : null;
 }
 
-/** The code from the app's Settings: "reader:" + base64 of {repo, token}. */
+/** The code from the app's Settings: "memex:" + base64 of {repo, token}. */
 export function parseCode(code) {
-  const m = String(code || '').trim().match(/^reader:([A-Za-z0-9+/=]+)$/);
+  const m = String(code || '').trim().match(/^memex:([A-Za-z0-9+/=]+)$/);
   if (!m) return null;
   try {
     const { repo, token } = JSON.parse(atob(m[1]));

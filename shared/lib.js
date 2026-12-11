@@ -1,4 +1,4 @@
-// Reader's data model, shared by the web app, the browser extension and the nightly
+// Memex's data model, shared by the web app, the browser extension and the nightly
 // discovery engine (GitHub Actions). Pure functions only: no DOM, no network.
 //
 // Your library is one file, library.json, in a private GitHub repo you own:
@@ -6,10 +6,10 @@
 //   { version, items: [Item], sites: [Site], tags: [string], dismissed: [url], settings }
 //
 // You (the app and the extension) are the only writers of library.json. The nightly
-// workflow only ever writes files under .reader/, so the two never conflict.
+// workflow only ever writes files under .memex/, so the two never conflict.
 
 export const LIBRARY_PATH = 'library.json';
-export const BOT_DIR = '.reader';
+export const BOT_DIR = '.memex';
 export const WORKFLOW = 'discover.yml';
 
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -196,7 +196,7 @@ function addKnownTags(lib, tags) {
 
 /** A commit message that says what changed, so the repo's history reads like a log. */
 export function describeOps(ops) {
-  if (ops.length !== 1) return `Reader: ${ops.length} changes`;
+  if (ops.length !== 1) return `Memex: ${ops.length} changes`;
   const op = ops[0];
   switch (op.type) {
     case 'add-item': return `Save “${op.item.title}”`;
@@ -209,7 +209,7 @@ export function describeOps(ops) {
     case 'rename-tag': return `Rename tag “${op.from}” to “${op.to}”`;
     case 'delete-tag': return `Delete tag “${op.tag}”`;
     case 'add-tag': return `New tag “${op.tag}”`;
-    default: return 'Change Reader settings';
+    default: return 'Change Memex settings';
   }
 }
 

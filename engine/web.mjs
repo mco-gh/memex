@@ -5,7 +5,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { parseHTML } from 'linkedom';
 import { normalizeUrl, hostOf } from '../shared/lib.js';
 
-export const USER_AGENT = 'ReaderBot/1.0 (+https://mco.dev/reader/; personal reading list, checks once a day)';
+export const USER_AGENT = 'MemexBot/1.0 (+https://mco.dev/memex/; personal reading list, checks once a day)';
 const TIMEOUT_MS = 20_000;
 const MAX_BYTES = 3_000_000;
 const PER_HOST_GAP_MS = 1_000;
@@ -83,7 +83,7 @@ export function parseRobots(text) {
       if (current && (key === 'allow' || key === 'disallow')) current.rules.push({ allow: key === 'allow', path: value });
     }
   }
-  const mine = groups.find((g) => g.agents.some((a) => a !== '*' && 'readerbot'.includes(a)));
+  const mine = groups.find((g) => g.agents.some((a) => a !== '*' && 'memexbot'.includes(a)));
   return (mine || groups.find((g) => g.agents.includes('*')))?.rules || [];
 }
 

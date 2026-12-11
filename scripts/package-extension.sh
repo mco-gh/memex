@@ -2,8 +2,8 @@
 # Builds the browser extension from extension/ plus the shared/ modules the web app
 # also uses:
 #
-#   dist/chrome/   and dist/reader-chrome.zip    Chrome, Edge, Brave (Load unpacked: dist/chrome)
-#   dist/firefox/  and dist/reader-firefox.zip   Firefox
+#   dist/chrome/   and dist/memex-chrome.zip    Chrome, Edge, Brave (Load unpacked: dist/chrome)
+#   dist/firefox/  and dist/memex-firefox.zip   Firefox
 #
 # Firefox gets a different background key (it runs background scripts, not a service
 # worker) and browser_specific_settings: its add-on id (reader@mco.dev, never change it)
@@ -32,7 +32,7 @@ node -e '
 cp extension/manifest.json dist/chrome/manifest.json
 
 for target in chrome firefox; do
-  (cd "dist/$target" && zip -qrX "../reader-$target.zip" . -x '*.DS_Store')
+  (cd "dist/$target" && zip -qrX "../memex-$target.zip" . -x '*.DS_Store')
 done
 
 echo "Built version $(node -p "require('./extension/manifest.json').version"):"
