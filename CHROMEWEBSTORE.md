@@ -150,15 +150,14 @@ purpose, done at the user's request, which is an approved use.)
 
 **Privacy policy URL**: https://mco.dev/memex/privacy.html
 
-**Test instructions** (the dashboard's optional field for reviewers): paste this, with the
-connection code from "Before you start" in place of the last line:
+**Test instructions**: leave **Username** and **Password** empty. In **Additional
+instructions** (500 characters at most) paste this, with the connection code from "Before
+you start" in place of the last line. It's about 285 characters plus the code (about 186),
+so it fits:
 
 ```
-Memex saves to the user's own private GitHub repository, so it needs a connection code to do anything beyond showing the "Connect" screen.
+Memex saves pages to the user's own GitHub repo. To test: open the extension, paste the code below, press Connect. On any article (e.g. https://jvns.ca/) press the toolbar button, add a tag, press "Add to Memex"; it shows "Added to your library". The right-click menu has the same items.
 
-To test with our test repository: open the extension from the toolbar, paste the connection code below into the box and press Connect. Then open any article (for example https://jvns.ca/), press the toolbar button, add a tag and a note, and press "Add to Memex". The popup confirms "Added to your library". The right-click menu on any page or link has the same "Add to Memex" items, and "Watch this site" adds the site to the list Memex checks nightly.
-
-Connection code:
 <paste the code you copied in "Before you start">
 ```
 
