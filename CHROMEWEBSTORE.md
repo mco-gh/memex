@@ -188,7 +188,7 @@ email-like address.)
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; submit this one | Draft |
+| 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Submitted 2026-12-12 |
 | 0.3.0 | 2026-12-11 | First store submission: privacy policy, excerpt capped at 1,200 characters, Firefox id memex@mco.dev | Superseded by 0.3.1 |
 | 0.2.0 | 2026-12-11 | Renamed from Reader to Memex; shortcut Alt+Shift+M | GitHub release only |
 | 0.1.0 | 2026-12-11 | First release, as Reader | GitHub release only |
