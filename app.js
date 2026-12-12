@@ -511,8 +511,14 @@ store.addEventListener('change', () => { if ($('settings').open) renderSettings(
 
 $('copy-code').addEventListener('click', async () => {
   const code = `memex:${btoa(JSON.stringify({ repo: store.config.repo, token: store.config.token }))}`;
-  try { await navigator.clipboard.writeText(code); toast('Copied. Paste it into the extension.'); }
-  catch { prompt('Copy this code into the extension:', code); }
+  // Settings is a modal dialog, which covers the page's toast, so confirm on the button itself.
+  const btn = $('copy-code');
+  try {
+    await navigator.clipboard.writeText(code);
+    btn.textContent = 'Copied ✓ Now paste it into the extension';
+    clearTimeout(btn.resetTimer);
+    btn.resetTimer = setTimeout(() => { btn.textContent = 'Copy code for the extension'; }, 4000);
+  } catch { prompt('Copy this code into the extension:', code); }
 });
 $('disconnect').addEventListener('click', async () => {
   if (!confirm('Disconnect this browser from your library? Your library stays safe in your GitHub repo; you’ll need your token to connect again.')) return;
