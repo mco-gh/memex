@@ -48,8 +48,9 @@ repository's `shared/` folder).
 
 **Name**: Memex
 
-**Add-on URL**: `memex` if it's free, otherwise `memex-library` (gives
-https://addons.mozilla.org/firefox/addon/memex-library/)
+**Add-on URL**: `memex-library` (`memex` is already taken on AMO). This only sets the
+web address, https://addons.mozilla.org/firefox/addon/memex-library/; the name shown
+everywhere stays **Memex**. If AMO also turns down the name itself, use **Memex Library**.
 
 **Summary** (123 of 250 characters):
 
