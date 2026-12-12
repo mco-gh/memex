@@ -55,4 +55,12 @@ Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`,
 
 After changing the app, bump `VERSION` in `sw.js`.
 
+## License
+
+Code by Marc Cohen is licensed under the [Apache License 2.0](LICENSE). If you
+redistribute it or build on it, keep the [NOTICE](NOTICE) file with your copy, as the
+license requires. I'd also appreciate a credit in your README and on any website or app
+you make from it, such as: *Based on [Memex](https://github.com/mco-gh/memex) by Marc Cohen.*
+Third-party code and data keep their own licenses, as noted above and in `vendor/`.
+
 © 2026 Marc Cohen

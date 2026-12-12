@@ -54,3 +54,4 @@ form { display: flex; flex-direction: column; gap: 0.5rem; }
 form .primary { align-self: flex-start; }
 .icon { inline-size: 1.8rem; block-size: 1.8rem; border: 0; border-radius: 8px; background: none; font-size: 1.1rem; font-weight: 900; cursor: pointer; color: var(--muted); }
 .icon:hover { background: var(--border); color: var(--ink); }
+.credit { margin-block-start: 0.4rem; text-align: center; }
