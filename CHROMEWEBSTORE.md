@@ -1,6 +1,8 @@
 # Chrome Web Store Listing — Memex
 
-> Last Updated: 2026-12-11
+> Last Updated: 2026-12-13
+>
+> **Live:** https://chromewebstore.google.com/detail/memex/llafjejginlonnohdbomalmhmbahanbl
 
 Everything to paste into the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole)
 (the same account as Starweight). Fields are in the order the dashboard asks for them.
@@ -188,7 +190,7 @@ email-like address.)
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Submitted 2026-12-12 |
+| 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-13 |
 | 0.3.0 | 2026-12-11 | First store submission: privacy policy, excerpt capped at 1,200 characters, Firefox id memex@mco.dev | Superseded by 0.3.1 |
 | 0.2.0 | 2026-12-11 | Renamed from Reader to Memex; shortcut Alt+Shift+M | GitHub release only |
 | 0.1.0 | 2026-12-11 | First release, as Reader | GitHub release only |

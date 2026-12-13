@@ -2,7 +2,7 @@
 
 Save what you read. Find more like it. **[mco.dev/memex](https://mco.dev/memex/)**
 
-- **Save** any article with one click from the browser extension (Chrome, Edge, Brave, Firefox), the app's Add button, a bookmarklet, or the share menu once the app is installed on Android. Add tags and a note if you like.
+- **Save** any article with one click from the browser extension ([Chrome Web Store](https://chromewebstore.google.com/detail/memex/llafjejginlonnohdbomalmhmbahanbl), which also works in Edge and Brave; Firefox from the release ZIP until it clears review), the app's Add button, a bookmarklet, or the share menu once the app is installed on Android. Add tags and a note if you like.
 - **Search** your library: every word must match; `tag:name`, `site:host`, `"exact phrase"` and `-word` work too. Matches in titles count most, then tags, notes, summaries and the full text.
 - **Watch** sites. Every night Memex checks them for new articles and suggests the ones closest in meaning to what you've saved. Saving a suggestion or dismissing it ("Not for me") changes what it picks next time: it learns what you like.
 
