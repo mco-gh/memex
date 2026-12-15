@@ -130,7 +130,8 @@ review is done; that can take from a few hours to a couple of weeks.
 ## 5. After submitting: listing images
 
 On the add-on's **Edit Product Page → Images**:
-- **Icon**: taken from the manifest (`icons/128.png`); nothing to upload.
+- **Icon**: upload `extension/icons/128.png`. AMO doesn't take it from the manifest: until
+  you upload one, the listing shows a generic puzzle piece. It makes the smaller sizes itself.
 - **Screenshots**: `store-assets/screenshot-1.jpg`, `-2.jpg` and `-3.jpg` (1280×800, the
   same as the Chrome listing). Captions:
   1. "Save any article in one click, with tags and a note"
