@@ -1,6 +1,8 @@
 # Firefox Add-ons Listing — Memex
 
-> Last Updated: 2026-12-11
+> Last Updated: 2026-12-15
+>
+> **Live:** https://addons.mozilla.org/firefox/addon/memex-library/
 
 Everything to paste into [addons.mozilla.org](https://addons.mozilla.org/developers/)
 (AMO), in the order the "Submit a New Add-on" flow asks for it. It's free, with the
@@ -152,5 +154,5 @@ the add-on's page in the Developer Hub choose **Upload New Version** with the ne
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Submitted 2026-12-12 |
+| 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-15 |
 | 0.3.0 | 2026-12-11 | First Firefox submission; add-on id memex@mco.dev; data collection declared | Superseded by 0.3.1 |
