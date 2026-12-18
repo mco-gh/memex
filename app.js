@@ -171,6 +171,7 @@ function itemCard(item, terms, waiting) {
       <span class="item-actions">
         <button type="button" class="mini" data-act="similar" title="Show articles like this one">${ICON.similar}<span>Similar</span></button>
         <button type="button" class="mini" data-act="edit" title="Edit tags and note">${ICON.edit}<span>Edit</span></button>
+        <button type="button" class="mini danger" data-act="delete" title="Delete from your library" aria-label="Delete “${esc(titleOf(item))}”">${ICON.trash}</button>
       </span>
     </div>
   </article>`;
@@ -422,6 +423,7 @@ $('items').addEventListener('click', (e) => {
   const item = store.lib.items.find((i) => i.id === card.dataset.id);
   if (!item) return;
   if (act === 'edit') openEditor({ item });
+  if (act === 'delete') removeItem(item.id);
   if (act === 'similar') { ui.similarTo = item.id; renderLibrary(); scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 
