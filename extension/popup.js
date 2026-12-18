@@ -8,7 +8,7 @@ const hue = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + 
 $('open-app').href = APP_URL;
 $('setup-link').href = APP_URL;
 
-let tab, page, lib, existing, tags = [];
+let tab, page, reading, lib, existing, tags = [];
 
 // ─── Connect ───────────────────────────────────────────────────────────────────────
 
@@ -136,8 +136,9 @@ $('watch-btn').addEventListener('click', async () => {
   const id = btn.dataset.siteId;
   btn.disabled = true;
   try {
+    if (!id) page = await reading;   // its feeds, if you were quicker than the page
     const { origin, hostname } = new URL(page.url);
-    lib = await commit([id ? { type: 'remove-site', id } : { type: 'add-site', site: { url: origin, title: page.site || hostname.replace(/^www\./, '') } }]);
+    lib = await commit([id ? { type: 'remove-site', id } : { type: 'add-site', site: { url: origin, title: page.site || hostname.replace(/^www\./, ''), feeds: page.feeds } }]);
     renderPage();
   } catch (e) {
     $('save-error').textContent = e.message;
@@ -184,7 +185,8 @@ async function start() {
   $('tag-input').focus();
 
   // Read the page itself, and check GitHub for the latest library, at the same time.
-  const [captured, fresh] = await Promise.all([readTab(tab), freshLibrary().catch(() => null)]);
+  reading = readTab(tab);
+  const [captured, fresh] = await Promise.all([reading, freshLibrary().catch(() => null)]);
   page = captured;
   if (page.site) $('site').textContent = page.site;
   if (!existing && document.activeElement !== $('title')) $('title').value = page.title;

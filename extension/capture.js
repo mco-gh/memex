@@ -19,6 +19,13 @@ export function capturePage() {
   let image = meta('meta[property="og:image"]') || meta('meta[name="twitter:image"]');
   try { image = image ? new URL(image, location.href).href : ''; } catch { image = ''; }
 
+  // Feeds the page advertises, for "Watch this site". Away from the front page, the shortest
+  // address first: that's usually the whole site's feed, not one topic's.
+  const feeds = [...document.querySelectorAll('link[rel~="alternate"][href]')]
+    .filter((l) => /(rss|atom)\+xml/i.test(l.type))
+    .map((l) => l.href);
+  if (location.pathname !== '/') feeds.sort((a, b) => a.length - b.length);
+
   return {
     url,
     title: meta('meta[property="og:title"]') || document.title || '',
@@ -28,6 +35,7 @@ export function capturePage() {
     author: meta('meta[name="author"]') || meta('meta[property="article:author"]'),
     published: meta('meta[property="article:published_time"]') || document.querySelector('time[datetime]')?.getAttribute('datetime') || '',
     excerpt: excerpt.slice(0, 1200),
+    feeds: feeds.slice(0, 20),
     selection: String(getSelection() || '').trim().slice(0, 1000),
   };
 }

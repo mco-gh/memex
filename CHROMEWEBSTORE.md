@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Memex
 
-> Last Updated: 2026-12-13
+> Last Updated: 2026-12-18
 >
 > **Live:** https://chromewebstore.google.com/detail/memex/llafjejginlonnohdbomalmhmbahanbl
 
@@ -11,7 +11,7 @@ All file paths here are inside `/Users/mco/p/mco.dev/static/memex`.
 ## Before you start (once, for both stores)
 
 **1. Check the ZIPs.** You need `dist/memex-chrome.zip` and `dist/memex-firefox.zip`,
-version 0.3.1. `dist/` isn't in git, so if it's missing or out of date, either run
+version 0.4.0. `dist/` isn't in git, so if it's missing or out of date, either run
 `scripts/package-extension.sh` in this folder, or download both ZIPs from
 https://github.com/mco-gh/memex/releases/latest (they're the same files).
 
@@ -61,7 +61,7 @@ Your library lives in a private GitHub repository in your own account. There's n
 
 FEATURES
 • Add to Memex: save the page you're on from the toolbar button, the right-click menu (for a page or a link) or the Alt+Shift+M shortcut. Add tags and a note; selected text becomes the note.
-• Watch this site: one click adds the site to the list Memex checks every night.
+• Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night.
 • Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
 • Discover: every night a job in your own GitHub account reads what's new on the sites you watch and suggests the articles closest in meaning to the ones you saved. Save a suggestion or wave it off, and tomorrow's picks learn from it.
 
@@ -71,7 +71,7 @@ GETTING STARTED
 3. Open this extension and paste the code. That's it.
 
 PRIVACY
-The extension reads a page only when you ask it to save it: its address, title, summary, site name and first paragraphs, and any text you've selected. It sends that only to GitHub, into your own private repository, using the token you created. Nothing goes to the developer, and there are no analytics, ads or trackers. Discovery runs inside your GitHub account, and its language model runs there too, so nothing you save is sent to an AI service. Privacy policy: https://mco.dev/memex/privacy.html
+The extension reads a page only when you ask it to. Saving a page reads its address, title, summary, site name and first paragraphs, and any text you've selected. Watching a site saves its name and address and the RSS feeds it advertises. It sends that only to GitHub, into your own private repository, using the token you created. Nothing goes to the developer, and there are no analytics, ads or trackers. Discovery runs inside your GitHub account, and its language model runs there too, so nothing you save is sent to an AI service. Privacy policy: https://mco.dev/memex/privacy.html
 
 PERMISSIONS
 • Active tab and scripting: read the page you're on, only when you press Add to Memex or choose it from the right-click menu.
@@ -122,8 +122,8 @@ Saves the web page the user chooses (its address, title and opening text, with t
 
 | Permission | Justification to paste |
 |------------|------------------------|
-| `activeTab` | When the user presses the toolbar button, the keyboard shortcut or a right-click menu item, the extension reads the current tab's address and title so it can save that page to the user's library. It has no access to any tab the user hasn't acted on. |
-| `scripting` | Together with activeTab, runs one function in the page the user chose to save, at that moment only, to read its title, summary, site name, preview image address and first few paragraphs (at most 1,200 characters) plus any text the user selected. Nothing is injected into pages otherwise. |
+| `activeTab` | When the user presses the toolbar button, the keyboard shortcut or a right-click menu item, the extension reads the current tab's address and title so it can save that page, or add its site to the sites the user watches, in the user's library. It has no access to any tab the user hasn't acted on. |
+| `scripting` | Together with activeTab, runs one function in the page the user is acting on, at that moment only, to read its title, summary, site name, preview image address, first few paragraphs (at most 1,200 characters), any text the user selected, and the RSS feed addresses the page advertises. Nothing is injected into pages otherwise. |
 | `contextMenus` | Adds three right-click items: "Add page to Memex", "Add link to Memex" and "Watch this site in Memex". |
 | `storage` | Keeps the user's settings on their computer: the name of their library repository, the GitHub access token they created for it, and a cached copy of their library so the popup opens instantly and can show their tags. |
 
@@ -178,6 +178,23 @@ Memex saves pages to the user's own GitHub repo. To test: open the extension, pa
    `https://chromewebstore.google.com/detail/memex/…`), so the Memex About box can offer
    an **Add to Chrome** button instead of the ZIP download, as Starweight's page does.
 
+## Updating to 0.4.0
+
+1. Open the [dashboard](https://chrome.google.com/webstore/devconsole), choose **Memex**, then
+   **Package → Upload new package**, and pick `dist/memex-chrome.zip`.
+2. **Store listing** tab: replace the description with the one above (the "Watch this site"
+   line and the Privacy paragraph changed).
+3. **Privacy** tab: replace the `activeTab` and `scripting` justifications with the ones
+   above. The data usage ticks stay the same.
+4. **Test instructions** tab: the connection code needs replacing. The `memex-review` repo from the first review has been deleted, so the connection code
+   reviewers already have no longer works. Make the test library again (step 2 of "Before
+   you start" in CHROMEWEBSTORE.md; one library and code does for both stores), and replace
+   the old code
+   there.
+5. Press **Submit for review**.
+
+There are no new permissions, so people who have it installed won't be asked anything.
+
 ## Future versions
 
 Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, upload
@@ -190,6 +207,7 @@ email-like address.)
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Ready to submit |
 | 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-13 |
 | 0.3.0 | 2026-12-11 | First store submission: privacy policy, excerpt capped at 1,200 characters, Firefox id memex@mco.dev | Superseded by 0.3.1 |
 | 0.2.0 | 2026-12-11 | Renamed from Reader to Memex; shortcut Alt+Shift+M | GitHub release only |

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { checkSite, parseNewsList } from '../engine/sources.mjs';
 import { siteStatus } from '../shared/sites.js';
-import { applyOp, emptyLibrary } from '../shared/lib.js';
+import { applyOp, cleanFeeds, emptyLibrary } from '../shared/lib.js';
 
 const realFetch = globalThis.fetch;
 let pages, asked;
@@ -143,4 +143,28 @@ test('setting and clearing a feed address', () => {
   assert.equal(lib.sites[0].feed, 'https://www.x.com/f.xml');
   applyOp(lib, { type: 'site-feed', id: 's', feed: '' });
   assert.equal('feed' in lib.sites[0], false);
+});
+
+test('feeds seen by the extension: comment feeds and personal ones are left out', () => {
+  assert.deepEqual(cleanFeeds(['https://x.com/feed/', 'https://x.com/feed/', 'https://x.com/comments/feed/', 'https://x.com/me.private.atom?token=abc', 'https://x.com/f?auth_key=1', 'https://u:p@x.com/f', 'javascript:1', 'https://x.com/?format=rss', null]),
+    ['https://x.com/feed/', 'https://x.com/?format=rss']);
+  assert.deepEqual(cleanFeeds(undefined), []);
+});
+
+test('watching again from the extension adds the feed to a site already watched', () => {
+  const lib = emptyLibrary();
+  applyOp(lib, { type: 'add-site', site: { id: 's', url: 'https://x.com' } });
+  applyOp(lib, { type: 'add-site', site: { url: 'https://www.x.com', feeds: ['https://x.com/f.xml'] } });
+  assert.equal(lib.sites.length, 1);
+  assert.deepEqual(lib.sites[0].feeds, ['https://x.com/f.xml']);
+});
+
+test('a feed the extension saw gets a refusing site going the next night', { timeout: 60000 }, async () => {
+  pages = { '/': 403, '/odd/place.xml': rss('/a') };
+  const state = {};
+  assert.equal(await kindOf(checkSite(site(), state)), 'refused');
+  const feeds = [`https://${host()}/odd/place.xml`];
+  assert.equal((await checkSite(site('/', { feeds }), state)).length, 1);
+  assert.equal(state.feed, feeds[0]);
+  assert.equal(state.limited, true);
 });

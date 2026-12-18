@@ -20,7 +20,7 @@ window.chrome = {
     clear: async () => { for (const k in mem) delete mem[k]; },
   } },
   tabs: { query: async () => [scene ? { id: 1, url: scenePage.url, title: scenePage.title } : { id: 1, url: new URLSearchParams(location.search).get('url') || 'https://www.example.com/posts/undo?utm_source=x', title: 'Undo beats confirm — Example' }] },
-  scripting: { executeScript: async () => [{ result: scene ? scenePage : { url: 'https://example.com/posts/undo', title: 'Undo beats confirm', description: 'Why apps should forgive.', site: 'Example Mag', excerpt: 'Lorem '.repeat(50), image: '', author: '', published: '', selection: '' } }] },
+  scripting: { executeScript: async () => [{ result: scene ? scenePage : { url: 'https://example.com/posts/undo', title: 'Undo beats confirm', description: 'Why apps should forgive.', site: 'Example Mag', feeds: ['https://example.com/posts/feed', 'https://example.com/u.private.atom?token=abc'], excerpt: 'Lorem '.repeat(50), image: '', author: '', published: '', selection: '' } }] },
   commands: { getAll: async () => [{ name: '_execute_action', shortcut: '⌥⇧M' }] },
 };
 window.close = () => { document.body.dataset.closed = '1'; };

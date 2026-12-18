@@ -7,7 +7,7 @@
 // same user agent, same robots.txt rules, and if every door is closed it says so.
 import { COMMON_FEEDS, absolute, fetchText, linksOn, parseFeed, sitemapsOf, toISO, xmlPlain } from './web.mjs';
 import { parseHTML } from 'linkedom';
-import { hostOf } from '../shared/lib.js';
+import { cleanFeeds, hostOf } from '../shared/lib.js';
 
 const DAY = 864e5;
 const FEED_ACCEPT = 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5';
@@ -95,11 +95,15 @@ export async function readList(url) {
   return entries;
 }
 
-async function guessFeeds(siteUrl, tried) {
+async function tryFeeds(siteUrl, seen, tried) {
   const section = sectionOf(siteUrl);
   const base = `${siteUrl.replace(/[?#].*/, '').replace(/\/?$/, '/')}`;
-  const urls = [...new Set(COMMON_FEEDS.flatMap((p) => [new URL(p, base).href, new URL(`/${p}`, siteUrl).href]))].slice(0, MAX_FEED_GUESSES);
-  const step = { what: 'feeds', count: 0 };
+  const usual = [...new Set(COMMON_FEEDS.flatMap((p) => [new URL(p, base).href, new URL(`/${p}`, siteUrl).href]))].slice(0, MAX_FEED_GUESSES);
+  return await firstFeed(seen, { what: 'seen', count: 0 }, section, tried) || await firstFeed(usual, { what: 'feeds', count: 0 }, section, tried);
+}
+
+async function firstFeed(urls, step, section, tried) {
+  if (!urls.length) return null;
   tried.push(step);
   let silent = 0;
   for (const url of urls) {
@@ -156,7 +160,7 @@ async function findNewsList(siteUrl, tried) {
  * `limited` means the site's pages turn us away, so titles and summaries come from the list
  * alone. Throws an error with a `kind`, and what was `tried`, if there's no way in.
  */
-export async function findSource(siteUrl, { deep = true } = {}) {
+export async function findSource(siteUrl, { deep = true, seen = [] } = {}) {
   const official = officialFeed(siteUrl);
   if (official) return { feed: official, limited: true, why: 'refused' };
 
@@ -168,7 +172,7 @@ export async function findSource(siteUrl, { deep = true } = {}) {
   } catch (e) {
     if (!deep || !CLOSED.has(e.kind)) throw e;
     tried.push({ what: 'page' });
-    const found = await guessFeeds(siteUrl, tried) || await findNewsList(siteUrl, tried);
+    const found = await tryFeeds(siteUrl, seen, tried) || await findNewsList(siteUrl, tried);
     if (found) return { ...found, limited: true, why: e.kind };
     throw fail(e);
   }
@@ -185,7 +189,7 @@ export async function findSource(siteUrl, { deep = true } = {}) {
   const path = sectionOf(siteUrl);
   advertised.sort((a, b) => (new URL(b).pathname.startsWith(path) ? 1 : 0) - (new URL(a).pathname.startsWith(path) ? 1 : 0));
   const guesses = COMMON_FEEDS.flatMap((p) => [new URL(p, `${url.replace(/\/?$/, '/')}`).href, new URL(`/${p}`, url).href]);
-  const candidates = [...new Set([...advertised, ...guesses])].slice(0, 8);
+  const candidates = [...new Set([...[...advertised, ...guesses].slice(0, 8), ...seen])];
   for (const candidate of candidates) {
     try {
       const res = await fetchText(candidate, { accept: FEED_ACCEPT });
@@ -236,6 +240,14 @@ export async function checkSite(site, state) {
     state.failures = 0;
   }
   state.chosen = chosen;
+  // Feeds the extension saw advertised on the site, when you pressed Watch this site.
+  const seen = cleanFeeds(site.feeds);
+  const more = seen.some((f) => !(state.seenFeeds || []).includes(f));
+  if (more && !state.feed) {   // something new to try: don't wait for next week's search
+    delete state.searchedAt;
+    delete state.sourceAt;
+  }
+  state.seenFeeds = seen;
   if (chosen) {
     const entries = await readList(chosen);
     state.feed = chosen;
@@ -247,7 +259,7 @@ export async function checkSite(site, state) {
   const search = async () => {
     const deep = daysSince(state.searchedAt) >= SEARCH_AGAIN_DAYS;
     try {
-      const { entries, ...source } = await findSource(site.url, { deep });
+      const { entries, ...source } = await findSource(site.url, { deep, seen });
       forget(state);
       Object.assign(state, source, { sourceAt: new Date().toISOString(), failures: 0 });
       delete state.searchedAt;

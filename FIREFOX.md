@@ -1,6 +1,6 @@
 # Firefox Add-ons Listing — Memex
 
-> Last Updated: 2026-12-15
+> Last Updated: 2026-12-18
 >
 > **Live:** https://addons.mozilla.org/firefox/addon/memex-library/
 
@@ -69,7 +69,7 @@ Your library lives in a private GitHub repository in your own account. There's n
 
 Features
 • Add to Memex: save the page you're on from the toolbar button, the right-click menu (for a page or a link) or the Alt+Shift+M shortcut. Add tags and a note; selected text becomes the note.
-• Watch this site: one click adds the site to the list Memex checks every night.
+• Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night.
 • Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
 • Discover: every night a job in your own GitHub account reads what's new on the sites you watch and suggests the articles closest in meaning to the ones you saved. Save a suggestion or wave it off, and tomorrow's picks learn from it.
 
@@ -79,7 +79,7 @@ Getting started
 3. Open this add-on and paste the code.
 
 Privacy
-The add-on reads a page only when you ask it to save it: its address, title, summary, site name and first paragraphs, and any text you've selected. It sends that only to GitHub, into your own private repository, using the token you created. Nothing goes to the developer, and there are no analytics, ads or trackers. Discovery runs inside your GitHub account, and its language model runs there too, so nothing you save is sent to an AI service.
+The add-on reads a page only when you ask it to. Saving a page reads its address, title, summary, site name and first paragraphs, and any text you've selected. Watching a site saves its name and address and the RSS feeds it advertises. It sends that only to GitHub, into your own private repository, using the token you created. Nothing goes to the developer, and there are no analytics, ads or trackers. Discovery runs inside your GitHub account, and its language model runs there too, so nothing you save is sent to an AI service.
 
 Named after the memex, the desk Vannevar Bush imagined in 1945's "As We May Think". Not affiliated with GitHub or with any other product called Memex.
 ```
@@ -100,14 +100,12 @@ submission form doesn't ask for tags, add them afterwards on **Edit Product Page
 
 **Homepage**: https://mco.dev/memex/
 
-**License**: your choice. The repository has no license file yet, so **All Rights
-Reserved** matches it today. Pick **MIT** if you're happy for others to reuse the code
-(then add a matching `LICENSE` file to the repo).
+**License**: **Apache License 2.0**, to match the repository's `LICENSE` file.
 
 **Privacy policy**: tick "This add-on has a privacy policy" and paste:
 
 ```
-Memex has no server, no analytics and no accounts of its own. The add-on reads a page only when you press Add to Memex (or choose it from the right-click menu): its address, title, summary, site name, preview image address, author, date and first paragraphs (at most 1,200 characters), plus any text you've selected. It sends that, with your tags and note, only to GitHub (api.github.com), into the private repository you created for your library, using the access token you created. It stores your repository's name, your token and a copy of your library in the browser's extension storage; Disconnect deletes them. Nothing is sent to the developer or anyone else. Full policy: https://mco.dev/memex/privacy.html
+Memex has no server, no analytics and no accounts of its own. The add-on reads a page only when you ask it to. Add to Memex reads its address, title, summary, site name, preview image address, author, date and first paragraphs (at most 1,200 characters), plus any text you've selected. Watch this site saves the site's name and address and the RSS feed addresses the page advertises, leaving out personal ones. It sends that, with your tags and note, only to GitHub (api.github.com), into the private repository you created for your library, using the access token you created. It stores your repository's name, your token and a copy of your library in the browser's extension storage; Disconnect deletes them. Nothing is sent to the developer or anyone else. Full policy: https://mco.dev/memex/privacy.html
 ```
 
 **Notes to reviewer**:
@@ -145,6 +143,24 @@ On the add-on's **Edit Product Page → Images**:
    the Memex About box can offer an **Add to Firefox** button instead of the ZIP and its
    temporary-install steps.
 
+## Updating to 0.4.0
+
+1. Open the [add-on's page](https://addons.mozilla.org/developers/addon/memex-library/edit)
+   in the Developer Hub, choose **Upload New Version**, and pick `dist/memex-firefox.zip`.
+   Source code question: **No**, as before (nothing is minified or generated).
+2. **Release notes**, to paste:
+   ```
+   Watch this site now also saves the site's RSS feed address, so Memex can follow sites that turn automated visits away.
+   ```
+3. **Notes to reviewer**: paste the text above with a working connection code. The `memex-review` repo from the first review has been deleted, so the connection code
+   reviewers already have no longer works. Make the test library again (step 2 of "Before
+   you start" in CHROMEWEBSTORE.md; one library and code does for both stores), and replace
+   the old code.
+4. After submitting, on **Edit Product Page**: replace the description and the privacy policy
+   with the ones above, and set the license to Apache License 2.0 if it's something else.
+
+The permissions and data declaration haven't changed, so Firefox won't ask people anything.
+
 ## Future versions
 
 Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, and on
@@ -155,5 +171,6 @@ the add-on's page in the Developer Hub choose **Upload New Version** with the ne
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Ready to submit |
 | 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-15 |
 | 0.3.0 | 2026-12-11 | First Firefox submission; add-on id memex@mco.dev; data collection declared | Superseded by 0.3.1 |

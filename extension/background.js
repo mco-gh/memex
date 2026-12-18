@@ -26,7 +26,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     } else if (info.menuItemId === 'watch-site') {
       if (!canSave(tab.url)) return badge(tab, '!', '#d1225e');
       const { origin } = new URL(tab.url);
-      await commit([{ type: 'add-site', site: { url: origin, title: new URL(origin).hostname.replace(/^www\./, '') } }]);
+      const { feeds } = await readTab(tab);
+      await commit([{ type: 'add-site', site: { url: origin, title: new URL(origin).hostname.replace(/^www\./, ''), feeds } }]);
     }
     badge(tab, '✓', '#0a9b8c');
   } catch (e) {

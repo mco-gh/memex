@@ -14,9 +14,10 @@ function kindFromText(error) {
 }
 
 const PASTE = 'If you can find a feed for it (look for “RSS” on the site), paste its address here. Otherwise, save its articles yourself with the extension.';
+const REVISIT = 'Open the site, right-click the page and choose “Watch this site in Memex”: the extension (0.4.0 or later) can pick up the site’s feed from there.';
 const WAIT = 'Nothing for you to do: Memex tries again every night.';
 const PROBLEMS = {
-  refused: ['This site turns away automated visits', PASTE, true],
+  refused: ['This site turns away automated visits', `${REVISIT} ${PASTE}`, true],
   robots: ['This site’s rules ask programs like Memex not to read it', PASTE, true],
   silent: ['This site didn’t answer', `It may be down, or ignoring automated visits. Memex tries again every night. ${PASTE}`, true],
   empty: ['Memex found no articles on this page', `The page may be built in a way Memex can’t read. Try the address of its blog or news page. ${PASTE}`, true],
@@ -37,6 +38,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function describeTried(tried = []) {
   return tried.map((t) => {
     if (t.what === 'page') return 'The page itself';
+    if (t.what === 'seen') return t.count ? `${plural(t.count, 'feed', 'feeds')} the extension saw on the site` : 'The feeds the extension saw: ruled out by the site’s robots.txt';
     if (t.what === 'feeds') return t.count ? `${plural(t.count, 'usual feed address', 'usual feed addresses')}` : 'The usual feed addresses: ruled out by the site’s robots.txt';
     if (t.count) return t.named ? `${plural(t.count, 'article list', 'article lists')} named in its robots.txt` : `${plural(t.count, 'usual address', 'usual addresses')} for article lists`;
     return t.forbidden ? 'Its article lists: ruled out by its robots.txt' : 'Article lists: it doesn’t name any';

@@ -109,6 +109,23 @@ function clip(text, max) {
   return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
 }
 
+/**
+ * Feed addresses a page advertises, worth remembering for a watched site. Not comment feeds,
+ * and not the personal ones some sites show when you're signed in: their address is a secret.
+ */
+export function cleanFeeds(feeds) {
+  const out = [];
+  for (const feed of Array.isArray(feeds) ? feeds : []) {
+    let url;
+    try { url = new URL(feed); } catch { continue; }
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.href.length > 500) continue;
+    if (/private|comments?\b/i.test(url.pathname)) continue;
+    if ([...url.searchParams.keys()].some((k) => /token|key|auth|secret|sig|session|sid|pass|user|uid|email|hash/i.test(k))) continue;
+    if (!out.includes(url.href)) out.push(url.href);
+  }
+  return out.slice(0, 5);
+}
+
 // ─── Changes ───────────────────────────────────────────────────────────────────────
 // Every change to library.json is a small "op" object. Ops are applied to the latest
 // copy of the file right before it's written, so a save from the extension and an edit
@@ -147,8 +164,14 @@ export function applyOp(lib, op) {
       break;
     case 'add-site': {
       const url = normalizeUrl(op.site.url);
-      if (!url || lib.sites.some((s) => normalizeUrl(s.url) === url)) break;
-      lib.sites.push({ id: op.site.id || newId(), url, title: clip(op.site.title || hostOf(url), 120), addedAt: new Date().toISOString(), ...(op.site.feed ? { feed: op.site.feed } : {}) });
+      if (!url) break;
+      const feeds = cleanFeeds(op.site.feeds);   // what the extension saw advertised on the page
+      const watched = lib.sites.find((s) => normalizeUrl(s.url) === url);
+      if (watched) {
+        if (feeds.length) watched.feeds = cleanFeeds([...feeds, ...(watched.feeds || [])]);
+        break;
+      }
+      lib.sites.push({ id: op.site.id || newId(), url, title: clip(op.site.title || hostOf(url), 120), addedAt: new Date().toISOString(), ...(op.site.feed ? { feed: op.site.feed } : {}), ...(feeds.length ? { feeds } : {}) });
       break;
     }
     case 'site-feed': {   // where to find a site's feed, when Memex can't; '' lets it look for itself
