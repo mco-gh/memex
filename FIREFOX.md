@@ -171,6 +171,6 @@ the add-on's page in the Developer Hub choose **Upload New Version** with the ne
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Ready to submit |
-| 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-15 |
+| 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Published 2026-12-18 |
+| 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-15, superseded by 0.4.0 |
 | 0.3.0 | 2026-12-11 | First Firefox submission; add-on id memex@mco.dev; data collection declared | Superseded by 0.3.1 |
