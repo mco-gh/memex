@@ -37,6 +37,9 @@ export class Store extends EventTarget {
   sync = { state: 'idle', error: '' };   // idle | saving | ok | offline | error
   #timer = 0;
   #saving = false;
+  #commits = 0;             // how many times this window has saved
+  #head = null;             // the repo's commit that base and bot come from: { sha, etag }
+  #checking = false;
 
   get api() { return this.config ? new Library(this.config) : null; }
 
@@ -72,6 +75,7 @@ export class Store extends EventTarget {
     this.mode = 'github';
     this.repoInfo = info;
     this.pending = [];
+    this.#head = null;
     await kvSet('pending', []);
     await this.refresh();
   }
@@ -99,14 +103,23 @@ export class Store extends EventTarget {
     const api = this.api;
     try {
       if (this.pending.length) await this.flush();
+      const commits = this.#commits;
+      const head = await api.head();
       const [info, lib, ...bot] = await Promise.all([
         api.check(),
-        api.readLibrary(),
-        ...BOT_FILES.map((name) => api.readJSON(`${BOT_DIR}/${name}.json`).then((f) => f?.data ?? null)),
+        api.readLibrary(head.sha),
+        ...BOT_FILES.map((name) => api.readJSON(`${BOT_DIR}/${name}.json`, head.sha).then((f) => f?.data ?? null)),
       ]);
       this.repoInfo = info;
-      this.base = lib.library;
-      this.sha = lib.sha;
+      if (this.mode !== 'github' || api.repo !== this.config.repo) return;   // disconnected meanwhile
+      this.#head = null;
+      // If you changed something while this was being read, what was read is already old:
+      // keep what you see, and the next check reads again.
+      if (commits === this.#commits && !this.#saving) {
+        this.base = lib.library;
+        this.sha = lib.sha;
+        this.#head = head;
+      }
       this.bot = Object.fromEntries(BOT_FILES.map((name, i) => [name, bot[i]]));
       this.#recompute();
       if (this.sync.state === 'offline' || this.sync.state === 'error') this.sync = { state: 'idle', error: '' };
@@ -116,6 +129,21 @@ export class Store extends EventTarget {
       throw e;
     } finally {
       this.emit();
+    }
+  }
+
+  /** Reads everything again only if something was saved elsewhere: the extension, another device, the nightly job. */
+  async check() {
+    if (this.mode !== 'github' || this.#checking || this.#saving || this.pending.length) return;
+    this.#checking = true;
+    try {
+      const head = this.#head && await this.api.head(this.#head.etag);
+      if (this.#head && (!head || head.sha === this.#head.sha) && this.sync.state !== 'offline') return;
+      await this.refresh();
+    } catch {
+      // Offline, or GitHub is having a moment: the next check will tell.
+    } finally {
+      this.#checking = false;
     }
   }
 
@@ -145,6 +173,7 @@ export class Store extends EventTarget {
       const { library, sha } = await this.api.commit(ops);
       this.base = library;
       this.sha = sha;
+      this.#commits++;
       this.pending = this.pending.slice(ops.length);
       this.sync = { state: 'ok', error: '' };
       setTimeout(() => { if (this.sync.state === 'ok') { this.sync = { state: 'idle', error: '' }; this.emit(); } }, 2500);

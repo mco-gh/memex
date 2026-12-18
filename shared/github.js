@@ -57,11 +57,30 @@ export class Library {
     };
   }
 
-  /** A JSON file and its version (sha), or null if it doesn't exist. Handles files over 1 MB. */
-  async readJSON(path) {
+  /**
+   * The repo's newest commit: {sha, etag}, or null if it's still the one `etag` came with.
+   * GitHub doesn't count the "still the same" answers against the rate limit.
+   */
+  async head(etag) {
+    let res;
+    try {
+      res = await fetch(`${API}/repos/${this.repo}/commits/HEAD`, {
+        cache: 'no-store',
+        headers: { Accept: 'application/vnd.github.sha', Authorization: `Bearer ${this.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(etag ? { 'If-None-Match': etag } : {}) },
+      });
+    } catch {
+      throw new GitHubError('Can’t reach GitHub. Check your connection.', 0);
+    }
+    if (res.status === 304) return null;
+    if (!res.ok) throw new GitHubError(explain(res.status, '', this.repo), res.status);
+    return { sha: (await res.text()).trim(), etag: res.headers.get('ETag') };
+  }
+
+  /** A JSON file and its version (sha), or null if it doesn't exist. Handles files over 1 MB. `ref`: as of that commit. */
+  async readJSON(path, ref) {
     let meta;
     try {
-      meta = await this.request(`/repos/${this.repo}/contents/${encodePath(path)}`);
+      meta = await this.request(`/repos/${this.repo}/contents/${encodePath(path)}${ref ? `?ref=${ref}` : ''}`);
     } catch (e) {
       if (e.status === 404) return null;
       throw e;
@@ -84,8 +103,8 @@ export class Library {
   }
 
   /** Your library, filled in with defaults; a fresh one if the repo doesn't have it yet. */
-  async readLibrary() {
-    const file = await this.readJSON(LIBRARY_PATH);
+  async readLibrary(ref) {
+    const file = await this.readJSON(LIBRARY_PATH, ref);
     return { library: normalizeLibrary(file?.data), sha: file?.sha || null, exists: !!file };
   }
 

@@ -647,9 +647,19 @@ function handleIncoming() {
   else openEditor({ url, title: p.get('title') || '' });
 }
 
-addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && store.mode === 'github') store.refresh().catch(() => {});
-});
+// Pick up what you save with the extension or on another device. Beside a browser window the
+// app stays visible all along, so coming back to the tab isn't enough of a signal: also check
+// when you click into the window, and every so often while it's on screen.
+const CHECK_EVERY_MS = 10_000;
+let lastCheck = Date.now();
+function checkForChanges() {
+  if (document.visibilityState !== 'visible' || ui.looking || Date.now() - lastCheck < 2000) return;
+  lastCheck = Date.now();
+  store.check();
+}
+addEventListener('visibilitychange', checkForChanges);
+addEventListener('focus', checkForChanges);
+setInterval(checkForChanges, CHECK_EVERY_MS);
 $('sync').addEventListener('click', () => { if (store.sync.error) toast(store.sync.error, store.pending.length ? 'Try again' : '', () => store.flush()); });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
