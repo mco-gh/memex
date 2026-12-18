@@ -16,7 +16,8 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { BOT_DIR, LIBRARY_PATH, cosine, decodeVector, encodeVector, hostOf, normalizeLibrary, normalizeUrl } from '../shared/lib.js';
 import { MODEL, embed } from './embed.mjs';
-import { findSource, readArticle, readFeed, readPageLinks, stripTags } from './web.mjs';
+import { checkSite, feedOnly } from './sources.mjs';
+import { readArticle, stripTags } from './web.mjs';
 
 const args = process.argv.slice(2);
 const DATA = path.resolve(args.includes('--data') ? args[args.indexOf('--data') + 1] : '.');
@@ -24,6 +25,8 @@ const LIMITS = {
   enrichFetches: 80,       // saved articles fetched per run (the first run on a big library takes a few nights)
   perSiteFirstRun: 10,     // a newly watched site: look at its 10 newest articles
   perSite: 25,             // after that: up to 25 new articles per site per night
+  perListFirstRun: 100,    // sites that only give us a list of headlines need no page visits,
+  perList: 300,            // so we can consider many more
   totalFetches: 250,       // across all sites
   keepDays: 30,            // suggestions you haven't acted on fade out after a month
   maxSuggestions: 150,
@@ -62,7 +65,7 @@ let fetches = 0;
 const toEmbed = [];
 for (const item of lib.items) {
   const state = itemsState[item.id] || {};
-  if (!state.tried && (item.excerpt || '').length < 400 && fetches < LIMITS.enrichFetches) {
+  if (!state.tried && !feedOnly(item.url) && (item.excerpt || '').length < 400 && fetches < LIMITS.enrichFetches) {
     fetches++;
     state.tried = new Date().toISOString();
     try {
@@ -131,24 +134,11 @@ for (const site of lib.sites) {
   const state = sitesState[site.id] || {};
   sitesState[site.id] = state;
   state.url = site.url;
-  const firstRun = !state.seen;
+  const firstRun = !state.seen?.length;   // also true if every check so far has failed
+  let refused = false;                    // the site turned us away: don't keep asking tonight
   const seen = new Set(state.seen || []);
   try {
-    // Look for a feed when the site is new, every week if it had none, or if the feed broke.
-    if ((!state.feed && !state.page) || (state.page && Date.now() - Date.parse(state.sourceAt || 0) > 7 * 864e5) || state.failures >= 3) {
-      const source = await findSource(site.url);
-      state.feed = source.feed || null;
-      state.page = source.page || null;
-      state.sourceAt = new Date().toISOString();
-      state.failures = 0;
-    }
-    let entries;
-    try {
-      entries = state.feed ? await readFeed(state.feed) : await readPageLinks(state.page || site.url);
-    } catch (e) {
-      state.failures = (state.failures || 0) + 1;
-      throw e;
-    }
+    const entries = await checkSite(site, state);
     entries.sort((a, b) => (b.published || '').localeCompare(a.published || ''));
     const fresh = [];
     for (const e of entries) {
@@ -156,21 +146,25 @@ for (const site of lib.sites) {
       if (!key || seen.has(key) || known.has(key)) continue;
       fresh.push({ ...e, key });
     }
-    const take = fresh.slice(0, Math.min(firstRun ? LIMITS.perSiteFirstRun : LIMITS.perSite, budget));
+    const listOnly = !!state.limited;
+    const take = fresh.slice(0, listOnly
+      ? (firstRun ? LIMITS.perListFirstRun : LIMITS.perList)
+      : Math.min(firstRun ? LIMITS.perSiteFirstRun : LIMITS.perSite, Math.max(0, budget)));
     // On the first run, everything already on the site counts as seen, so only the newest
     // few are considered and the site's back catalogue doesn't flood in later.
     for (const e of firstRun ? fresh : take) seen.add(e.key);
     for (const e of take) {
-      let info = { url: e.url, title: e.title, description: '', image: '', site: '', published: e.published, text: e.summary };
-      if ((e.summary || '').length < 600 || !e.title) {
+      let info = { url: e.url, title: e.title, description: '', image: e.image || '', site: '', published: e.published, text: e.summary };
+      if (!listOnly && !refused && !feedOnly(e.url) && ((e.summary || '').length < 600 || !e.title)) {
         budget--;
         try {
           const page = await readArticle(e.url);
           info = { ...page, title: page.title || e.title, published: e.published || page.published, text: page.text || e.summary };
         } catch (err) {
-          if (!e.title) continue;
+          refused = err.kind === 'refused';
         }
       }
+      if (!info.title) continue;
       const key = normalizeUrl(info.url) || e.key;
       if (known.has(key)) continue;
       known.add(key);
@@ -184,17 +178,20 @@ for (const site of lib.sites) {
         site: info.site || site.title || hostOf(info.url),
         siteId: site.id,
         published: info.published || '',
-        text: [info.title, info.description, (info.text || '').slice(0, 1500)].filter(Boolean).join('. '),
+        text: [info.title, info.description, e.keywords, (info.text || '').slice(0, 1500)].filter(Boolean).join('. '),
       });
     }
     state.lastFound = take.length;
     state.checkedAt = new Date().toISOString();
     state.error = null;
+    delete state.problem;
     counts.checked++;
     counts.fresh += take.length;
-    log(`${hostOf(site.url)}: ${state.feed ? 'feed' : 'page links'}, ${take.length} new`);
+    log(`${hostOf(site.url)}: ${state.feed ? 'feed' : state.news ? 'news list' : 'page links'}, ${take.length} new`);
   } catch (e) {
     state.error = e.message;
+    // For the app: why, and what was tried (kept from the last thorough search).
+    state.problem = { kind: e.kind || 'other', status: e.status, tried: e.tried || state.problem?.tried || [] };
     state.checkedAt = new Date().toISOString();
     errors.push({ site: site.url, error: e.message });
     log(`${hostOf(site.url)}: ${e.message}`);

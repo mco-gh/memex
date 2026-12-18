@@ -1,5 +1,6 @@
 // Polite fetching for the nightly job: one identified user agent, robots.txt obeyed,
 // timeouts, size limits, and a small pause between requests to the same site.
+import { gunzipSync } from 'node:zlib';
 import { Readability } from '@mozilla/readability';
 import { XMLParser } from 'fast-xml-parser';
 import { parseHTML } from 'linkedom';
@@ -13,34 +14,62 @@ const PER_HOST_GAP_MS = 1_000;
 const lastHit = new Map();
 const robotsCache = new Map();
 
-export async function fetchText(url, { accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', skipRobots = false } = {}) {
-  if (!skipRobots && !(await allowedByRobots(url))) throw new Error('blocked by robots.txt');
+/** An error that says why: the app turns `kind` into an explanation and some advice. */
+function problem(kind, message, status) {
+  return Object.assign(new Error(message), { kind, status });
+}
+
+function httpProblem(status) {
+  if (status === 401 || status === 403 || status === 451) return problem('refused', `the site refuses automated visits (HTTP ${status})`, status);
+  if (status === 404 || status === 410) return problem('gone', `nothing at this address (HTTP ${status})`, status);
+  if (status === 429) return problem('busy', 'the site asked Memex to slow down (HTTP 429)', status);
+  return problem(status >= 500 ? 'server' : 'other', `HTTP ${status}`, status);
+}
+
+function networkProblem(e) {
+  if (e.kind) return e;
+  if (/ENOTFOUND/.test(e.cause?.code)) return problem('nosite', 'there’s no site at this address');
+  return problem('silent', 'the site didn’t answer');
+}
+
+export async function fetchText(url, { accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', skipRobots = false, anyType = false, timeout = TIMEOUT_MS, maxBytes = MAX_BYTES } = {}) {
+  if (!skipRobots && !(await allowedByRobots(url))) throw problem('robots', 'blocked by robots.txt');
   const host = hostOf(url);
   const wait = (lastHit.get(host) || 0) + PER_HOST_GAP_MS - Date.now();
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   lastHit.set(host, Date.now());
 
-  const res = await fetch(url, {
-    headers: { 'User-Agent': USER_AGENT, Accept: accept, 'Accept-Language': 'en;q=0.9,*;q=0.5' },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: { 'User-Agent': USER_AGENT, Accept: accept, 'Accept-Language': 'en;q=0.9,*;q=0.5' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(timeout),
+    });
+  } catch (e) {
+    throw networkProblem(e);
+  }
+  if (!res.ok) {
+    res.body?.cancel().catch(() => {});
+    throw httpProblem(res.status);
+  }
   const type = res.headers.get('content-type') || '';
-  if (/^(image|video|audio)\/|application\/(pdf|zip|octet-stream)/.test(type)) throw new Error(`not a web page (${type.split(';')[0]})`);
-  const reader = res.body.getReader();
+  if (!anyType && /^(image|video|audio)\/|application\/(pdf|zip|octet-stream)/.test(type)) throw problem('other', `not a web page (${type.split(';')[0]})`);
   const chunks = [];
   let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > MAX_BYTES) { reader.cancel(); break; }
-    chunks.push(value);
+  try {
+    for await (const chunk of res.body) {
+      chunks.push(chunk);
+      size += chunk.length;
+      if (size > maxBytes) break;
+    }
+  } catch (e) {
+    throw networkProblem(e);
   }
-  const bytes = new Uint8Array(size > MAX_BYTES ? MAX_BYTES : size);
-  let at = 0;
-  for (const c of chunks) { bytes.set(c.subarray(0, bytes.length - at), at); at += c.length; if (at >= bytes.length) break; }
+  let bytes = Buffer.concat(chunks).subarray(0, maxBytes);
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {   // a .gz file, as sitemaps often are
+    try { bytes = gunzipSync(bytes, { maxOutputLength: 4 * maxBytes }); } catch { throw problem('other', 'couldn’t unpack it'); }
+  }
   const charset = /charset=([\w-]+)/i.exec(type)?.[1] || 'utf-8';
   let text;
   try { text = new TextDecoder(charset).decode(bytes); } catch { text = new TextDecoder().decode(bytes); }
@@ -50,18 +79,29 @@ export async function fetchText(url, { accept = 'text/html,application/xhtml+xml
 // ─── robots.txt ────────────────────────────────────────────────────────────────────
 
 async function allowedByRobots(url) {
-  const { origin, pathname, search } = new URL(url);
+  const { pathname, search } = new URL(url);
+  return isAllowed((await robotsOf(url)).rules, pathname + search);
+}
+
+/** The sitemaps a site's robots.txt names. */
+export async function sitemapsOf(url) {
+  return (await robotsOf(url)).sitemaps;
+}
+
+function robotsOf(url) {
+  const { origin } = new URL(url);
   if (!robotsCache.has(origin)) {
     robotsCache.set(origin, (async () => {
       try {
-        const { text } = await fetchText(`${origin}/robots.txt`, { accept: 'text/plain', skipRobots: true });
-        return parseRobots(text);
+        const { text, url: base } = await fetchText(`${origin}/robots.txt`, { accept: 'text/plain', skipRobots: true });
+        const sitemaps = [...text.matchAll(/^\s*sitemap\s*:\s*(\S+)/gim)].map((m) => absolute(m[1], base)).filter(Boolean);
+        return { rules: parseRobots(text), sitemaps };
       } catch {
-        return [];   // no robots.txt (or unreachable): nothing is disallowed
+        return { rules: [], sitemaps: [] };   // no robots.txt (or unreachable): nothing is disallowed
       }
     })());
   }
-  return isAllowed(await robotsCache.get(origin), pathname + search);
+  return robotsCache.get(origin);
 }
 
 /** The Allow/Disallow rules that apply to us: our own group if there is one, else "*". */
@@ -100,6 +140,8 @@ export function isAllowed(rules, path) {
 // ─── Feeds ─────────────────────────────────────────────────────────────────────────
 
 const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#text', cdataPropName: '#cdata', trimValues: true });
+/** For sitemaps: plain values, with the news: and image: prefixes dropped. */
+export const xmlPlain = new XMLParser({ ignoreAttributes: true, removeNSPrefix: true, parseTagValue: false, trimValues: true, processEntities: { enabled: true, maxTotalExpansions: 1e6, maxExpandedLength: 5e7 } });
 
 function textOf(node) {
   if (node == null) return '';
@@ -141,51 +183,15 @@ export function parseFeed(text, base) {
   return entries;
 }
 
-const COMMON_FEEDS = ['feed', 'rss', 'feed.xml', 'rss.xml', 'atom.xml', 'index.xml', 'feed/atom', 'rss/index.xml', 'feeds/posts/default', '?format=rss'];
-
-/**
- * How to find new articles on a watched site: its RSS/Atom feed if it has one,
- * otherwise the links on the page itself. Returns {feed} or {page}.
- */
-export async function findSource(siteUrl) {
-  const { text, type, url } = await fetchText(siteUrl);
-  if (/xml|rss|atom/.test(type) && parseFeed(text, url)) return { feed: url };
-  const { document } = parseHTML(text);
-  const advertised = [...document.querySelectorAll('link[rel~="alternate"]')]
-    .filter((l) => /(rss|atom)\+xml|application\/xml|text\/xml/i.test(l.getAttribute('type') || ''))
-    .map((l) => absolute(l.getAttribute('href'), url))
-    .filter(Boolean)
-    .filter((f) => !/comments?\b/i.test(f));
-  // A site often lists several feeds; prefer one under the watched section.
-  const path = new URL(siteUrl).pathname.replace(/\/$/, '');
-  advertised.sort((a, b) => (new URL(b).pathname.startsWith(path) ? 1 : 0) - (new URL(a).pathname.startsWith(path) ? 1 : 0));
-  const guesses = COMMON_FEEDS.flatMap((p) => [new URL(p, `${url.replace(/\/?$/, '/')}`).href, new URL(`/${p}`, url).href]);
-  for (const candidate of [...new Set([...advertised, ...guesses])].slice(0, 8)) {
-    try {
-      const res = await fetchText(candidate, { accept: 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5' });
-      const entries = parseFeed(res.text, res.url);
-      if (entries?.length) return { feed: res.url };
-    } catch {}
-  }
-  return { page: url };
-}
-
-export async function readFeed(feedUrl) {
-  const { text, url } = await fetchText(feedUrl, { accept: 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5' });
-  const entries = parseFeed(text, url);
-  if (!entries) throw new Error('the feed is no longer a feed');
-  return entries;
-}
+export const COMMON_FEEDS = ['feed', 'rss', 'feed.xml', 'rss.xml', 'atom.xml', 'index.xml', 'feed/atom', 'rss/index.xml', 'feeds/posts/default', '?format=rss'];
 
 // Paths that are lists, not articles.
 const NOT_ARTICLE = /\/(tags?|categor(y|ies)|topics?|authors?|page|search|login|signin|signup|subscribe|account|about|contact|privacy|terms|feed|rss|newsletters?|podcasts?|video|events?|jobs|careers|shop|store|cart)(\/|$)|\.(jpe?g|png|gif|svg|webp|pdf|zip|mp3|mp4|xml)$/i;
 
 /** Links on a page that look like articles, for sites without a feed. */
-export async function readPageLinks(pageUrl) {
-  const { text, url } = await fetchText(pageUrl);
-  const { document } = parseHTML(text);
+export function linksOn(document, url, siteUrl) {
   const base = new URL(url);
-  const sectionPath = new URL(pageUrl).pathname.replace(/\/$/, '');
+  const sectionPath = new URL(siteUrl).pathname.replace(/\/$/, '');
   const seen = new Set();
   const out = [];
   for (const a of document.querySelectorAll('a[href]')) {
@@ -256,7 +262,7 @@ export function stripTags(html) {
     .trim();
 }
 
-function toISO(value) {
+export function toISO(value) {
   const t = Date.parse(value);
   return Number.isFinite(t) ? new Date(t).toISOString() : '';
 }

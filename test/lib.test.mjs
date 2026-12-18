@@ -4,6 +4,7 @@ import { applyOp, emptyLibrary, findSite, makeItem, normalizeUrl, search, encode
 import { Library } from '../shared/github.js';
 import { installFakeGitHub } from './fake-github.js';
 import { parseRobots, isAllowed, parseFeed } from '../engine/web.mjs';
+import { officialFeed } from '../engine/sources.mjs';
 
 test('normalizeUrl drops tracking, fragments, www and trailing slashes', () => {
   assert.equal(normalizeUrl('https://www.Example.com/a/b/?utm_source=x&id=3#top'), 'https://example.com/a/b?id=3');
@@ -89,4 +90,13 @@ test('feeds: RSS and Atom', () => {
   const atom = parseFeed('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>T</title><link rel="alternate" href="https://y.com/t"/><updated>2026-12-01T00:00:00Z</updated></entry></feed>', 'https://y.com/');
   assert.equal(atom[0].url, 'https://y.com/t');
   assert.equal(parseFeed('<html></html>', 'https://z.com'), null);
+});
+
+test('New York Times pages map to their official feeds', () => {
+  const feed = (name) => `https://rss.nytimes.com/services/xml/rss/nyt/${name}.xml`;
+  assert.equal(officialFeed('https://nytimes.com/'), feed('HomePage'));
+  assert.equal(officialFeed('https://www.nytimes.com/section/technology'), feed('Technology'));
+  assert.equal(officialFeed('https://www.nytimes.com/section/arts/design/'), feed('ArtandDesign'));
+  assert.equal(officialFeed('https://www.nytimes.com/section/constructor'), null);
+  assert.equal(officialFeed('https://example.com/'), null);
 });

@@ -174,7 +174,7 @@
             <input type="text" inputmode="url" id="site-url" placeholder="example.com/blog" autocomplete="off" required>
             <button class="primary-btn">Watch</button>
           </div>
-          <p class="help">A blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. Or press <b>Watch this site</b> in the extension.</p>
+          <p class="help">A blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. If a site turns it away, Memex looks for another list the site publishes, and tells you if there isn’t one. Or press <b>Watch this site</b> in the extension.</p>
         </form>
         <ul class="sites" id="sites"></ul>
         <div class="empty" id="sites-empty" hidden>
@@ -302,7 +302,7 @@
       </section>
       <section>
         <h3>How discovery works</h3>
-        <p>Every night, GitHub Actions runs Memex’s discovery job inside your library repo, on GitHub’s computers. It checks each site you watch for new articles, using the site’s RSS feed or its links, and obeys each site’s robots.txt. A small language model, running right there, turns every article into a “meaning fingerprint”. New articles whose fingerprints are closest to the ones you saved, and furthest from the ones you dismissed, become your suggestions.</p>
+        <p>Every night, GitHub Actions runs Memex’s discovery job inside your library repo, on GitHub’s computers. It checks each site you watch for new articles, using the site’s RSS feed, its links or the news list it publishes for search engines, and obeys each site’s robots.txt. A small language model, running right there, turns every article into a “meaning fingerprint”. New articles whose fingerprints are closest to the ones you saved, and furthest from the ones you dismissed, become your suggestions.</p>
       </section>
       <section>
         <h3>Privacy</h3>

@@ -1,5 +1,6 @@
 import { Store } from './store.js';
 import { cleanTag, cleanTags, decodeVector, fold, hostOf, makeItem, nearest, normalizeUrl, parseQuery, search, tagCounts, timeAgo } from './shared/lib.js';
+import { siteStatus } from './shared/sites.js';
 
 const $ = (id) => document.getElementById(id);
 const store = new Store();
@@ -286,18 +287,38 @@ async function lookNow() {
 function renderSites() {
   const lib = store.lib;
   $('sites-empty').hidden = lib.sites.length > 0;
-  $('sites').innerHTML = lib.sites.map((site) => {
-    const s = store.bot.sites?.[site.id];
-    let status, bad = false;
-    if (!s) status = 'First check tonight';
-    else if (s.error) { status = `Couldn’t check it: ${s.error}`; bad = true; }
-    else status = `${s.feed ? 'RSS feed' : 'Reads its links (no feed found)'} · checked ${timeAgo(s.checkedAt)} · ${s.lastFound ?? 0} new`;
-    return `<li class="site" data-id="${esc(site.id)}">
+  // Drawing the list again (it happens whenever you come back to this tab, say from looking
+  // for a feed) must not close what you had open or lose what you were typing.
+  const list = $('sites');
+  const open = new Map([...list.querySelectorAll('.site-more[open]')].map((d) => [d.closest('.site').dataset.id, d.querySelector('input')?.value]));
+  const focused = list.contains(document.activeElement) && document.activeElement.matches('input') ? document.activeElement.id : '';
+  list.innerHTML = lib.sites.map((site) => {
+    const st = siteStatus(site, store.bot.sites?.[site.id]);
+    const id = esc(site.id);
+    const more = st.bad || st.askFeed;
+    return `<li class="site" data-id="${id}">
       ${favicon(site.title)}
-      <span class="site-text"><span class="site-title">${esc(site.title)}</span><a class="site-url" href="${esc(site.url)}" target="_blank" rel="noopener">${esc(site.url.replace(/^https?:\/\//, ''))}</a><span class="site-status${bad ? ' bad' : ''}">${esc(status)}</span></span>
+      <span class="site-text"><span class="site-title">${esc(site.title)}</span><a class="site-url" href="${esc(site.url)}" target="_blank" rel="noopener">${esc(site.url.replace(/^https?:\/\//, ''))}</a><span class="site-status${st.bad ? ' bad' : ''}">${esc(st.text)}</span>${st.note ? `<span class="site-note">${esc(st.note)}</span>` : ''}</span>
       <button type="button" class="mini" data-act="unwatch" title="Stop watching">${ICON.trash}<span>Stop</span></button>
+      ${more ? `<details class="site-more"${open.has(site.id) ? ' open' : ''}>
+        <summary>${st.bad ? 'What you can do' : 'Change the feed address'}</summary>
+        ${st.advice ? `<p>${esc(st.advice)}</p>` : ''}
+        ${st.askFeed ? `<form class="feed-form" novalidate>
+          <label class="field-label" for="feed-${id}">Feed address for ${esc(site.title)}</label>
+          <div class="row">
+            <input type="text" inputmode="url" id="feed-${id}" name="feed" value="${esc(site.feed || '')}" placeholder="example.com/feed.xml" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
+            <button class="primary-btn">Use this feed</button>
+          </div>
+          <p class="feed-error" id="feed-error-${id}" role="alert"></p>
+          ${site.feed ? '<button type="button" class="mini" data-act="clear-feed">Let Memex look for itself</button>' : ''}
+        </form>` : ''}
+        ${st.tried.length ? `<p class="tried-title">What Memex tried${st.checked ? ` (last checked ${esc(st.checked)})` : ''}</p><ul class="tried">${st.tried.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        ${st.detail ? `<p class="help">Technical detail: ${esc(st.detail)}</p>` : ''}
+      </details>` : ''}
     </li>`;
   }).join('');
+  for (const [id, value] of open) if (value != null && $(`feed-${id}`)) $(`feed-${id}`).value = value;
+  if (focused) $(focused)?.focus();
 }
 
 // ─── Add / edit ────────────────────────────────────────────────────────────────────
@@ -447,10 +468,38 @@ $('site-form').addEventListener('submit', (e) => {
 });
 $('sites').addEventListener('click', (e) => {
   const li = e.target.closest('.site');
+  if (li && e.target.closest('[data-act="clear-feed"]')) {
+    $(`feed-${li.dataset.id}`).value = '';
+    store.do({ type: 'site-feed', id: li.dataset.id, feed: '' });
+    toast('Memex will look for a feed itself at the next check.');
+    return;
+  }
   if (!li || !e.target.closest('[data-act="unwatch"]')) return;
   const site = store.lib.sites.find((s) => s.id === li.dataset.id);
   store.do({ type: 'remove-site', id: site.id });
   toast(`Stopped watching ${site.title}.`, 'Undo', () => store.do({ type: 'add-site', site }));
+});
+
+$('sites').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = e.target.closest('.site').dataset.id;
+  const input = $(`feed-${id}`);
+  let feed = input.value.trim();
+  if (feed && !/^https?:\/\//i.test(feed)) feed = `https://${feed}`;
+  if (!feed || !normalizeUrl(feed) || !hostOf(feed).includes('.')) {
+    $(`feed-error-${id}`).textContent = feed ? 'That doesn’t look like a web address.' : 'Paste the feed’s address first.';
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', `feed-error-${id}`);
+    input.focus();
+    return;
+  }
+  store.do({ type: 'site-feed', id, feed });
+  toast('Got it. Memex will use that feed at the next check.');
+});
+$('sites').addEventListener('input', (e) => {
+  if (!e.target.matches('.feed-form input') || !e.target.hasAttribute('aria-invalid')) return;
+  e.target.removeAttribute('aria-invalid');
+  $(`feed-error-${e.target.closest('.site').dataset.id}`).textContent = '';
 });
 
 // ─── Setup ─────────────────────────────────────────────────────────────────────────

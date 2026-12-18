@@ -37,7 +37,7 @@ A new article's score is half its similarity to the closest saved article plus h
 
 ```bash
 python3 -m http.server 4174   # from mco.dev/static, then open localhost:4174/memex/?demo
-node --test test/*.test.mjs   # data model, search, GitHub retries, robots.txt, feeds
+node --test test/*.test.mjs   # data model, search, GitHub retries, robots.txt, feeds, recovery
 ```
 
 The discovery job runs locally against a copy of a library repo:

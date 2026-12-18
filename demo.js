@@ -68,9 +68,9 @@ export const demoBot = {
   sites: {
     site0: { feed: 'https://example.com/the-long-walk/feed', checkedAt: ago(0.3), lastFound: 3 },
     site1: { feed: 'https://example.com/margin-notes/rss', checkedAt: ago(0.3), lastFound: 4 },
-    site2: { feed: 'https://example.com/field-lab/atom.xml', checkedAt: ago(0.3), lastFound: 6 },
+    site2: { news: 'https://example.com/field-lab/news.xml', limited: true, why: 'refused', checkedAt: ago(0.3), lastFound: 6 },
     site3: { page: 'https://example.com/byte-sized', checkedAt: ago(0.3), lastFound: 0 },
-    site4: { checkedAt: ago(0.3), error: 'blocked by robots.txt' },
+    site4: { checkedAt: ago(0.3), error: 'the site refuses automated visits (HTTP 403)', problem: { kind: 'refused', status: 403, tried: [{ what: 'page' }, { what: 'feeds', count: 6 }, { what: 'news', count: 2, named: true }] } },
   },
   items: {},
   vectors: null,

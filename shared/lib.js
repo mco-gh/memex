@@ -148,7 +148,13 @@ export function applyOp(lib, op) {
     case 'add-site': {
       const url = normalizeUrl(op.site.url);
       if (!url || lib.sites.some((s) => normalizeUrl(s.url) === url)) break;
-      lib.sites.push({ id: op.site.id || newId(), url, title: clip(op.site.title || hostOf(url), 120), addedAt: new Date().toISOString() });
+      lib.sites.push({ id: op.site.id || newId(), url, title: clip(op.site.title || hostOf(url), 120), addedAt: new Date().toISOString(), ...(op.site.feed ? { feed: op.site.feed } : {}) });
+      break;
+    }
+    case 'site-feed': {   // where to find a site's feed, when Memex can't; '' lets it look for itself
+      const site = lib.sites.find((s) => s.id === op.id);
+      if (!site) break;
+      if (op.feed) site.feed = op.feed; else delete site.feed;
       break;
     }
     case 'remove-site':
@@ -203,6 +209,7 @@ export function describeOps(ops) {
     case 'update-item': return 'Edit a saved article';
     case 'delete-item': return 'Remove a saved article';
     case 'add-site': return `Watch ${hostOf(op.site.url)}`;
+    case 'site-feed': return op.feed ? 'Set a site’s feed address' : 'Clear a site’s feed address';
     case 'remove-site': return 'Stop watching a site';
     case 'dismiss': return `Not interested: ${hostOf(op.url)}`;
     case 'undismiss': return 'Undo “not interested”';
