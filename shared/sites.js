@@ -1,6 +1,23 @@
 // What to say about a watched site, from what the nightly job recorded about it
 // (.memex/sites.json): how it's being read or, if it isn't, why not and what to do.
-import { hostOf, timeAgo } from './lib.js';
+// Only the web app uses this file: the extension doesn't come with its translations.
+import { locale, t, tn } from '../i18n.js';
+import { hostOf } from './lib.js';
+
+/** "3 hours ago", or the date if it's a month or more. */
+export function timeAgo(iso, now = Date.now()) {
+  const then = Date.parse(iso);
+  if (!then) return '';
+  const s = Math.round((now - then) / 1000);
+  if (s < 60) return t('time.now');
+  const m = Math.round(s / 60);
+  if (m < 60) return t('time.min', { n: m });
+  const h = Math.round(m / 60);
+  if (h < 24) return tn('time.hours', h);
+  const d = Math.round(h / 24);
+  if (d < 30) return tn('time.days', d);
+  return new Date(then).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
 // Before Memex recorded a reason, there was only the error's text.
 function kindFromText(error) {
@@ -13,35 +30,28 @@ function kindFromText(error) {
   return 'other';
 }
 
-const PASTE = 'If you can find a feed for it (look for “RSS” on the site), paste its address here. Otherwise, save its articles yourself with the extension.';
-const REVISIT = 'Open the site, right-click the page and choose “Watch this site in Memex”: the extension (0.4.0 or later) can pick up the site’s feed from there.';
-const WAIT = 'Nothing for you to do: Memex tries again every night.';
+// What you can do about each problem, as keys under advice. in languages/, and whether to ask
+// for a feed's address.
 const PROBLEMS = {
-  refused: ['This site turns away automated visits', `${REVISIT} ${PASTE}`, true],
-  robots: ['This site’s rules ask programs like Memex not to read it', PASTE, true],
-  silent: ['This site didn’t answer', `It may be down, or ignoring automated visits. Memex tries again every night. ${PASTE}`, true],
-  empty: ['Memex found no articles on this page', `The page may be built in a way Memex can’t read. Try the address of its blog or news page. ${PASTE}`, true],
-  gone: ['There’s nothing at this address', 'The page may have moved. Stop watching it, then add the new address.', false],
-  nosite: ['There’s no site at this address', 'Check the spelling. Stop watching it, then add the right address.', false],
-  busy: ['This site asked Memex to slow down', WAIT, false],
-  server: ['This site had a problem of its own', WAIT, false],
-  other: ['Memex couldn’t read this site', WAIT, true],
+  refused: [['refused', 'paste'], true],
+  robots: [['paste'], true],
+  silent: [['silent', 'paste'], true],
+  empty: [['empty', 'paste'], true],
+  gone: [['gone'], false],
+  nosite: [['nosite'], false],
+  busy: [['wait'], false],
+  server: [['wait'], false],
+  other: [['wait'], true],
 };
-const WHY = {
-  refused: 'its pages turn Memex away',
-  robots: 'its rules keep Memex off its pages',
-  silent: 'its pages don’t answer Memex',
-};
-
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const WHY = ['refused', 'robots', 'silent'];
 
 function describeTried(tried = []) {
-  return tried.map((t) => {
-    if (t.what === 'page') return 'The page itself';
-    if (t.what === 'seen') return t.count ? `${plural(t.count, 'feed', 'feeds')} the extension saw on the site` : 'The feeds the extension saw: ruled out by the site’s robots.txt';
-    if (t.what === 'feeds') return t.count ? `${plural(t.count, 'usual feed address', 'usual feed addresses')}` : 'The usual feed addresses: ruled out by the site’s robots.txt';
-    if (t.count) return t.named ? `${plural(t.count, 'article list', 'article lists')} named in its robots.txt` : `${plural(t.count, 'usual address', 'usual addresses')} for article lists`;
-    return t.forbidden ? 'Its article lists: ruled out by its robots.txt' : 'Article lists: it doesn’t name any';
+  return tried.map(({ what, count, named, forbidden }) => {
+    if (what === 'page') return t('tried.page');
+    if (what === 'seen') return count ? tn('tried.seen', count) : t('tried.seenBlocked');
+    if (what === 'feeds') return count ? tn('tried.feeds', count) : t('tried.feedsBlocked');
+    if (count) return named ? tn('tried.named', count) : tn('tried.usual', count);
+    return t(forbidden ? 'tried.listsBlocked' : 'tried.noLists');
   });
 }
 
@@ -49,21 +59,26 @@ function describeTried(tried = []) {
 export function siteStatus(site, s) {
   const chosen = site.feed || '';
   if (!s || (s.chosen || '') !== chosen) {
-    return { text: chosen ? 'Will use the feed address you gave, from the next check' : 'First check tonight', bad: false, tried: [], askFeed: !!chosen };
+    return { text: t(chosen ? 'site.willUse' : 'site.tonight'), bad: false, tried: [], askFeed: !!chosen };
   }
   const checked = timeAgo(s.checkedAt);
   if (s.error) {
     const { kind = kindFromText(s.error), status, tried } = s.problem || {};
     if (chosen && kind !== 'busy' && kind !== 'server') {
-      return { text: kind === 'notfeed' ? 'The address you gave isn’t a feed' : 'Memex couldn’t read the feed you gave', bad: true, advice: 'Check the address, or clear it to let Memex look for itself.', detail: s.error, tried: [], askFeed: true };
+      return { text: t(kind === 'notfeed' ? 'site.notFeed' : 'site.feedFailed'), bad: true, advice: t('site.feedAdvice'), detail: s.error, tried: [], askFeed: true };
     }
-    const [text, advice, askFeed] = PROBLEMS[kind] || PROBLEMS.other;
-    return { text, bad: true, advice, detail: status ? `HTTP ${status}` : kind === 'other' ? s.error : '', checked, tried: describeTried(tried), askFeed };
+    const problem = PROBLEMS[kind] ? kind : 'other';
+    const [advice, askFeed] = PROBLEMS[problem];
+    return { text: t(`problem.${problem}`), bad: true, advice: advice.map((key) => t(`advice.${key}`)).join(' '), detail: status ? `HTTP ${status}` : kind === 'other' ? s.error : '', checked, tried: describeTried(tried), askFeed };
   }
-  const source = chosen ? 'Your feed address' : s.feed ? 'RSS feed' : s.news ? 'News list' : 'Reads its links (no feed found)';
-  const found = `${source} · checked ${checked} · ${s.lastFound ?? 0} new`;
-  const note = s.limited && WHY[s.why]
-    ? `Found another way in: ${WHY[s.why]}, so it reads ${s.feed ? 'the feed' : 'the headlines'} ${hostOf(s.feed || s.news) === hostOf(site.url) ? 'the site' : hostOf(s.feed || s.news)} publishes${s.feed ? '' : ' for search engines'}.`
-    : '';
+  const source = chosen ? 'Chosen' : s.feed ? 'Feed' : s.news ? 'News' : 'Links';
+  const found = t(`site.found${source}`, { when: checked, n: s.lastFound ?? 0 });
+  let note = '';
+  if (s.limited && WHY.includes(s.why)) {
+    const host = hostOf(s.feed || s.news);
+    const why = t(`why.${s.why}`);
+    const who = host === hostOf(site.url) ? t('site.itself') : host;
+    note = t(s.feed ? 'site.noteFeed' : 'site.noteNews', { why, who });
+  }
   return { text: found, bad: false, note, tried: [], askFeed: !!chosen };
 }

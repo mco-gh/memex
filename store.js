@@ -2,9 +2,9 @@
 // GitHub repo a moment later (in one commit if you make several quickly). Offline, they
 // wait in this browser and go out when you're back. A copy of everything is kept in
 // IndexedDB so the app opens instantly.
-import { Library } from './shared/github.js';
+import { GitHubError, Library } from './shared/github.js';
 import { BOT_DIR, applyOp, normalizeLibrary } from './shared/lib.js';
-import { demoBot, demoLibrary } from './demo.js';
+import { makeDemo } from './demo.js';
 
 const CONFIG_KEY = 'memex:config';
 const BOT_FILES = ['suggestions', 'status', 'sites', 'items', 'vectors'];
@@ -34,7 +34,7 @@ export class Store extends EventTarget {
   lib = normalizeLibrary(null);    // base + pending: what you see
   bot = {};                 // the nightly job's files from .memex/
   repoInfo = null;          // { private, branch, url }
-  sync = { state: 'idle', error: '' };   // idle | saving | ok | offline | error
+  sync = { state: 'idle', error: null };   // idle | saving | ok | offline | error
   #timer = 0;
   #saving = false;
   #commits = 0;             // how many times this window has saved
@@ -67,7 +67,7 @@ export class Store extends EventTarget {
   async connect(repo, token) {
     const api = new Library({ repo, token });
     const info = await api.check();
-    if (!info.canWrite) throw new Error('That token can read the repo but not write to it. Give it Contents: Read and write.');
+    if (!info.canWrite) throw new GitHubError('That token can read the repo but not write to it. Give it Contents: Read and write.', undefined, 'readOnly');
     const lib = await api.readLibrary();
     if (!lib.exists) await api.createLibrary();
     this.config = { repo: api.repo, token: api.token };
@@ -90,8 +90,9 @@ export class Store extends EventTarget {
 
   startDemo() {
     this.mode = 'demo';
-    this.base = normalizeLibrary(structuredClone(demoLibrary));
-    this.bot = structuredClone(demoBot);
+    const { library, bot } = makeDemo();
+    this.base = normalizeLibrary(library);
+    this.bot = bot;
     this.pending = [];
     this.#recompute();
     this.emit();
@@ -122,10 +123,10 @@ export class Store extends EventTarget {
       }
       this.bot = Object.fromEntries(BOT_FILES.map((name, i) => [name, bot[i]]));
       this.#recompute();
-      if (this.sync.state === 'offline' || this.sync.state === 'error') this.sync = { state: 'idle', error: '' };
+      if (this.sync.state === 'offline' || this.sync.state === 'error') this.sync = { state: 'idle', error: null };
       await kvSet('cache', { repo: this.config.repo, base: this.base, sha: this.sha, bot: this.bot, repoInfo: this.repoInfo });
     } catch (e) {
-      this.sync = { state: e.status === 0 ? 'offline' : 'error', error: e.message };
+      this.sync = { state: e.status === 0 ? 'offline' : 'error', error: e };
       throw e;
     } finally {
       this.emit();
@@ -167,7 +168,7 @@ export class Store extends EventTarget {
     if (this.mode !== 'github' || this.#saving || !this.pending.length) return;
     this.#saving = true;
     const ops = this.pending.slice();
-    this.sync = { state: 'saving', error: '' };
+    this.sync = { state: 'saving', error: null };
     this.emit();
     try {
       const { library, sha } = await this.api.commit(ops);
@@ -175,12 +176,12 @@ export class Store extends EventTarget {
       this.sha = sha;
       this.#commits++;
       this.pending = this.pending.slice(ops.length);
-      this.sync = { state: 'ok', error: '' };
-      setTimeout(() => { if (this.sync.state === 'ok') { this.sync = { state: 'idle', error: '' }; this.emit(); } }, 2500);
+      this.sync = { state: 'ok', error: null };
+      setTimeout(() => { if (this.sync.state === 'ok') { this.sync = { state: 'idle', error: null }; this.emit(); } }, 2500);
       await kvSet('pending', this.pending);
       await kvSet('cache', { repo: this.config.repo, base: this.base, sha: this.sha, bot: this.bot, repoInfo: this.repoInfo });
     } catch (e) {
-      this.sync = { state: e.status === 0 ? 'offline' : 'error', error: e.message };
+      this.sync = { state: e.status === 0 ? 'offline' : 'error', error: e };
     } finally {
       this.#saving = false;
       this.#recompute();

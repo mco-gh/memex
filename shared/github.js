@@ -4,8 +4,10 @@ import { LIBRARY_PATH, WORKFLOW, applyOp, base64ToUtf8, describeOps, emptyLibrar
 
 const API = 'https://api.github.com';
 
+/** The message is in English. `code` and `vars` say the same thing to the web app, which has
+    the text in other languages under github.<code> in languages/. */
 export class GitHubError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+  constructor(message, status, code, vars) { super(message); Object.assign(this, { status, code, vars }); }
 }
 
 /** "you/memex-data", "https://github.com/you/memex-data" or "github.com/you/memex-data.git" → "you/memex-data" */
@@ -19,8 +21,8 @@ export class Library {
   constructor({ repo, token }) {
     this.repo = parseRepo(repo);
     this.token = String(token || '').trim();
-    if (!this.repo) throw new GitHubError('That doesn’t look like a repository. Use the form owner/name, like “you/memex-data”.');
-    if (!this.token) throw new GitHubError('Paste your access token.');
+    if (!this.repo) throw new GitHubError('That doesn’t look like a repository. Use the form owner/name, like “you/memex-data”.', undefined, 'repo');
+    if (!this.token) throw new GitHubError('Paste your access token.', undefined, 'token');
   }
 
   async request(path, { method = 'GET', body, accept = 'application/vnd.github+json' } = {}) {
@@ -38,12 +40,12 @@ export class Library {
         body: body ? JSON.stringify(body) : undefined,
       });
     } catch {
-      throw new GitHubError('Can’t reach GitHub. Check your connection.', 0);
+      throw new GitHubError('Can’t reach GitHub. Check your connection.', 0, 'unreachable');
     }
     if (res.ok) return res.status === 204 ? null : res.json();
     let detail = '';
     try { detail = (await res.json()).message || ''; } catch {}
-    throw new GitHubError(explain(res.status, detail, this.repo), res.status);
+    throw explain(res.status, detail, this.repo);
   }
 
   /** Checks the token can see the repo; returns {private, branch, canWrite}. */
@@ -69,10 +71,10 @@ export class Library {
         headers: { Accept: 'application/vnd.github.sha', Authorization: `Bearer ${this.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(etag ? { 'If-None-Match': etag } : {}) },
       });
     } catch {
-      throw new GitHubError('Can’t reach GitHub. Check your connection.', 0);
+      throw new GitHubError('Can’t reach GitHub. Check your connection.', 0, 'unreachable');
     }
     if (res.status === 304) return null;
-    if (!res.ok) throw new GitHubError(explain(res.status, '', this.repo), res.status);
+    if (!res.ok) throw explain(res.status, '', this.repo);
     return { sha: (await res.text()).trim(), etag: res.headers.get('ETag') };
   }
 
@@ -90,7 +92,7 @@ export class Library {
     else if (meta.size === 0) text = '';
     else text = base64ToUtf8((await this.request(`/repos/${this.repo}/git/blobs/${meta.sha}`)).content);
     let data = null;
-    try { data = text.trim() ? JSON.parse(text) : null; } catch { throw new GitHubError(`${path} in your repo isn’t valid JSON. Fix or delete it on GitHub.`); }
+    try { data = text.trim() ? JSON.parse(text) : null; } catch { throw new GitHubError(`${path} in your repo isn’t valid JSON. Fix or delete it on GitHub.`, undefined, 'badJSON', { path }); }
     return { data, sha: meta.sha };
   }
 
@@ -157,10 +159,11 @@ function encodePath(path) {
 }
 
 function explain(status, detail, repo) {
-  if (status === 401) return 'GitHub didn’t accept that token. It may be mistyped, expired or revoked. Make a new one.';
-  if (status === 403 && /rate limit/i.test(detail)) return 'GitHub’s rate limit was reached. Try again in a few minutes.';
-  if (status === 403 && /Resource not accessible/i.test(detail)) return `Your token isn’t allowed to do that in ${repo}. Check its permissions (Contents: read and write; Actions: read and write to run discovery from here).`;
-  if (status === 404) return `Can’t find ${repo}. Check the name, and that your token was given access to it (Repository access → Only select repositories).`;
-  if (status === 409 || status === 422) return 'The library changed while saving. Try again.';
-  return `GitHub said: ${detail || `error ${status}`}`;
+  const error = (code, message) => new GitHubError(message, status, code, { repo, detail: detail || `error ${status}` });
+  if (status === 401) return error('badToken', 'GitHub didn’t accept that token. It may be mistyped, expired or revoked. Make a new one.');
+  if (status === 403 && /rate limit/i.test(detail)) return error('rateLimit', 'GitHub’s rate limit was reached. Try again in a few minutes.');
+  if (status === 403 && /Resource not accessible/i.test(detail)) return error('notAllowed', `Your token isn’t allowed to do that in ${repo}. Check its permissions (Contents: read and write; Actions: read and write to run discovery from here).`);
+  if (status === 404) return error('notFound', `Can’t find ${repo}. Check the name, and that your token was given access to it (Repository access → Only select repositories).`);
+  if (status === 409 || status === 422) return error('conflict', 'The library changed while saving. Try again.');
+  return error('other', `GitHub said: ${detail || `error ${status}`}`);
 }

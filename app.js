@@ -1,6 +1,10 @@
+import * as i18n from './i18n.js';
 import { Store } from './store.js';
-import { cleanTag, cleanTags, decodeVector, fold, hostOf, makeItem, nearest, normalizeUrl, parseQuery, search, tagCounts, timeAgo } from './shared/lib.js';
-import { siteStatus } from './shared/sites.js';
+import { cleanTag, cleanTags, decodeVector, fold, hostOf, makeItem, nearest, normalizeUrl, parseQuery, search, tagCounts } from './shared/lib.js';
+import { siteStatus, timeAgo } from './shared/sites.js';
+import { GitHubError } from './shared/github.js';
+
+i18n.startLanguage('memex:lang');
 
 const $ = (id) => document.getElementById(id);
 const store = new Store();
@@ -53,6 +57,10 @@ const ICON = {
   trash: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
 };
 
+/** An error in the reader's language, if it's one that has a translation. */
+const errorText = (e) => (e instanceof GitHubError ? i18n.t(`github.${e.code}`, e.vars) : e?.message ?? '');
+const percent = (n) => i18n.num(n, { style: 'percent', maximumFractionDigits: 0 });
+
 let toastTimer = 0;
 function toast(text, action, onAction) {
   $('toast-text').textContent = text;
@@ -96,12 +104,12 @@ function renderSync() {
   const waiting = store.pending.length;
   el.hidden = store.mode !== 'github' || (state === 'idle' && !waiting);
   el.dataset.state = state;
-  el.title = error || '';
-  el.textContent = state === 'saving' ? 'Saving…'
-    : state === 'ok' ? 'Saved ✓'
-    : state === 'offline' ? `Offline${waiting ? ` · ${waiting} waiting` : ''}`
-    : state === 'error' ? '⚠️ Not saved'
-    : waiting ? `${waiting} waiting` : '';
+  el.title = errorText(error);
+  el.textContent = state === 'saving' ? i18n.t('sync.saving')
+    : state === 'ok' ? i18n.t('sync.ok')
+    : state === 'offline' ? i18n.t(waiting ? 'sync.offlineWaiting' : 'sync.offline', { n: waiting })
+    : state === 'error' ? i18n.t('sync.error')
+    : waiting ? i18n.t('sync.waiting', { n: waiting }) : '';
 }
 
 const pendingIds = () => new Set(store.pending.flatMap((op) => [op.item?.id, op.id].filter(Boolean)));
@@ -119,7 +127,7 @@ function renderLibrary() {
   if (ui.similarTo) {
     results = similarItems(ui.similarTo);
     const source = lib.items.find((i) => i.id === ui.similarTo);
-    $('similar-label').textContent = source ? `Most like “${titleOf(source)}”` : 'Similar articles';
+    $('similar-label').textContent = source ? i18n.t('similar.to', { title: titleOf(source) }) : i18n.t('similar.some');
   } else {
     const q = [ui.query, ...[...ui.tags].map((t) => `tag:"${t}"`)].join(' ');
     const fullText = Object.fromEntries(Object.entries(store.bot.items || {}).map(([id, s]) => [id, `${s.title || ''} ${s.text || ''}`]));
@@ -131,9 +139,9 @@ function renderLibrary() {
   $('sort').hidden = !!ui.similarTo || parseQuery(ui.query).terms.length > 0;
 
   const filtering = ui.query.trim() || ui.tags.size;
-  $('result-note').textContent = ui.similarTo ? `${results.length} similar`
-    : filtering ? `${results.length} of ${lib.items.length} articles`
-    : lib.items.length ? `${lib.items.length} article${lib.items.length === 1 ? '' : 's'}` : '';
+  $('result-note').textContent = ui.similarTo ? i18n.t('list.similar', { n: i18n.num(results.length) })
+    : filtering ? i18n.t('list.filtered', { n: i18n.num(results.length), total: i18n.num(lib.items.length) })
+    : lib.items.length ? i18n.tn('articles', lib.items.length) : '';
   $('library-empty').hidden = lib.items.length > 0;
   $('no-results').hidden = !(lib.items.length && !results.length);
   $('sort').closest('.list-head').hidden = !lib.items.length;
@@ -141,7 +149,7 @@ function renderLibrary() {
   const waiting = pendingIds();
   $('items').innerHTML = results.slice(0, ui.shown).map((item) => itemCard(item, terms, waiting.has(item.id))).join('');
   $('more').hidden = results.length <= ui.shown;
-  $('more').textContent = `Show ${Math.min(PAGE, results.length - ui.shown)} more`;
+  $('more').textContent = i18n.t('more.n', { n: Math.min(PAGE, results.length - ui.shown) });
 }
 
 function sortItems(items) {
@@ -161,7 +169,7 @@ function itemCard(item, terms, waiting) {
   const desc = item.description || item.excerpt || extra.description || '';
   const image = item.image || extra.image;
   return `<article class="item${image ? ' has-thumb' : ''}" data-id="${esc(item.id)}">
-    <div class="item-meta">${favicon(item.site)}<span>${esc(item.site || hostOf(item.url))}</span><span>·</span><time datetime="${esc(item.addedAt)}" title="Saved ${esc(new Date(item.addedAt).toLocaleString())}">${esc(timeAgo(item.addedAt))}</time>${waiting ? '<span class="pending-dot" title="Not saved to GitHub yet"></span>' : ''}</div>
+    <div class="item-meta">${favicon(item.site)}<span>${esc(item.site || hostOf(item.url))}</span><span>·</span><time datetime="${esc(item.addedAt)}" title="${esc(i18n.t('item.saved', { date: new Date(item.addedAt).toLocaleString(i18n.locale()) }))}">${esc(timeAgo(item.addedAt))}</time>${waiting ? `<span class="pending-dot" title="${esc(i18n.t('item.pending'))}"></span>` : ''}</div>
     <h3 class="item-title"><a href="${esc(item.url)}" target="_blank" rel="noopener">${highlight(titleOf(item), terms)}</a></h3>
     ${desc ? `<p class="item-desc">${highlight(desc, terms)}</p>` : ''}
     ${image ? `<img class="thumb" src="${esc(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
@@ -169,9 +177,9 @@ function itemCard(item, terms, waiting) {
     <div class="item-foot">
       ${item.tags.map((t) => `<button type="button" class="tag" style="--h:${hue(t)}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}
       <span class="item-actions">
-        <button type="button" class="mini" data-act="similar" title="Show articles like this one">${ICON.similar}<span>Similar</span></button>
-        <button type="button" class="mini" data-act="edit" title="Edit tags and note">${ICON.edit}<span>Edit</span></button>
-        <button type="button" class="mini danger" data-act="delete" title="Delete from your library" aria-label="Delete “${esc(titleOf(item))}”">${ICON.trash}</button>
+        <button type="button" class="mini" data-act="similar" title="${esc(i18n.t('item.similarTitle'))}">${ICON.similar}<span>${i18n.t('item.similar')}</span></button>
+        <button type="button" class="mini" data-act="edit" title="${esc(i18n.t('item.editTitle'))}">${ICON.edit}<span>${i18n.t('item.edit')}</span></button>
+        <button type="button" class="mini danger" data-act="delete" title="${esc(i18n.t('item.delete'))}" aria-label="${esc(i18n.t('item.deleteLabel', { title: titleOf(item) }))}">${ICON.trash}</button>
       </span>
     </div>
   </article>`;
@@ -212,10 +220,10 @@ function renderDiscover() {
   const byId = new Map(lib.items.map((i) => [i.id, i]));
 
   let line;
-  if (ui.looking) line = 'Looking for new articles now. This takes a minute or two…';
-  else if (store.mode === 'demo') line = `Last looked ${timeAgo(status.lastRun)} · checked ${status.counts.checked} sites · ${status.counts.added} new`;
-  else if (status?.lastRun) line = `Last looked ${timeAgo(status.lastRun)} · checked ${status.counts.checked} of ${status.counts.sites} site${status.counts.sites === 1 ? '' : 's'} · ${status.counts.added} new. Looks again every night.`;
-  else line = 'Memex looks for new articles every night, starting tonight.';
+  if (ui.looking) line = i18n.t('look.running');
+  else if (store.mode === 'demo') line = i18n.t('look.demo', { when: timeAgo(status.lastRun), checked: status.counts.checked, added: status.counts.added });
+  else if (status?.lastRun) line = i18n.tn('look.last', status.counts.sites, { when: timeAgo(status.lastRun), checked: status.counts.checked, added: status.counts.added });
+  else line = i18n.t('look.first');
   $('discover-status').textContent = line;
   $('look-now').classList.toggle('spinning', ui.looking);
   $('look-now').disabled = ui.looking || store.mode === 'demo';
@@ -223,18 +231,19 @@ function renderDiscover() {
   $('suggestions').innerHTML = list.map((s) => {
     const because = (s.because || []).map((id) => byId.get(id)).filter(Boolean);
     const pct = Math.round(Math.max(0, Math.min(1, s.score)) * 100);
+    const [a, b] = because.map((i) => `<b>${esc(titleOf(i))}</b>`);
     return `<article class="item${s.image ? ' has-thumb' : ''}" data-url="${esc(s.url)}">
       <div class="item-meta">${favicon(s.site)}<span>${esc(s.site)}</span><span>·</span><span>${esc(timeAgo(s.published || s.foundAt))}</span>
-        <span class="score" title="How close it is to what you saved"><i style="--w:${pct}%"></i>${pct}% match</span></div>
+        <span class="score" title="${esc(i18n.t('match.title'))}"><i style="--w:${pct}%"></i>${i18n.t('match', { percent: pct })}</span></div>
       <h3 class="item-title"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></h3>
       ${s.description ? `<p class="item-desc">${esc(s.description)}</p>` : ''}
       ${s.image ? `<img class="thumb" src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-      ${because.length ? `<p class="because">Because you saved ${because.map((i) => `<b>${esc(titleOf(i))}</b>`).join(' and ')}</p>` : ''}
+      ${because.length ? `<p class="because">${b ? i18n.t('because.both', { a, b }) : i18n.t('because.single', { a })}</p>` : ''}
       <div class="item-foot">
-        ${(s.tags || []).map((t) => `<span class="tag suggested" style="--h:${hue(t)}" title="Suggested tag">${esc(t)}</span>`).join('')}
+        ${(s.tags || []).map((t) => `<span class="tag suggested" style="--h:${hue(t)}" title="${esc(i18n.t('suggestion.tag'))}">${esc(t)}</span>`).join('')}
         <span class="item-actions">
-          <button type="button" class="mini" data-act="dismiss" title="Not interested: fewer like this">${ICON.no}<span>Not for me</span></button>
-          <button type="button" class="mini good" data-act="save" title="Save to your library">${ICON.save}<span>Save</span></button>
+          <button type="button" class="mini" data-act="dismiss" title="${esc(i18n.t('suggestion.noTitle'))}">${ICON.no}<span>${i18n.t('suggestion.no')}</span></button>
+          <button type="button" class="mini good" data-act="save" title="${esc(i18n.t('suggestion.saveTitle'))}">${ICON.save}<span>${i18n.t('save')}</span></button>
         </span>
       </div>
     </article>`;
@@ -244,11 +253,11 @@ function renderDiscover() {
   $('discover-empty').hidden = !empty;
   $('discover-foot').hidden = empty;
   if (empty) {
-    const [title, text] = !lib.items.length ? ['Save a few articles first', 'Suggestions are matched against what you save. A handful is enough to start; a dozen or more works better.']
-      : !lib.sites.length ? ['Watch a few sites', 'Tell Memex where to look: add sites on the Watching tab, or press Watch this site in the extension.']
-      : status?.note ? ['Nothing to suggest yet', status.note]
-      : status?.lastRun ? ['You’re all caught up', 'Nothing new matched your library well enough. More tomorrow. To see more suggestions, lower “How close a match must be” in Settings.']
-      : ['Nothing to suggest yet', 'The first run happens tonight. Or press Look now.'];
+    const [title, text] = !lib.items.length ? [i18n.t('discover.saveFirst'), i18n.t('discover.saveFirstText')]
+      : !lib.sites.length ? [i18n.t('discover.watchFirst'), i18n.t('discover.watchFirstText')]
+      : status?.note ? [i18n.t('discover.nothing'), i18n.t(/^Save/.test(status.note) ? 'discover.noteSave' : 'discover.noteWatch')]
+      : status?.lastRun ? [i18n.t('discover.caughtUp'), i18n.t('discover.caughtUpText')]
+      : [i18n.t('discover.nothing'), i18n.t('discover.tonight')];
     $('discover-empty-title').textContent = title;
     $('discover-empty-text').textContent = text;
   }
@@ -261,7 +270,7 @@ async function lookNow() {
   try {
     await api.runDiscovery();
   } catch (e) {
-    toast(e.status === 403 ? 'Your token needs Actions: Read and write to start discovery from here. It still runs every night.' : e.message);
+    toast(e.status === 403 ? i18n.t('look.noPermission') : errorText(e));
     return;
   }
   ui.looking = true;
@@ -273,9 +282,9 @@ async function lookNow() {
     const run = await api.lastRun();
     if (run && run.createdAt > before && run.status === 'completed') {
       ui.looking = false;
-      if (run.conclusion !== 'success') { toast('Discovery ran into a problem.', 'See what happened', () => open(run.url, '_blank', 'noopener')); render(); return; }
+      if (run.conclusion !== 'success') { toast(i18n.t('look.problem'), i18n.t('look.seeProblem'), () => open(run.url, '_blank', 'noopener')); render(); return; }
       await store.refresh().catch(() => {});
-      toast(`Done: ${store.bot.status?.counts?.added ?? 0} new suggestions.`);
+      toast(i18n.t('look.done', { n: store.bot.status?.counts?.added ?? 0 }));
       return;
     }
   }
@@ -300,21 +309,21 @@ function renderSites() {
     return `<li class="site" data-id="${id}">
       ${favicon(site.title)}
       <span class="site-text"><span class="site-title">${esc(site.title)}</span><a class="site-url" href="${esc(site.url)}" target="_blank" rel="noopener">${esc(site.url.replace(/^https?:\/\//, ''))}</a><span class="site-status${st.bad ? ' bad' : ''}">${esc(st.text)}</span>${st.note ? `<span class="site-note">${esc(st.note)}</span>` : ''}</span>
-      <button type="button" class="mini" data-act="unwatch" title="Stop watching">${ICON.trash}<span>Stop</span></button>
+      <button type="button" class="mini" data-act="unwatch" title="${esc(i18n.t('watch.stopTitle'))}">${ICON.trash}<span>${i18n.t('watch.stop')}</span></button>
       ${more ? `<details class="site-more"${open.has(site.id) ? ' open' : ''}>
-        <summary>${st.bad ? 'What you can do' : 'Change the feed address'}</summary>
+        <summary>${i18n.t(st.bad ? 'feed.what' : 'feed.change')}</summary>
         ${st.advice ? `<p>${esc(st.advice)}</p>` : ''}
         ${st.askFeed ? `<form class="feed-form" novalidate>
-          <label class="field-label" for="feed-${id}">Feed address for ${esc(site.title)}</label>
+          <label class="field-label" for="feed-${id}">${esc(i18n.t('feed.label', { site: site.title }))}</label>
           <div class="row">
-            <input type="text" inputmode="url" id="feed-${id}" name="feed" value="${esc(site.feed || '')}" placeholder="example.com/feed.xml" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
-            <button class="primary-btn">Use this feed</button>
+            <input type="text" inputmode="url" id="feed-${id}" name="feed" value="${esc(site.feed || '')}" placeholder="${esc(i18n.t('feed.hint'))}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
+            <button class="primary-btn">${i18n.t('feed.use')}</button>
           </div>
           <p class="feed-error" id="feed-error-${id}" role="alert"></p>
-          ${site.feed ? '<button type="button" class="mini" data-act="clear-feed">Let Memex look for itself</button>' : ''}
+          ${site.feed ? `<button type="button" class="mini" data-act="clear-feed">${i18n.t('feed.auto')}</button>` : ''}
         </form>` : ''}
-        ${st.tried.length ? `<p class="tried-title">What Memex tried${st.checked ? ` (last checked ${esc(st.checked)})` : ''}</p><ul class="tried">${st.tried.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-        ${st.detail ? `<p class="help">Technical detail: ${esc(st.detail)}</p>` : ''}
+        ${st.tried.length ? `<p class="tried-title">${esc(st.checked ? i18n.t('tried.when', { when: st.checked }) : i18n.t('tried'))}</p><ul class="tried">${st.tried.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        ${st.detail ? `<p class="help">${esc(i18n.t('tried.detail', { detail: st.detail }))}</p>` : ''}
       </details>` : ''}
     </li>`;
   }).join('');
@@ -332,7 +341,7 @@ function renderEditorTags() {
     const el = document.createElement('span');
     el.className = 'tag';
     el.style.setProperty('--h', hue(t));
-    el.innerHTML = `${esc(t)}<button type="button" aria-label="Remove tag ${esc(t)}">×</button>`;
+    el.innerHTML = `${esc(t)}<button type="button" aria-label="${esc(i18n.t('tags.remove', { tag: t }))}">×</button>`;
     el.querySelector('button').onclick = () => { editorTags = editorTags.filter((x) => x !== t); renderEditorTags(); };
     box.insertBefore(el, $('ed-tag-input'));
   }
@@ -346,7 +355,7 @@ function commitTagInput() {
 
 function openEditor({ item = null, url = '', title = '', tags = [], note = '' } = {}) {
   ui.editing = item?.id || null;
-  $('editor-h').textContent = item ? 'Edit article' : 'Add an article';
+  $('editor-h').textContent = i18n.t(item ? 'edit.title' : 'add.title');
   $('ed-url').value = item?.url || url;
   $('ed-url').readOnly = !!item;
   $('ed-title').value = item ? titleOf(item) : title;
@@ -356,7 +365,7 @@ function openEditor({ item = null, url = '', title = '', tags = [], note = '' } 
   renderEditorTags();
   $('ed-delete').hidden = !item;
   $('editor-error').hidden = true;
-  $('ed-save').textContent = item ? 'Save changes' : 'Save';
+  $('ed-save').textContent = i18n.t(item ? 'save.changes' : 'save');
   $('editor').showModal();
   (item || url ? $('ed-tag-input') : $('ed-url')).focus();
 }
@@ -368,12 +377,12 @@ function saveEditor() {
   const note = $('ed-note').value.trim();
   if (ui.editing) {
     store.do({ type: 'update-item', id: ui.editing, patch: { title: title || undefined, tags: editorTags, note } });
-    toast('Saved.');
+    toast(i18n.t('toast.saved'));
   } else {
-    if (!normalizeUrl(url)) { $('editor-error').textContent = 'That doesn’t look like a web address.'; $('editor-error').hidden = false; return; }
+    if (!normalizeUrl(url)) { $('editor-error').textContent = i18n.t('badAddress'); $('editor-error').hidden = false; return; }
     const existing = store.lib.items.find((i) => i.key === normalizeUrl(url));
     store.do({ type: 'add-item', item: makeItem({ url, title, tags: editorTags, note }) });
-    toast(existing ? 'Already in your library: tags and note added.' : 'Added to your library.');
+    toast(i18n.t(existing ? 'toast.already' : 'toast.added'));
   }
   $('editor').close();
 }
@@ -382,7 +391,7 @@ function removeItem(id) {
   const item = store.lib.items.find((i) => i.id === id);
   if (!item) return;
   store.do({ type: 'delete-item', id });
-  toast('Removed.', 'Undo', () => store.do({ type: 'add-item', item }));
+  toast(i18n.t('toast.removed'), i18n.t('undo'), () => store.do({ type: 'add-item', item }));
 }
 
 // ─── Events ────────────────────────────────────────────────────────────────────────
@@ -449,10 +458,10 @@ $('suggestions').addEventListener('click', (e) => {
     if (act === 'save') {
       const item = makeItem({ url: s.url, title: s.title, description: s.description, image: s.image, site: s.site, published: s.published, tags: s.tags, via: 'discover' });
       store.do({ type: 'add-item', item });
-      toast('Saved to your library.', 'Edit tags', () => openEditor({ item: store.lib.items.find((i) => i.id === item.id) }));
+      toast(i18n.t('suggestion.saved'), i18n.t('suggestion.editTags'), () => openEditor({ item: store.lib.items.find((i) => i.id === item.id) }));
     } else {
       store.do({ type: 'dismiss', url: s.key || s.url });
-      toast('Got it: fewer like that.', 'Undo', () => store.do({ type: 'undismiss', url: s.key || s.url }));
+      toast(i18n.t('suggestion.fewer'), i18n.t('undo'), () => store.do({ type: 'undismiss', url: s.key || s.url }));
     }
   }, 250);
 });
@@ -462,24 +471,24 @@ $('site-form').addEventListener('submit', (e) => {
   e.preventDefault();
   let url = $('site-url').value.trim();
   if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
-  if (!normalizeUrl(url)) { toast('That doesn’t look like a web address.'); return; }
-  if (store.lib.sites.some((s) => normalizeUrl(s.url) === normalizeUrl(url))) { toast('You’re already watching that.'); return; }
+  if (!normalizeUrl(url)) { toast(i18n.t('badAddress')); return; }
+  if (store.lib.sites.some((s) => normalizeUrl(s.url) === normalizeUrl(url))) { toast(i18n.t('watch.already')); return; }
   store.do({ type: 'add-site', site: { url, title: hostOf(url) } });
   $('site-url').value = '';
-  toast(`Watching ${hostOf(url)}. First check tonight.`);
+  toast(i18n.t('watch.started', { site: hostOf(url) }));
 });
 $('sites').addEventListener('click', (e) => {
   const li = e.target.closest('.site');
   if (li && e.target.closest('[data-act="clear-feed"]')) {
     $(`feed-${li.dataset.id}`).value = '';
     store.do({ type: 'site-feed', id: li.dataset.id, feed: '' });
-    toast('Memex will look for a feed itself at the next check.');
+    toast(i18n.t('feed.autoDone'));
     return;
   }
   if (!li || !e.target.closest('[data-act="unwatch"]')) return;
   const site = store.lib.sites.find((s) => s.id === li.dataset.id);
   store.do({ type: 'remove-site', id: site.id });
-  toast(`Stopped watching ${site.title}.`, 'Undo', () => store.do({ type: 'add-site', site }));
+  toast(i18n.t('watch.stopped', { site: site.title }), i18n.t('undo'), () => store.do({ type: 'add-site', site }));
 });
 
 $('sites').addEventListener('submit', (e) => {
@@ -489,14 +498,14 @@ $('sites').addEventListener('submit', (e) => {
   let feed = input.value.trim();
   if (feed && !/^https?:\/\//i.test(feed)) feed = `https://${feed}`;
   if (!feed || !normalizeUrl(feed) || !hostOf(feed).includes('.')) {
-    $(`feed-error-${id}`).textContent = feed ? 'That doesn’t look like a web address.' : 'Paste the feed’s address first.';
+    $(`feed-error-${id}`).textContent = feed ? i18n.t('badAddress') : i18n.t('feed.paste');
     input.setAttribute('aria-invalid', 'true');
     input.setAttribute('aria-describedby', `feed-error-${id}`);
     input.focus();
     return;
   }
   store.do({ type: 'site-feed', id, feed });
-  toast('Got it. Memex will use that feed at the next check.');
+  toast(i18n.t('feed.done'));
 });
 $('sites').addEventListener('input', (e) => {
   if (!e.target.matches('.feed-form input') || !e.target.hasAttribute('aria-invalid')) return;
@@ -520,18 +529,18 @@ $('connect-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('connect-error').hidden = true;
   $('connect-go').disabled = true;
-  $('connect-go').textContent = 'Connecting…';
+  $('connect-go').textContent = i18n.t('connecting');
   try {
     await store.connect($('repo').value, $('token').value);
     $('token').value = '';
-    toast(store.repoInfo?.private ? 'Connected. Your library is ready.' : 'Connected, but your repo is public. See the warning.');
+    toast(i18n.t(store.repoInfo?.private ? 'toast.connected' : 'toast.connectedPublic'));
     handleIncoming();
   } catch (err) {
-    $('connect-error').textContent = err.message;
+    $('connect-error').textContent = errorText(err);
     $('connect-error').hidden = false;
   } finally {
     $('connect-go').disabled = false;
-    $('connect-go').textContent = 'Connect';
+    $('connect-go').textContent = i18n.t('connect');
   }
 });
 $('try-demo').addEventListener('click', () => store.startDemo());
@@ -546,15 +555,17 @@ function renderSettings() {
   $('discover-field').hidden = store.mode === 'none';
   $('tags-field').hidden = store.mode === 'none';
   if (github) {
-    $('conn-state').innerHTML = `Connected to <b>${esc(store.config.repo)}</b>${store.repoInfo ? (store.repoInfo.private ? ' (private)' : ' — <b>public!</b>') : ''}.`;
+    const access = !store.repoInfo ? 'plain' : store.repoInfo.private ? 'private' : 'public';
+    $('conn-state').innerHTML = i18n.t(`conn.${access}`, { repo: `<b>${esc(store.config.repo)}</b>` });
     $('open-repo').href = `https://github.com/${store.config.repo}`;
   }
   const s = store.lib.settings;
   $('pickiness').value = s.minScore;
-  $('pickiness-value').textContent = `${Math.round(s.minScore * 100)}%`;
+  $('pickiness-value').textContent = percent(s.minScore);
   $('per-night').value = String(s.perNight);
-  $('tag-admin').innerHTML = tagCounts(store.lib).map(([t, n]) => `<li data-tag="${esc(t)}"><span class="tag" style="--h:${hue(t)}">${esc(t)}</span><span class="n">${n} article${n === 1 ? '' : 's'}</span>
-    <button type="button" class="mini" data-act="rename">Rename</button><button type="button" class="mini" data-act="delete">Delete</button></li>`).join('');
+  $('tag-admin').dataset.none = i18n.t('tags.none');
+  $('tag-admin').innerHTML = tagCounts(store.lib).map(([t, n]) => `<li data-tag="${esc(t)}"><span class="tag" style="--h:${hue(t)}">${esc(t)}</span><span class="n">${i18n.tn('articles', n)}</span>
+    <button type="button" class="mini" data-act="rename">${i18n.t('tags.rename')}</button><button type="button" class="mini" data-act="delete">${i18n.t('tags.delete')}</button></li>`).join('');
   syncScheme();
 }
 $('settings-btn').addEventListener('click', () => { renderSettings(); $('settings').showModal(); });
@@ -566,17 +577,17 @@ $('copy-code').addEventListener('click', async () => {
   const btn = $('copy-code');
   try {
     await navigator.clipboard.writeText(code);
-    btn.textContent = 'Copied ✓ Now paste it into the extension';
+    btn.textContent = i18n.t('code.copied');
     clearTimeout(btn.resetTimer);
-    btn.resetTimer = setTimeout(() => { btn.textContent = 'Copy code for the extension'; }, 4000);
-  } catch { prompt('Copy this code into the extension:', code); }
+    btn.resetTimer = setTimeout(() => { btn.textContent = i18n.t('code.copy'); }, 4000);
+  } catch { prompt(i18n.t('code.prompt'), code); }
 });
 $('disconnect').addEventListener('click', async () => {
-  if (!confirm('Disconnect this browser from your library? Your library stays safe in your GitHub repo; you’ll need your token to connect again.')) return;
+  if (!confirm(i18n.t('disconnect.ask'))) return;
   $('settings').close();
   await store.disconnect();
 });
-$('pickiness').addEventListener('input', () => { $('pickiness-value').textContent = `${Math.round($('pickiness').value * 100)}%`; });
+$('pickiness').addEventListener('input', () => { $('pickiness-value').textContent = percent($('pickiness').value); });
 $('pickiness').addEventListener('change', () => store.do({ type: 'settings', patch: { minScore: Number($('pickiness').value) } }));
 $('per-night').addEventListener('change', () => store.do({ type: 'settings', patch: { perNight: Number($('per-night').value) } }));
 $('tag-admin').addEventListener('click', (e) => {
@@ -585,9 +596,9 @@ $('tag-admin').addEventListener('click', (e) => {
   if (!li || !act) return;
   const tag = li.dataset.tag;
   if (act === 'rename') {
-    const to = cleanTag(prompt(`Rename “${tag}” to:`, tag) || '');
+    const to = cleanTag(prompt(i18n.t('tags.renameAsk', { tag }), tag) || '');
     if (to && to !== tag) store.do({ type: 'rename-tag', from: tag, to });
-  } else if (confirm(`Delete the tag “${tag}”? The articles stay; they just lose this tag.`)) {
+  } else if (confirm(i18n.t('tags.deleteAsk', { tag }))) {
     store.do({ type: 'delete-tag', tag });
     ui.tags.delete(tag);
   }
@@ -610,10 +621,17 @@ const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 function syncScheme() {
   const value = ['light', 'dark'].includes(schemeMeta.content) ? schemeMeta.content : 'light dark';
   for (const input of document.querySelectorAll('input[name="scheme"]')) input.checked = input.value === value;
-  $('scheme-system').textContent = `System (${darkQuery.matches ? 'dark' : 'light'})`;
+  $('scheme-system').textContent = i18n.t(darkQuery.matches ? 'scheme.systemDark' : 'scheme.systemLight');
 }
 $('scheme').addEventListener('change', (e) => { schemeMeta.content = e.target.value; localStorage.setItem('memex:scheme', JSON.stringify(e.target.value)); syncScheme(); });
 darkQuery.addEventListener('change', syncScheme);
+
+i18n.languagePicker($('lang'), () => {
+  if (store.mode === 'demo') store.startDemo();   // the sample articles change language too
+  else render();
+  $('connect-error').hidden = true;
+  renderSettings();
+});
 
 // iPhone and iPad: Safari has no install API, so show how to install by hand instead.
 {
@@ -635,7 +653,7 @@ $('install').addEventListener('click', async () => {
 
 // Bookmarklet: opens this page with the article's link and title.
 $('bookmarklet').href = `javascript:void(open('${new URL('./', location.href).href}?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'memex'))`;
-$('bookmarklet').addEventListener('click', (e) => { e.preventDefault(); toast('Drag it to your bookmarks bar.'); });
+$('bookmarklet').addEventListener('click', (e) => { e.preventDefault(); toast(i18n.t('bookmarklet.drag')); });
 
 // Arriving with something to save: the bookmarklet, the share menu (?url, ?title, ?text).
 function handleIncoming() {
@@ -662,7 +680,7 @@ function checkForChanges() {
 addEventListener('visibilitychange', checkForChanges);
 addEventListener('focus', checkForChanges);
 setInterval(checkForChanges, CHECK_EVERY_MS);
-$('sync').addEventListener('click', () => { if (store.sync.error) toast(store.sync.error, store.pending.length ? 'Try again' : '', () => store.flush()); });
+$('sync').addEventListener('click', () => { if (store.sync.error) toast(errorText(store.sync.error), store.pending.length ? i18n.t('sync.retry') : '', () => store.flush()); });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 

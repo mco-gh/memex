@@ -110,7 +110,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .pill { padding: 0.15rem 0.7rem; border-radius: 99px; background: linear-gradient(120deg, var(--teal), var(--sky)); color: #fff; font-size: 0.72rem; font-weight: 800; }
 .steps { margin: 0 0 1.1rem; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 1.1rem; }
 .steps li { position: relative; padding-inline-start: 2.7rem; counter-increment: step; }
-.steps li > .soft-btn { display: flex; inline-size: fit-content; margin-block-start: 0.6rem; }
+.steps li > .soft-btn { display: flex; inline-size: fit-content; margin-block-start: 0.6rem; white-space: normal; text-align: center; }
 .steps li > .help { display: block; margin-block-start: 0.4rem; }
 .steps li > .connect { margin-block-start: 0.6rem; }
 .steps li::before {
@@ -144,6 +144,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--v
 .tabs { display: flex; gap: 0.3rem; padding: 0.3rem; border-radius: 18px; background: var(--track); position: sticky; inset-block-start: 0.5rem; z-index: 5; backdrop-filter: blur(12px); }
 .tabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.6rem 0.5rem; border: 0; border-radius: 14px; background: none; font-weight: 800; color: var(--muted); }
 .tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 2px 10px -4px rgb(0 0 0 / 0.25); }
+@media (max-width: 36rem) { .tabs button { flex-wrap: wrap; gap: 0 0.4rem; padding-inline: 0.25rem; min-inline-size: 0; } }
 .count { font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 99px; background: var(--track); font-variant-numeric: tabular-nums; }
 .count:empty { display: none; }
 .count.hot { background: var(--rose); color: #fff; }
@@ -222,6 +223,7 @@ button.tag { cursor: pointer; }
 
 /* Discover */
 .discover-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; }
+@media (max-width: 36rem) { .discover-head { flex-wrap: wrap; } .discover-head > div { flex: 1 1 11rem; } }
 .discover-title { margin: 0; font-weight: 900; font-size: 1.05rem; }
 #look-now.spinning svg { animation: spin 1s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
@@ -273,7 +275,7 @@ dialog::backdrop { background: rgb(20 10 30 / 0.4); backdrop-filter: blur(4px); 
 .dialog-head h2 { margin: 0; font-size: 1.3rem; font-weight: 900; }
 .dialog-body { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem 1.4rem; overflow-y: auto; }
 .dialog-body p, .dialog-body ul { margin: 0; }
-.dialog-foot { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; padding: 0.8rem 1.4rem 1.2rem; }
+.dialog-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.6rem; padding: 0.8rem 1.4rem 1.2rem; }
 
 .tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; padding: 0.45rem 0.6rem; border-radius: 14px; border: 2px solid var(--border); background: var(--bg); cursor: text; }
 .tag-input:focus-within { border-color: var(--violet); }
@@ -294,9 +296,9 @@ dialog::backdrop { background: rgb(20 10 30 / 0.4); backdrop-filter: blur(4px); 
 input[type="range"] { inline-size: 100%; accent-color: var(--rose); }
 .range-ends { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-block-start: -0.3rem; }
 .tag-admin { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.3rem; max-block-size: 14rem; overflow-y: auto; }
-.tag-admin li { display: flex; align-items: center; gap: 0.5rem; }
+.tag-admin li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .tag-admin .n { flex: 1; font-size: 0.8rem; color: var(--muted); }
-.tag-admin:empty::before { content: 'No tags yet. Add them when you save an article.'; font-size: 0.85rem; color: var(--muted); }
+.tag-admin:empty::before { content: attr(data-none); font-size: 0.85rem; color: var(--muted); }
 .prose h3 { margin: 0 0 0.3rem; font-size: 1rem; font-weight: 900; }
 .prose section { display: flex; flex-direction: column; gap: 0.5rem; }
 .prose ul { padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; }
@@ -305,3 +307,11 @@ input[type="range"] { inline-size: 100%; accent-color: var(--rose); }
 .prose details p { margin-block-start: 0.4rem; }
 .bookmarklet { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 99px; background: var(--grad); color: #fff; font-weight: 800; text-decoration: none; cursor: grab; }
 .load-error { padding: 2rem; text-align: center; }
+
+/* ---- Language ---- */
+/* Set by index.html until i18n.js has put the page into the reader's language. If it never
+   does, show the English after all. */
+.translating body { visibility: hidden; animation: reveal 0s 2s forwards; }
+@keyframes reveal { to { visibility: visible; } }
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+.lang-row select { min-block-size: 44px; padding: 0 0.7rem; border: 1px solid light-dark(#8b8798, #7b7690); border-radius: 12px; background: light-dark(#fff, #25222f); color: light-dark(#222, #f3f1f8); font: inherit; font-weight: 500; }

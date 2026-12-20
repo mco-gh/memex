@@ -23,6 +23,7 @@ The name comes from the *memex*, the desk Vannevar Bush imagined in his 1945 ess
 | Path | What it is |
 |---|---|
 | `index.html`, `app.js`, `store.js`, `styles.css` | The web app (static, no build step). `store.js` applies changes at once and commits them to GitHub a moment later, batched; offline they wait in IndexedDB. |
+| `i18n.js`, `languages/` | The app's text in English, French, Spanish and German, and the code that puts it on the page. The sample articles are translated too. The extension is in English only. |
 | `shared/lib.js` | The data model, shared by app, extension and engine: items, sites, tags, the change "ops", URL normalization, search, vectors. |
 | `shared/github.js` | GitHub REST calls. Every write re-reads `library.json` and re-applies the ops, so a save from the extension and an edit in the app never overwrite each other. |
 | `extension/` | The browser extension (MV3). `scripts/package-extension.sh` copies `shared/` in and builds `dist/chrome/`, `dist/firefox/` and their ZIPs. |
@@ -38,6 +39,7 @@ A new article's score is half its similarity to the closest saved article plus h
 ```bash
 python3 -m http.server 4174   # from mco.dev/static, then open localhost:4174/memex/?demo
 node --test test/*.test.mjs   # data model, search, GitHub retries, robots.txt, feeds, recovery
+node build/check-i18n.mjs     # missing or mismatched translations: run it after changing any text
 ```
 
 The discovery job runs locally against a copy of a library repo:

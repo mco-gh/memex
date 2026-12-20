@@ -4,11 +4,15 @@
   <meta charset="utf-8">
   <link rel="canonical" href="https://mco.dev/memex/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Memex — save what you read, find more like it</title>
+  <title data-i18n="title">Memex — save what you read, find more like it</title>
   <meta name="description" content="Save articles with one click, tag them, and search them later. Every night Memex checks the sites you watch and suggests new articles that match what you saved. Your library lives in your own private GitHub repo.">
   <meta name="color-scheme" content="light">
   <script>
     try { document.querySelector('meta[name="color-scheme"]').content = JSON.parse(localStorage.getItem('memex:scheme')) ?? 'light'; } catch {}
+  </script>
+  <script>
+    // In another language, keep the English text out of sight until i18n.js has replaced it.
+    try { if (!/^"?en/i.test(new URLSearchParams(location.search).get('lang') ?? localStorage.getItem('memex:lang') ?? navigator.language)) document.documentElement.classList.add('translating'); } catch {}
   </script>
   <meta name="theme-color" content="#fbf7f0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141420" media="(prefers-color-scheme: dark)">
@@ -34,19 +38,19 @@
           <path d="M136 372V176l120 128 120-128v196" fill="none" stroke="#fff" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/>
           <path transform="translate(256 120) scale(1.2)" d="M0-40l9.5 21.3L30.8-9.5 9.5 0 0 21.3-9.5 0-30.8-9.5-9.5-18.7z" fill="#fff"/>
         </svg>
-        <span>Memex</span>
+        <span translate="no">Memex</span>
       </a>
-      <p class="credit">Made with ❤️ by <a href="https://mco.dev/">Marc</a><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All apps</a><a class="apps-link" href="https://mco.dev/privacy/#memex" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg>Privacy</a></span></p>
+      <p class="credit"><span data-i18n-link="credit">Made with ❤️ by <a href="https://mco.dev/about" translate="no">Marc</a></span><span class="credit-links"><a class="apps-link" href="https://mco.dev/apps/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span data-i18n="nav.apps">All apps</span></a><a class="apps-link" href="https://mco.dev/privacy/#memex" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.1z"/></svg><span data-i18n="nav.privacy">Privacy</span></a></span></p>
     </div>
     <div class="header-actions">
       <span class="sync" id="sync" role="status" hidden></span>
-      <button class="icon-btn" type="button" command="show-modal" commandfor="about" aria-label="About and privacy" title="About and privacy">
+      <button data-i18n-label="about.open" data-i18n-title="about.open" class="icon-btn" type="button" command="show-modal" commandfor="about" aria-label="About and privacy" title="About and privacy">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.75" r="0.6" fill="currentColor"/></svg>
       </button>
-      <a class="icon-btn" href="https://github.com/mco-gh/memex" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
+      <a data-i18n-label="nav.source" data-i18n-title="nav.source" class="icon-btn" href="https://github.com/mco-gh/memex" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true" class="gh"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.09.65-.2.65-.46v-1.6c-2.64.57-3.2-1.27-3.2-1.27-.43-1.1-1.06-1.4-1.06-1.4-.86-.59.07-.58.07-.58.95.07 1.45.98 1.45.98.85 1.45 2.22 1.03 2.76.79.09-.62.33-1.03.6-1.27-2.11-.24-4.33-1.05-4.33-4.7 0-1.04.37-1.89.98-2.55-.1-.24-.42-1.21.09-2.52 0 0 .8-.26 2.61.97a9.1 9.1 0 0 1 4.76 0c1.81-1.23 2.6-.97 2.6-.97.52 1.31.2 2.28.1 2.52.61.66.98 1.51.98 2.55 0 3.66-2.23 4.46-4.35 4.7.34.29.65.87.65 1.76v2.6c0 .26.17.56.66.46A9.5 9.5 0 0 0 12 2.5z"/></svg>
       </a>
-      <button class="icon-btn" type="button" id="settings-btn" aria-label="Settings" title="Settings">
+      <button data-i18n-label="settings" data-i18n-title="settings" class="icon-btn" type="button" id="settings-btn" aria-label="Settings" title="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M6 14.5v5"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
       </button>
     </div>
@@ -56,66 +60,66 @@
     <!-- ───────── Setup: connect your library ───────── -->
     <section id="setup" hidden>
       <div class="hero">
-        <h1>Save what you read.<br><span class="grad">Find more like it.</span></h1>
-        <p class="lede">One click saves an article to your library, with tags if you like. Every night Memex checks the sites you watch and brings back new articles that match what you saved. The more you save, the better it gets.</p>
+        <h1 data-i18n-html="hero">Save what you read.<br><span class="grad">Find more like it.</span></h1>
+        <p data-i18n="intro" class="lede">One click saves an article to your library, with tags if you like. Every night Memex checks the sites you watch and brings back new articles that match what you saved. The more you save, the better it gets.</p>
         <div class="hero-points">
-          <span>🔒 Your library lives in <b>your own private GitHub repo</b></span>
-          <span>🙈 No Memex server, no account</span>
-          <span>🧩 Extension for Chrome and Firefox</span>
+          <span data-i18n-html="point.repo">🔒 Your library lives in <b>your own private GitHub repo</b></span>
+          <span data-i18n="point.server">🙈 No Memex server, no account</span>
+          <span data-i18n="point.extension">🧩 Extension for Chrome and Firefox</span>
         </div>
       </div>
 
       <section class="card setup-card" aria-labelledby="setup-h">
-        <h2 id="setup-h">Set up your library <span class="pill">free · about 3 minutes, once</span></h2>
+        <h2 data-i18n-html="setup" id="setup-h">Set up your library <span class="pill">free · about 3 minutes, once</span></h2>
         <ol class="steps">
           <li>
-            <b>Make your library repo.</b> This makes a <b>private</b> copy of Memex’s empty library in your GitHub account. Keep it private and press <b>Create repository</b>.
-            <a class="soft-btn small" id="make-repo" href="https://github.com/new?template_name=memex-data-template&amp;template_owner=mco-gh&amp;name=memex-data&amp;visibility=private&amp;description=My%20Memex%20library" target="_blank" rel="noopener">Create my library on GitHub ↗</a>
-            <span class="help">No GitHub account? <a href="https://github.com/signup" target="_blank" rel="noopener">Make one</a>; it’s free.</span>
+            <b data-i18n="setup.repo">Make your library repo.</b> <span data-i18n="setup.repo1">This makes a</span> <b data-i18n="setup.private">private</b> <span data-i18n="setup.repo2">copy of Memex’s empty library in your GitHub account. Keep it private and press</span> <b translate="no">Create repository</b>.
+            <a data-i18n="setup.makeRepo" class="soft-btn small" id="make-repo" href="https://github.com/new?template_name=memex-data-template&amp;template_owner=mco-gh&amp;name=memex-data&amp;visibility=private&amp;description=My%20Memex%20library" target="_blank" rel="noopener">Create my library on GitHub ↗</a>
+            <span data-i18n-html="setup.noAccount" class="help">No GitHub account? <a href="https://github.com/signup" target="_blank" rel="noopener">Make one</a>; it’s free.</span>
           </li>
           <li>
-            <b>Make a key for it.</b> A fine-grained access token lets Memex read and write that one repo and nothing else. On the page that opens, under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <code>memex-data</code>. The permissions are already filled in. Press <b>Generate token</b> and copy it.
-            <a class="soft-btn small" id="make-token" target="_blank" rel="noopener">Make my key on GitHub ↗</a>
+            <b data-i18n="setup.key">Make a key for it.</b> <span data-i18n="setup.key1">A fine-grained access token lets Memex read and write that one repo and nothing else. On the page that opens, under</span> <b translate="no">Repository access</b><span data-i18n="setup.key2">, choose</span> <b translate="no">Only select repositories</b> <span data-i18n="setup.key3">and pick</span> <code translate="no">memex-data</code><span data-i18n="setup.key4">. The permissions are already filled in. Press</span> <b translate="no">Generate token</b> <span data-i18n="setup.key5">and copy it.</span>
+            <a data-i18n="setup.makeKey" class="soft-btn small" id="make-token" target="_blank" rel="noopener">Make my key on GitHub ↗</a>
           </li>
           <li>
-            <b>Connect.</b>
+            <b data-i18n="setup.connect">Connect.</b>
             <form class="connect" id="connect-form">
-              <label class="field-label" for="repo">Your library repo</label>
-              <input type="text" id="repo" class="mono" placeholder="your-name/memex-data" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-              <label class="field-label" for="token">Access token</label>
-              <input type="password" id="token" class="mono" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required>
+              <label data-i18n="setup.repoLabel" class="field-label" for="repo">Your library repo</label>
+              <input data-i18n-placeholder="setup.repoHint" type="text" id="repo" class="mono" placeholder="your-name/memex-data" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+              <label data-i18n="setup.token" class="field-label" for="token">Access token</label>
+              <input data-i18n-placeholder="setup.tokenHint" type="password" id="token" class="mono" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required>
               <p class="error" id="connect-error" role="alert" hidden></p>
-              <button class="primary-btn" id="connect-go">Connect</button>
+              <button data-i18n="connect" class="primary-btn" id="connect-go">Connect</button>
             </form>
           </li>
         </ol>
         <div class="safe">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg>
           <div>
-            <b>Where your key goes</b>
+            <b data-i18n="key.where">Where your key goes</b>
             <ul>
-              <li>Your token is kept <b>in this browser only</b> and sent <b>only to GitHub</b>. Memex has no server to send it to.</li>
-              <li>It can reach <b>only the repo you pick</b>, and only its contents and workflow runs. Delete it any time in GitHub’s <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">token settings</a>.</li>
+              <li data-i18n-html="key.browser">Your token is kept <b>in this browser only</b> and sent <b>only to GitHub</b>. Memex has no server to send it to.</li>
+              <li data-i18n-html="key.reach">It can reach <b>only the repo you pick</b>, and only its contents and workflow runs. Delete it any time in GitHub’s <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">token settings</a>.</li>
             </ul>
           </div>
         </div>
       </section>
 
       <div class="start-alt">
-        <span>Just looking?</span>
-        <button type="button" class="soft-btn" id="try-demo">✨ Try it with sample articles</button>
+        <span data-i18n="try">Just looking?</span>
+        <button data-i18n="try.demo" type="button" class="soft-btn" id="try-demo">✨ Try it with sample articles</button>
       </div>
     </section>
 
     <!-- ───────── The app ───────── -->
     <section id="app" hidden>
-      <p class="demo-banner" id="demo-banner" hidden>✨ These are made-up sample articles. Nothing is saved. <button type="button" class="link-btn" id="leave-demo">Set up my own library</button></p>
-      <p class="warn" id="public-warning" hidden>⚠️ Your library repo is <b>public</b>, so anyone can read what you save. Make it private in its <a id="repo-settings-link" target="_blank" rel="noopener">GitHub settings</a> (Danger Zone → Change visibility).</p>
+      <p class="demo-banner" id="demo-banner" hidden><span data-i18n="demo.banner">✨ These are made-up sample articles. Nothing is saved.</span> <button data-i18n="demo.leave" type="button" class="link-btn" id="leave-demo">Set up my own library</button></p>
+      <p class="warn" id="public-warning" hidden><span data-i18n="public.1">⚠️ Your library repo is</span> <b data-i18n="public.word">public</b><span data-i18n="public.2">, so anyone can read what you save. Make it private in its</span> <a data-i18n="public.settings" id="repo-settings-link" target="_blank" rel="noopener">GitHub settings</a> <span data-i18n="public.3">(Danger Zone → Change visibility).</span></p>
 
-      <nav class="tabs" role="tablist" aria-label="Memex">
-        <button type="button" role="tab" id="tab-library" aria-controls="pane-library" aria-selected="true">Library <span class="count" id="n-library"></span></button>
-        <button type="button" role="tab" id="tab-discover" aria-controls="pane-discover" aria-selected="false">Discover <span class="count hot" id="n-discover"></span></button>
-        <button type="button" role="tab" id="tab-sites" aria-controls="pane-sites" aria-selected="false">Watching <span class="count" id="n-sites"></span></button>
+      <nav translate="no" class="tabs" role="tablist" aria-label="Memex">
+        <button type="button" role="tab" id="tab-library" aria-controls="pane-library" aria-selected="true"><span data-i18n="tab.library">Library</span> <span class="count" id="n-library"></span></button>
+        <button type="button" role="tab" id="tab-discover" aria-controls="pane-discover" aria-selected="false"><span data-i18n="tab.discover">Discover</span> <span class="count hot" id="n-discover"></span></button>
+        <button type="button" role="tab" id="tab-sites" aria-controls="pane-sites" aria-selected="false"><span data-i18n="tab.sites">Watching</span> <span class="count" id="n-sites"></span></button>
       </nav>
 
       <!-- Library -->
@@ -123,215 +127,219 @@
         <div class="searchbar">
           <label class="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            <input type="search" id="q" placeholder="Search your library" autocomplete="off" aria-label="Search your library" enterkeyhint="search">
-            <kbd title="Press / to search">/</kbd>
+            <input data-i18n-placeholder="search" data-i18n-label="search" type="search" id="q" placeholder="Search your library" autocomplete="off" aria-label="Search your library" enterkeyhint="search">
+            <kbd data-i18n-title="search.key" title="Press / to search">/</kbd>
           </label>
-          <button type="button" class="primary-btn" id="add-btn" aria-label="Add an article"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
+          <button data-i18n-label="add.title" type="button" class="primary-btn" id="add-btn" aria-label="Add an article"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="add">Add</span></button>
         </div>
-        <div class="tagbar" id="tagbar" aria-label="Filter by tag"></div>
+        <div data-i18n-label="filter" class="tagbar" id="tagbar" aria-label="Filter by tag"></div>
         <div class="list-head">
           <p id="result-note" aria-live="polite"></p>
-          <select id="sort" aria-label="Sort">
-            <option value="new">Newest first</option>
-            <option value="old">Oldest first</option>
-            <option value="title">By title</option>
-            <option value="site">By site</option>
+          <select data-i18n-label="sort" id="sort" aria-label="Sort">
+            <option data-i18n="sort.new" value="new">Newest first</option>
+            <option data-i18n="sort.old" value="old">Oldest first</option>
+            <option data-i18n="sort.title" value="title">By title</option>
+            <option data-i18n="sort.site" value="site">By site</option>
           </select>
         </div>
-        <div class="similar-banner" id="similar-banner" hidden><span id="similar-label"></span><button type="button" class="link-btn" id="similar-clear">Show everything</button></div>
+        <div class="similar-banner" id="similar-banner" hidden><span id="similar-label"></span><button data-i18n="similar.clear" type="button" class="link-btn" id="similar-clear">Show everything</button></div>
         <div class="items" id="items"></div>
-        <button type="button" class="soft-btn wide" id="more" hidden>Show more</button>
+        <button data-i18n="more" type="button" class="soft-btn wide" id="more" hidden>Show more</button>
         <div class="empty" id="library-empty" hidden>
           <div class="empty-art" aria-hidden="true">📚</div>
-          <p class="empty-title">Your library is empty</p>
-          <p>Save your first article with the <b>Memex extension</b>, the <b>Add</b> button, or the share menu on your phone once Memex is installed.</p>
-          <button type="button" class="soft-btn" command="show-modal" commandfor="about">How to get the extension</button>
+          <p data-i18n="empty.library" class="empty-title">Your library is empty</p>
+          <p data-i18n-html="empty.libraryText">Save your first article with the <b>Memex extension</b>, the <b>Add</b> button, or the share menu on your phone once Memex is installed.</p>
+          <button data-i18n="empty.extension" type="button" class="soft-btn" command="show-modal" commandfor="about">How to get the extension</button>
         </div>
-        <p class="empty small" id="no-results" hidden>Nothing matches. Try fewer words, or <button type="button" class="link-btn" id="clear-search">clear the search</button>.</p>
-        <p class="help center tips">Search tips: <code>tag:design</code> · <code>site:nytimes</code> · <code>"exact phrase"</code> · <code>-word</code> to leave out</p>
+        <p class="empty small" id="no-results" hidden><span data-i18n="noMatch">Nothing matches. Try fewer words, or</span> <button data-i18n="noMatch.clear" type="button" class="link-btn" id="clear-search">clear the search</button>.</p>
+        <p data-i18n-html="search.tips" class="help center tips">Search tips: <code>tag:design</code> · <code>site:nytimes</code> · <code>"exact phrase"</code> · <code>-word</code> to leave out</p>
       </div>
 
       <!-- Discover -->
       <div class="pane" role="tabpanel" id="pane-discover" aria-labelledby="tab-discover" hidden>
         <div class="card discover-head">
           <div>
-            <p class="discover-title">New articles that match your library</p>
+            <p data-i18n="discover" class="discover-title">New articles that match your library</p>
             <p class="help" id="discover-status"></p>
           </div>
-          <button type="button" class="soft-btn" id="look-now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><span>Look now</span></button>
+          <button type="button" class="soft-btn" id="look-now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><span data-i18n="look">Look now</span></button>
         </div>
         <div class="items" id="suggestions"></div>
         <div class="empty" id="discover-empty" hidden>
           <div class="empty-art" aria-hidden="true">🔭</div>
-          <p class="empty-title" id="discover-empty-title">Nothing to suggest yet</p>
+          <p data-i18n="discover.nothing" class="empty-title" id="discover-empty-title">Nothing to suggest yet</p>
           <p id="discover-empty-text"></p>
         </div>
-        <p class="help center" id="discover-foot">Saving or dismissing a suggestion teaches Memex what you like. Tomorrow’s picks take it into account.</p>
+        <p data-i18n="discover.learns" class="help center" id="discover-foot">Saving or dismissing a suggestion teaches Memex what you like. Tomorrow’s picks take it into account.</p>
       </div>
 
       <!-- Sites -->
       <div class="pane" role="tabpanel" id="pane-sites" aria-labelledby="tab-sites" hidden>
         <form class="card add-site" id="site-form">
-          <label class="field-label" for="site-url">Watch a site for new articles</label>
+          <label data-i18n="watch.label" class="field-label" for="site-url">Watch a site for new articles</label>
           <div class="row">
-            <input type="text" inputmode="url" id="site-url" placeholder="example.com/blog" autocomplete="off" required>
-            <button class="primary-btn">Watch</button>
+            <input data-i18n-placeholder="watch.hint" type="text" inputmode="url" id="site-url" placeholder="example.com/blog" autocomplete="off" required>
+            <button data-i18n="watch" class="primary-btn">Watch</button>
           </div>
-          <p class="help">A blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. If a site turns it away, Memex looks for another list the site publishes, and tells you if there isn’t one. Or press <b>Watch this site</b> in the extension.</p>
+          <p data-i18n-html="watch.help" class="help">A blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. If a site turns it away, Memex looks for another list the site publishes, and tells you if there isn’t one. Or press <b>Watch this site</b> in the extension.</p>
         </form>
         <ul class="sites" id="sites"></ul>
         <div class="empty" id="sites-empty" hidden>
           <div class="empty-art" aria-hidden="true">📡</div>
-          <p class="empty-title">You’re not watching any sites yet</p>
-          <p>Add the sites where you keep finding good things. Each night Memex reads what’s new on them and suggests the articles that match your library.</p>
+          <p data-i18n="watch.empty" class="empty-title">You’re not watching any sites yet</p>
+          <p data-i18n="watch.emptyText">Add the sites where you keep finding good things. Each night Memex reads what’s new on them and suggests the articles that match your library.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="foot">© 2026 Marc Cohen</footer>
+  <footer class="foot" translate="no">© 2026 Marc Cohen</footer>
 
   <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" class="link-btn" id="toast-action" hidden></button></div>
 
   <!-- ───────── Add or edit an article ───────── -->
   <dialog id="editor" closedby="any" aria-labelledby="editor-h">
     <form id="editor-form" class="dialog-form">
-      <div class="dialog-head"><h2 id="editor-h">Add an article</h2></div>
+      <div class="dialog-head"><h2 data-i18n="add.title" id="editor-h">Add an article</h2></div>
       <div class="dialog-body">
-        <label class="field-label" for="ed-url">Link</label>
-        <input type="url" id="ed-url" placeholder="https://…" required autocomplete="off">
-        <label class="field-label" for="ed-title">Title</label>
-        <input type="text" id="ed-title" placeholder="Leave empty and Memex fills it in tonight" autocomplete="off" maxlength="300">
-        <label class="field-label" for="ed-tag-input">Tags</label>
+        <label data-i18n="edit.link" class="field-label" for="ed-url">Link</label>
+        <input data-i18n-placeholder="edit.linkHint" type="url" id="ed-url" placeholder="https://…" required autocomplete="off">
+        <label data-i18n="edit.name" class="field-label" for="ed-title">Title</label>
+        <input data-i18n-placeholder="edit.nameHint" type="text" id="ed-title" placeholder="Leave empty and Memex fills it in tonight" autocomplete="off" maxlength="300">
+        <label data-i18n="tags" class="field-label" for="ed-tag-input">Tags</label>
         <div class="tag-input" id="ed-tags">
-          <input type="text" id="ed-tag-input" list="tag-list" placeholder="Add a tag, then Enter" autocomplete="off" maxlength="40" enterkeyhint="enter">
+          <input data-i18n-placeholder="tags.hint" type="text" id="ed-tag-input" list="tag-list" placeholder="Add a tag, then Enter" autocomplete="off" maxlength="40" enterkeyhint="enter">
         </div>
         <datalist id="tag-list"></datalist>
-        <label class="field-label" for="ed-note">Note</label>
-        <textarea id="ed-note" rows="3" placeholder="Why it’s interesting, a quote to remember…" maxlength="4000"></textarea>
+        <label data-i18n="edit.note" class="field-label" for="ed-note">Note</label>
+        <textarea data-i18n-placeholder="edit.noteHint" id="ed-note" rows="3" placeholder="Why it’s interesting, a quote to remember…" maxlength="4000"></textarea>
         <p class="error" id="editor-error" role="alert" hidden></p>
       </div>
       <div class="dialog-foot">
-        <button type="button" class="soft-btn danger" id="ed-delete" hidden>Remove</button>
+        <button data-i18n="remove" type="button" class="soft-btn danger" id="ed-delete" hidden>Remove</button>
         <span class="spacer"></span>
-        <button type="button" class="soft-btn" id="ed-cancel">Cancel</button>
-        <button class="primary-btn" id="ed-save">Save</button>
+        <button data-i18n="cancel" type="button" class="soft-btn" id="ed-cancel">Cancel</button>
+        <button data-i18n="save" class="primary-btn" id="ed-save">Save</button>
       </div>
     </form>
   </dialog>
 
   <!-- ───────── Settings ───────── -->
   <dialog id="settings" closedby="any" aria-labelledby="settings-h">
-    <div class="dialog-head"><h2 id="settings-h">Settings</h2></div>
+    <div class="dialog-head"><h2 data-i18n="settings" id="settings-h">Settings</h2></div>
     <div class="dialog-body">
       <fieldset class="field" id="conn-field">
-        <legend>Your library</legend>
+        <legend data-i18n="library">Your library</legend>
         <p class="help" id="conn-state"></p>
         <div class="btn-row">
-          <a class="soft-btn" id="open-repo" target="_blank" rel="noopener">Open on GitHub ↗</a>
-          <button type="button" class="soft-btn" id="copy-code">Copy code for the extension</button>
-          <button type="button" class="soft-btn danger" id="disconnect">Disconnect</button>
+          <a data-i18n="repo.open" class="soft-btn" id="open-repo" target="_blank" rel="noopener">Open on GitHub ↗</a>
+          <button data-i18n="code.copy" type="button" class="soft-btn" id="copy-code">Copy code for the extension</button>
+          <button data-i18n="disconnect" type="button" class="soft-btn danger" id="disconnect">Disconnect</button>
         </div>
-        <p class="help">The extension asks for this code once. It holds your repo name and token, so keep it to yourself.</p>
+        <p data-i18n="code.note" class="help">The extension asks for this code once. It holds your repo name and token, so keep it to yourself.</p>
       </fieldset>
 
       <fieldset class="field" id="discover-field">
-        <legend>Discovery</legend>
-        <label class="field-label" for="pickiness">How close a match must be</label>
+        <legend data-i18n="set.discover">Discovery</legend>
+        <label data-i18n="set.match" class="field-label" for="pickiness">How close a match must be</label>
         <input type="range" id="pickiness" min="0.2" max="0.6" step="0.01">
-        <div class="range-ends"><span>More suggestions</span><span id="pickiness-value"></span><span>Only close matches</span></div>
-        <label class="field-label" for="per-night">Most new suggestions a night</label>
+        <div class="range-ends"><span data-i18n="set.more">More suggestions</span><span id="pickiness-value"></span><span data-i18n="set.close">Only close matches</span></div>
+        <label data-i18n="set.most" class="field-label" for="per-night">Most new suggestions a night</label>
         <select id="per-night"><option>10</option><option>25</option><option>50</option><option>100</option></select>
-        <p class="help">Changes apply from the next run.</p>
+        <p data-i18n="set.next" class="help">Changes apply from the next run.</p>
       </fieldset>
 
       <fieldset class="field" id="tags-field">
-        <legend>Tags</legend>
+        <legend data-i18n="tags">Tags</legend>
         <ul class="tag-admin" id="tag-admin"></ul>
         <form class="row" id="new-tag-form">
-          <input type="text" id="new-tag" placeholder="New tag" maxlength="40" autocomplete="off">
-          <button class="soft-btn">Create</button>
+          <input data-i18n-placeholder="tags.new" type="text" id="new-tag" placeholder="New tag" maxlength="40" autocomplete="off">
+          <button data-i18n="tags.create" class="soft-btn">Create</button>
         </form>
       </fieldset>
 
+      <div class="lang-row">
+        <label for="lang" data-i18n="language">Language</label>
+        <select id="lang"></select>
+      </div>
       <fieldset class="field">
-        <legend>Appearance</legend>
+        <legend data-i18n="scheme">Appearance</legend>
         <div class="segmented" id="scheme">
-          <label><input type="radio" name="scheme" value="light"><span>Light</span></label>
-          <label><input type="radio" name="scheme" value="dark"><span>Dark</span></label>
-          <label><input type="radio" name="scheme" value="light dark"><span id="scheme-system">System</span></label>
+          <label><input type="radio" name="scheme" value="light"><span data-i18n="scheme.light">Light</span></label>
+          <label><input type="radio" name="scheme" value="dark"><span data-i18n="scheme.dark">Dark</span></label>
+          <label><input type="radio" name="scheme" value="light dark"><span data-i18n="scheme.system" id="scheme-system">System</span></label>
         </div>
       </fieldset>
 
       <fieldset class="field" id="data-field">
-        <legend>Your data</legend>
+        <legend data-i18n="data">Your data</legend>
         <div class="btn-row">
-          <button type="button" class="soft-btn" id="export">Download a copy (JSON)</button>
+          <button data-i18n="data.export" type="button" class="soft-btn" id="export">Download a copy (JSON)</button>
         </div>
-        <p class="help">Everything is also in your repo, with its full history.</p>
+        <p data-i18n="data.note" class="help">Everything is also in your repo, with its full history.</p>
       </fieldset>
 
       <fieldset class="field" id="install-field" hidden>
-        <legend>App</legend>
-        <button type="button" class="soft-btn" id="install" hidden>Install app</button>
-        <p class="help" id="install-tip" hidden><span>To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span>, then “Add to Home Screen”.</span></p>
-        <p class="help">Installed on Android, Memex shows up in the Share menu, so you can save from any app.</p>
+        <legend data-i18n="app">App</legend>
+        <button data-i18n="install" type="button" class="soft-btn" id="install" hidden>Install app</button>
+        <p class="help" id="install-tip" hidden><span data-i18n="install.tip1">To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span data-i18n="install.tip2">, then “Add to Home Screen”.</span></p>
+        <p data-i18n="app.share" class="help">Installed on Android, Memex shows up in the Share menu, so you can save from any app.</p>
       </fieldset>
     </div>
     <form method="dialog" class="dialog-foot">
-      <button class="primary-btn">Done</button>
+      <button data-i18n="done" class="primary-btn">Done</button>
     </form>
   </dialog>
 
   <!-- ───────── About ───────── -->
   <dialog id="about" closedby="any" aria-labelledby="about-h">
-    <div class="dialog-head"><h2 id="about-h">About Memex</h2></div>
+    <div class="dialog-head"><h2 data-i18n="about" id="about-h">About Memex</h2></div>
     <div class="dialog-body prose">
       <section>
-        <h3>Get the extension</h3>
-        <p>The Memex extension adds an <b>Add to Memex</b> button to your browser’s toolbar and right-click menu, and a <b>Watch this site</b> button.</p>
+        <h3 data-i18n="ext">Get the extension</h3>
+        <p data-i18n-html="ext.text">The Memex extension adds an <b>Add to Memex</b> button to your browser’s toolbar and right-click menu, and a <b>Watch this site</b> button.</p>
         <div class="btn-row">
-          <a class="primary-btn" href="https://chromewebstore.google.com/detail/memex/llafjejginlonnohdbomalmhmbahanbl" target="_blank" rel="noopener">🧩 Add to Chrome</a>
-          <a class="primary-btn" href="https://addons.mozilla.org/firefox/addon/memex-library/" target="_blank" rel="noopener">🦊 Add to Firefox</a>
+          <a data-i18n="ext.chrome" class="primary-btn" href="https://chromewebstore.google.com/detail/memex/llafjejginlonnohdbomalmhmbahanbl" target="_blank" rel="noopener">🧩 Add to Chrome</a>
+          <a data-i18n="ext.firefox" class="primary-btn" href="https://addons.mozilla.org/firefox/addon/memex-library/" target="_blank" rel="noopener">🦊 Add to Firefox</a>
         </div>
-        <p class="help">The Chrome version also works in Edge and Brave. Firefox needs version 140 or later, on a computer.</p>
+        <p data-i18n="ext.note" class="help">The Chrome version also works in Edge and Brave. Firefox needs version 140 or later, on a computer.</p>
         <details>
-          <summary>Install from a ZIP instead</summary>
-          <p><b>Firefox:</b> download the <a href="https://github.com/mco-gh/memex/releases/latest/download/memex-firefox.zip">Firefox ZIP</a>, open <code>about:debugging#/runtime/this-firefox</code>, press <b>Load Temporary Add-on</b> and choose the ZIP. (Firefox forgets temporary add-ons when it restarts.)</p>
-          <p><b>Chrome, Edge, Brave:</b> download the <a href="https://github.com/mco-gh/memex/releases/latest/download/memex-chrome.zip">Chrome ZIP</a> and unzip it, open <code>chrome://extensions</code>, turn on <b>Developer mode</b>, press <b>Load unpacked</b> and choose the unzipped folder.</p>
+          <summary data-i18n="ext.zip">Install from a ZIP instead</summary>
+          <p data-i18n-html="ext.zipFirefox"><b>Firefox:</b> download the <a href="https://github.com/mco-gh/memex/releases/latest/download/memex-firefox.zip">Firefox ZIP</a>, open <code>about:debugging#/runtime/this-firefox</code>, press <b>Load Temporary Add-on</b> and choose the ZIP. (Firefox forgets temporary add-ons when it restarts.)</p>
+          <p data-i18n-html="ext.zipChrome"><b>Chrome, Edge, Brave:</b> download the <a href="https://github.com/mco-gh/memex/releases/latest/download/memex-chrome.zip">Chrome ZIP</a> and unzip it, open <code>chrome://extensions</code>, turn on <b>Developer mode</b>, press <b>Load unpacked</b> and choose the unzipped folder.</p>
         </details>
-        <p>Once it’s installed, open the extension and paste the code from <b>Settings → Copy code for the extension</b>.</p>
-        <p>No extension? Drag this to your bookmarks bar and press it on any article: <a class="bookmarklet" id="bookmarklet">Memex</a></p>
+        <p data-i18n-html="ext.code">Once it’s installed, open the extension and paste the code from <b>Settings → Copy code for the extension</b>.</p>
+        <p><span data-i18n="bookmarklet">No extension? Drag this to your bookmarks bar and press it on any article:</span> <a translate="no" class="bookmarklet" id="bookmarklet">Memex</a></p>
       </section>
       <section>
-        <h3>How discovery works</h3>
-        <p>Every night, GitHub Actions runs Memex’s discovery job inside your library repo, on GitHub’s computers. It checks each site you watch for new articles, using the site’s RSS feed, its links or the news list it publishes for search engines, and obeys each site’s robots.txt. A small language model, running right there, turns every article into a “meaning fingerprint”. New articles whose fingerprints are closest to the ones you saved, and furthest from the ones you dismissed, become your suggestions.</p>
+        <h3 data-i18n="how">How discovery works</h3>
+        <p data-i18n="how.text">Every night, GitHub Actions runs Memex’s discovery job inside your library repo, on GitHub’s computers. It checks each site you watch for new articles, using the site’s RSS feed, its links or the news list it publishes for search engines, and obeys each site’s robots.txt. A small language model, running right there, turns every article into a “meaning fingerprint”. New articles whose fingerprints are closest to the ones you saved, and furthest from the ones you dismissed, become your suggestions.</p>
       </section>
       <section>
-        <h3>Privacy</h3>
+        <h3 data-i18n="nav.privacy">Privacy</h3>
         <ul>
-          <li>Memex has <b>no server</b> and no accounts. This page and the extension send what you save <b>only to GitHub</b>, using your token.</li>
-          <li>Your library is a file in <b>your own private repo</b>. You can read it, edit it, download it or delete it there, and every change is in its history.</li>
-          <li>Discovery runs in <b>your</b> GitHub account. The language model runs on the runner itself, so <b>nothing you save is sent to an AI service</b>.</li>
-          <li>The discovery job also reads the public sites you chose to watch, and the articles you saved.</li>
-          <li>Like all of mco.dev, this page (but not the extension) counts visits, without cookies. What you save or open is never included. See the <a href="https://mco.dev/privacy/#memex" target="_blank" rel="noopener">privacy page</a>.</li>
-          <li>The full <a href="./privacy.html">privacy policy</a> says exactly what the extension reads and where it goes.</li>
+          <li data-i18n-html="privacy.1">Memex has <b>no server</b> and no accounts. This page and the extension send what you save <b>only to GitHub</b>, using your token.</li>
+          <li data-i18n-html="privacy.2">Your library is a file in <b>your own private repo</b>. You can read it, edit it, download it or delete it there, and every change is in its history.</li>
+          <li data-i18n-html="privacy.3">Discovery runs in <b>your</b> GitHub account. The language model runs on the runner itself, so <b>nothing you save is sent to an AI service</b>.</li>
+          <li data-i18n="privacy.4">The discovery job also reads the public sites you chose to watch, and the articles you saved.</li>
+          <li data-i18n-html="privacy.5">Like all of mco.dev, this page (but not the extension) counts visits, without cookies. What you save or open is never included. See the <a href="https://mco.dev/privacy/#memex" target="_blank" rel="noopener">privacy page</a>.</li>
+          <li data-i18n-html="privacy.6">The full <a href="./privacy.html">privacy policy</a> says exactly what the extension reads and where it goes.</li>
         </ul>
       </section>
       <section>
-        <h3>Why “Memex”</h3>
-        <p>In 1945 Vannevar Bush imagined the <i>memex</i>, a desk that would store everything a person reads and bring any of it back in an instant, so their memory could reach further. He described it in his essay <a href="https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/" target="_blank" rel="noopener">“As We May Think”</a>. This app is a small, personal take on that idea.</p>
+        <h3 data-i18n="name">Why “Memex”</h3>
+        <p data-i18n-html="name.text">In 1945 Vannevar Bush imagined the <i>memex</i>, a desk that would store everything a person reads and bring any of it back in an instant, so their memory could reach further. He described it in his essay <a href="https://www.theatlantic.com/magazine/archive/1945/07/as-we-may-think/303881/" target="_blank" rel="noopener">“As We May Think”</a>. This app is a small, personal take on that idea.</p>
       </section>
       <section>
-        <h3>Good to know</h3>
-        <p>The code is on <a href="https://github.com/mco-gh/memex" target="_blank" rel="noopener">GitHub</a>. Suggestions improve as your library grows: a dozen saved articles is a good start. Private repos get 2,000 free Actions minutes a month; a nightly run takes one or two.</p>
+        <h3 data-i18n="know">Good to know</h3>
+        <p data-i18n-html="know.text">The code is on <a href="https://github.com/mco-gh/memex" target="_blank" rel="noopener">GitHub</a>. Suggestions improve as your library grows: a dozen saved articles is a good start. Private repos get 2,000 free Actions minutes a month; a nightly run takes one or two.</p>
       </section>
     </div>
     <form method="dialog" class="dialog-foot">
-      <button class="primary-btn" autofocus>Close</button>
+      <button data-i18n="close" class="primary-btn" autofocus>Close</button>
     </form>
   </dialog>
 
-  <noscript><p class="load-error">Memex needs JavaScript to run.</p></noscript>
+  <noscript><p data-i18n="noscript" class="load-error">Memex needs JavaScript to run.</p></noscript>
 </body>
 </html>
