@@ -37,7 +37,7 @@ A new article's score is half its similarity to the closest saved article plus h
 ## Development
 
 ```bash
-python3 -m http.server 4174   # from mco.dev/static, then open localhost:4174/memex/?demo
+python3 -m http.server 4174   # from mco.dev/apps, then open localhost:4174/memex/?demo
 node --test test/*.test.mjs   # data model, search, GitHub retries, robots.txt, feeds, recovery
 node build/check-i18n.mjs     # missing or mismatched translations: run it after changing any text
 ```

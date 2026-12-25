@@ -7,7 +7,7 @@
 Everything to paste into [addons.mozilla.org](https://addons.mozilla.org/developers/)
 (AMO), in the order the "Submit a New Add-on" flow asks for it. It's free, with the
 same Firefox account as Starweight. All file paths here are inside
-`/Users/mco/p/mco.dev/static/memex`.
+`/Users/mco/p/mco.dev/apps/memex`.
 
 **Before you start**: do the two steps in "Before you start" in
 [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md), if you haven't already: check the ZIPs, and make

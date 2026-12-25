@@ -6,7 +6,7 @@
 
 Everything to paste into the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole)
 (the same account as Starweight). Fields are in the order the dashboard asks for them.
-All file paths here are inside `/Users/mco/p/mco.dev/static/memex`.
+All file paths here are inside `/Users/mco/p/mco.dev/apps/memex`.
 
 ## Before you start (once, for both stores)
 
@@ -229,7 +229,7 @@ None yet.
 
 ## Regenerating the assets
 
-Serve `mco.dev/static` (`python3 -m http.server 4174`), build the extension and its test
+Serve `mco.dev/apps` (`python3 -m http.server 4174`), build the extension and its test
 harness, then render:
 
 ```bash
