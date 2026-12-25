@@ -9,7 +9,7 @@ test('the page and the sample articles change language', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('tab', { name: 'Bibliothèque' })).toBeVisible();
   await expect(titles(page)).toHaveCount(14);
-  expect(await titles(page).allTextContents()).not.toEqual(english);
+  await expect.poll(() => titles(page).allTextContents()).not.toEqual(english);
   await page.reload();
   await expect(page.getByRole('tab', { name: 'Bibliothèque' })).toBeVisible();
 });
