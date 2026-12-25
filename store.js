@@ -158,8 +158,8 @@ export class Store extends EventTarget {
     }
     this.pending.push(...ops);
     this.#recompute();
-    kvSet('pending', this.pending);
-    this.emit();
+    // Shown only once it's safe in this browser: closing the page right after can't lose it.
+    kvSet('pending', this.pending).then(() => this.emit());
     clearTimeout(this.#timer);
     this.#timer = setTimeout(() => this.flush(), 600);
   }
