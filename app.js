@@ -2,6 +2,7 @@ import * as i18n from './i18n.js';
 import { EMBED } from './features.js';
 import { PUBLIC_OK_KEY, Store } from './store.js';
 import { cleanTag, cleanTags, decodeVector, fold, hostOf, makeItem, nearest, normalizeUrl, parseQuery, search, tagCounts } from './shared/lib.js';
+import { shareLink } from './shared/share.js';
 import { siteStatus, timeAgo } from './shared/sites.js';
 import { GitHubError } from './shared/github.js';
 
@@ -53,6 +54,7 @@ const ICON = {
   edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
   similar: '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="4"/><circle cx="16" cy="15" r="4"/></svg>',
   open: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg>',
   save: '<svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',
   no: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
@@ -183,6 +185,7 @@ function itemCard(item, terms, waiting) {
       ${item.tags.map((t) => `<button type="button" class="tag" style="--h:${hue(t)}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}
       <span class="item-actions">
         <button type="button" class="mini" data-act="similar" title="${esc(i18n.t('item.similarTitle'))}">${ICON.similar}<span>${i18n.t('item.similar')}</span></button>
+        <button type="button" class="mini" data-act="share" title="${esc(i18n.t('item.shareTitle'))}">${ICON.share}<span>${i18n.t('item.share')}</span></button>
         <button type="button" class="mini" data-act="edit" title="${esc(i18n.t('item.editTitle'))}">${ICON.edit}<span>${i18n.t('item.edit')}</span></button>
         <button type="button" class="mini danger" data-act="delete" title="${esc(i18n.t('item.delete'))}" aria-label="${esc(i18n.t('item.deleteLabel', { title: titleOf(item) }))}">${ICON.trash}</button>
       </span>
@@ -369,6 +372,7 @@ function openEditor({ item = null, url = '', title = '', tags = [], note = '' } 
   $('ed-tag-input').value = '';
   renderEditorTags();
   $('ed-delete').hidden = !item;
+  $('ed-share').textContent = i18n.t('item.share');
   $('editor-error').hidden = true;
   $('ed-save').textContent = i18n.t(item ? 'save.changes' : 'save');
   $('editor').showModal();
@@ -390,6 +394,25 @@ function saveEditor() {
     toast(i18n.t(existing ? 'toast.already' : 'toast.added'));
   }
   $('editor').close();
+}
+
+/** Shares an article's title and link. `onCopied` says so if the link was copied instead. */
+async function shareArticle(title, url, onCopied) {
+  const result = await shareLink({ title, url });
+  if (result === 'copied') onCopied();
+  if (result === 'failed') prompt(i18n.t('share.prompt'), url);
+}
+
+/** Shares what's in the editor as it stands, and saves nothing. */
+function shareEditor() {
+  if (!$('ed-url').reportValidity()) return;
+  // The editor is a modal dialog, which covers the page's toast, so confirm on the button itself.
+  const btn = $('ed-share');
+  shareArticle($('ed-title').value.trim(), $('ed-url').value.trim(), () => {
+    btn.textContent = i18n.t('embed.copied');
+    clearTimeout(btn.resetTimer);
+    btn.resetTimer = setTimeout(() => { btn.textContent = i18n.t('item.share'); }, 4000);
+  });
 }
 
 function removeItem(id) {
@@ -437,12 +460,14 @@ $('items').addEventListener('click', (e) => {
   const item = store.lib.items.find((i) => i.id === card.dataset.id);
   if (!item) return;
   if (act === 'edit') openEditor({ item });
+  if (act === 'share') shareArticle(titleOf(item), item.url, () => toast(i18n.t('toast.copied')));
   if (act === 'delete') removeItem(item.id);
   if (act === 'similar') { ui.similarTo = item.id; renderLibrary(); scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 
 $('add-btn').addEventListener('click', () => openEditor());
 $('editor-form').addEventListener('submit', (e) => { e.preventDefault(); saveEditor(); });
+$('ed-share').addEventListener('click', shareEditor);
 $('ed-cancel').addEventListener('click', () => $('editor').close());
 $('ed-delete').addEventListener('click', () => { const id = ui.editing; $('editor').close(); removeItem(id); });
 $('ed-tag-input').addEventListener('keydown', (e) => {

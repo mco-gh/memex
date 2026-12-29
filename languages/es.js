@@ -99,6 +99,8 @@ export default {
     'item.pending': 'Aún sin guardar en GitHub',
     'item.similar': 'Parecidos',
     'item.similarTitle': 'Mostrar artículos como este',
+    'item.share': 'Compartir',
+    'item.shareTitle': 'Compartir el título y el enlace, sin tus etiquetas ni tu nota',
     'item.edit': 'Editar',
     'item.editTitle': 'Editar etiquetas y nota',
     'item.delete': 'Borrar de tu biblioteca',
@@ -252,6 +254,8 @@ export default {
     'toast.saved': 'Guardado.',
     'toast.already': 'Ya estaba en tu biblioteca: se han añadido las etiquetas y la nota.',
     'toast.added': 'Añadido a tu biblioteca.',
+    'toast.copied': 'Enlace copiado.',
+    'share.prompt': 'Copia este enlace:',
     'toast.removed': 'Quitado.',
 
     // Settings

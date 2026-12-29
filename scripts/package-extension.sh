@@ -18,7 +18,7 @@ for target in chrome firefox; do
   mkdir -p "$out/shared"
   cp extension/*.html extension/*.css extension/*.js "$out/"
   cp -R extension/icons "$out/"
-  cp shared/lib.js shared/github.js "$out/shared/"
+  cp shared/lib.js shared/github.js shared/share.js "$out/shared/"
 done
 
 node -e '

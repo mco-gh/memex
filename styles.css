@@ -196,7 +196,12 @@ button.tag { cursor: pointer; }
 .item-desc { margin: 0.2rem 0 0; font-size: 0.92rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .item-note { margin: 0.45rem 0 0; padding: 0.4rem 0.75rem; border-inline-start: 3px solid var(--sun); background: light-dark(#fff8e3, #2e2a1a); border-radius: 0 10px 10px 0; font-size: 0.9rem; white-space: pre-line; }
 .item-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-block-start: 0.55rem; }
-.item-actions { margin-inline-start: auto; display: flex; gap: 0.2rem; }
+.item-actions { margin-inline-start: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.2rem; }
+@media (max-width: 36rem) {
+  .item > .item-foot { grid-column: 1 / -1; }
+  .item-actions { gap: 0; margin-inline-end: -0.45rem; }
+  .item-actions .mini { padding-inline: 0.45rem; }
+}
 .mini {
   display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.6rem; border: 0; border-radius: 10px; background: none;
   font-size: 0.82rem; font-weight: 700; color: var(--muted); text-decoration: none;

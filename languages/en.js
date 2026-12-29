@@ -99,6 +99,8 @@ export default {
     'item.pending': 'Not saved to GitHub yet',
     'item.similar': 'Similar',
     'item.similarTitle': 'Show articles like this one',
+    'item.share': 'Share',
+    'item.shareTitle': 'Share the title and link, not your tags or note',
     'item.edit': 'Edit',
     'item.editTitle': 'Edit tags and note',
     'item.delete': 'Delete from your library',
@@ -252,6 +254,8 @@ export default {
     'toast.saved': 'Saved.',
     'toast.already': 'Already in your library: tags and note added.',
     'toast.added': 'Added to your library.',
+    'toast.copied': 'Link copied.',
+    'share.prompt': 'Copy this link:',
     'toast.removed': 'Removed.',
 
     // Settings

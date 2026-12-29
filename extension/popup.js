@@ -1,5 +1,6 @@
 import { APP_URL, cachedLibrary, canSave, commit, connect, disconnect, freshLibrary, getConfig, itemFromPage, parseCode, readTab } from './common.js';
 import { cleanTag, cleanTags, findItem, findSite, hostOf, tagCounts } from './shared/lib.js';
+import { shareLink } from './shared/share.js';
 
 const $ = (id) => document.getElementById(id);
 const show = (id) => { for (const s of ['connect', 'save', 'nope', 'menu']) $(s).hidden = s !== id; };
@@ -107,6 +108,7 @@ async function save() {
       ? { type: 'update-item', id: existing.id, patch: { title: title || existing.title, tags, note } }
       : { type: 'add-item', item: itemFromPage(page, { tags, note, title }) };
     lib = await commit([op]);
+    await forgetDraft();
     btn.textContent = existing ? 'Saved ✓' : 'Added ✓';
     // Close by itself, unless the site isn't watched yet: then stay, so you can watch it.
     if (findSite(lib, page.url)) setTimeout(() => window.close(), 900);
@@ -119,9 +121,29 @@ async function save() {
   }
 }
 $('save-btn').addEventListener('click', save);
+
+// Shares what's here as it stands, and saves nothing. The share menu can close the popup, so
+// what you typed is kept for when you open it on this page again.
+$('share-btn').addEventListener('click', async () => {
+  const btn = $('share-btn');
+  addTyped();
+  const title = $('title').value.trim();
+  await chrome.storage.local.set({ draft: { url: tab.url, savedAt: existing?.updatedAt, title, tags, note: $('note').value } });
+  const result = await shareLink({ title, url: page.url });
+  btn.textContent = { copied: 'Link copied ✓', failed: 'Couldn’t share' }[result] ?? 'Share';
+});
+
+/** What you typed on this page before sharing it, unless the article was saved some other way since. */
+async function readDraft() {
+  const { draft } = await chrome.storage.local.get('draft');
+  return draft?.url === tab.url && draft.savedAt === existing?.updatedAt ? draft : null;
+}
+const forgetDraft = () => chrome.storage.local.set({ draft: null });
+
 $('remove').addEventListener('click', async () => {
   try {
     lib = await commit([{ type: 'delete-item', id: existing.id }]);
+    await forgetDraft();
     $('note').value = '';
     tags = [];
     renderTags();
@@ -181,6 +203,8 @@ async function start() {
   $('fav').style.setProperty('--h', hue(site));
   renderPage();
   if (existing) { tags = [...existing.tags]; $('note').value = existing.note; $('title').value = existing.title; }
+  const draft = await readDraft();
+  if (draft) { tags = [...draft.tags]; $('note').value = draft.note; $('title').value = draft.title || page.title; }
   renderTags();
   $('tag-input').focus();
 
@@ -189,7 +213,7 @@ async function start() {
   const [captured, fresh] = await Promise.all([reading, freshLibrary().catch(() => null)]);
   page = captured;
   if (page.site) $('site').textContent = page.site;
-  if (!existing && document.activeElement !== $('title')) $('title').value = page.title;
+  if (!existing && !draft && document.activeElement !== $('title')) $('title').value = page.title;
   if (fresh) {
     lib = fresh;
     const wasSaved = !!existing;
