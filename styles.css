@@ -315,3 +315,11 @@ input[type="range"] { inline-size: 100%; accent-color: var(--rose); }
 @keyframes reveal { to { visibility: visible; } }
 .lang-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
 .lang-row select { min-block-size: 44px; padding: 0 0.7rem; border: 1px solid light-dark(#8b8798, #7b7690); border-radius: 12px; background: light-dark(#fff, #25222f); color: light-dark(#222, #f3f1f8); font: inherit; font-weight: 500; }
+
+/* Embed: its settings, and the page other websites show in a frame */
+.embed-part { display: flex; flex-direction: column; gap: 0.6rem; }
+.embed-part ul { padding-inline-start: 1.2rem; }
+.embed-options { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; font-weight: 700; font-size: 0.9rem; }
+.embed-options select { max-inline-size: 100%; }
+.embed { background-image: none; }
+.embed .foot { padding-block: 0.4rem 0.8rem; }

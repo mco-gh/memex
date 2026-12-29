@@ -25,6 +25,8 @@ The name comes from the *memex*, the desk Vannevar Bush imagined in his 1945 ess
 | `index.html`, `app.js`, `store.js`, `styles.css` | The web app (static, no build step). `store.js` applies changes at once and commits them to GitHub a moment later, batched; offline they wait in IndexedDB. |
 | `i18n.js`, `languages/` | The app's text in English, French, Spanish and German, and the code that puts it on the page. The sample articles are translated too. The extension is in English only. |
 | `shared/lib.js` | The data model, shared by app, extension and engine: items, sites, tags, the change "ops", URL normalization, search, vectors. |
+| `features.js` | Switches for features that are built but not on yet. |
+| `embed.html`, `embed.js` | Switched off in `features.js`. The read-only view other websites show in a frame: `embed.html?repo=you/memex-data`, with `&tag=` and `&theme=dark` or `auto` if you like. It reads a public repo without a token, and treats what's in it as untrusted. |
 | `shared/github.js` | GitHub REST calls. Every write re-reads `library.json` and re-applies the ops, so a save from the extension and an edit in the app never overwrite each other. |
 | `extension/` | The browser extension (MV3). `scripts/package-extension.sh` copies `shared/` in and builds `dist/chrome/`, `dist/firefox/` and their ZIPs. |
 | `engine/` | The discovery job. Polite fetching (robots.txt, one request a second per site, identifies as MemexBot), RSS/Atom discovery with a fallback to page links, Readability for article text, and [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) embeddings computed on the runner. |

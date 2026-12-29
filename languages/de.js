@@ -64,6 +64,7 @@ export default {
     'public.2': ', also kann jeder lesen, was du speicherst. Stell es auf privat, und zwar in den',
     'public.settings': 'GitHub-Einstellungen',
     'public.3': '(Danger Zone → Change visibility).',
+    'public.ok': 'Das ist Absicht',
 
     // Library
     'tab.library': 'Bibliothek',
@@ -283,6 +284,33 @@ export default {
     'data': 'Deine Daten',
     'data.export': 'Kopie herunterladen (JSON)',
     'data.note': 'Alles liegt auch in deinem Repo, mit der ganzen Änderungsgeschichte.',
+
+    // Embedding the library in a website
+    'embed': 'In eine Website einbetten',
+    'embed.intro': 'Zeig auf deiner Website eine durchsuchbare Liste deiner Artikel. Besucher können sie durchsuchen und öffnen, aber nichts ändern.',
+    'embed.private': 'Das Repo deiner Bibliothek ist privat, und eine Website kann nur ein <b>öffentliches</b> anzeigen. Wenn du es öffentlich machst, kann jeder alles darin lesen:',
+    'embed.shows1': 'jeden gespeicherten Artikel mit Zusammenfassung, Schlagwörtern und deinen Notizen, auch wenn die eingebettete Liste sie weglässt',
+    'embed.shows2': 'die Websites, die du beobachtest, deine Vorschläge und die, die du abgelehnt hast',
+    'embed.shows3': 'den ganzen Verlauf, auch inzwischen entfernte Artikel und Notizen, sowie Name und E-Mail-Adresse bei jeder Änderung',
+    'embed.token': 'Dein Zugriffstoken steht nicht darin. Du kannst das Repo wieder auf privat stellen, aber Kopien, die andere gemacht haben, bleiben bestehen.',
+    'embed.settings': 'Sichtbarkeit auf GitHub ändern ↗',
+    'embed.where': 'Das geht ganz unten auf der Seite, unter Danger Zone. Komm dann für den Code hierher zurück.',
+    'embed.which': 'Artikel',
+    'embed.all': 'Alle',
+    'embed.auto': 'Wie das Gerät des Besuchers',
+    'embed.code': 'Füg dieses HTML in deine Seite ein',
+    'embed.copy': 'HTML kopieren',
+    'embed.copied': 'Kopiert ✓',
+    'embed.preview': 'Vorschau ↗',
+    'embed.note': 'Die Liste hält sich selbst aktuell: Was du speicherst, erscheint nach ein paar Minuten. Deine Notizen fehlen in der Liste, aber im Repo kann sie jeder lesen.',
+    'embed.frame': 'Meine Memex-Bibliothek',
+    'embed.search': 'Diese Artikel durchsuchen',
+    'embed.made': 'Erstellt mit Memex',
+    'embed.empty': 'Noch keine Artikel.',
+    'embed.noMatch': 'Nichts gefunden. Versuch es mit weniger Wörtern.',
+    'embed.notPublic': 'Diese Bibliothek lässt sich nicht anzeigen. Vielleicht ist sie privat, oder die Adresse stimmt nicht.',
+    'embed.problem': 'Die Artikel lassen sich gerade nicht laden. Versuch es gleich noch einmal.',
+
     'app': 'App',
     'app.share': 'Auf Android installiert, erscheint Memex im Teilen-Menü, sodass du aus jeder App speichern kannst.',
 

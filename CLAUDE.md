@@ -13,7 +13,8 @@ Run this after every change to the app, and make sure it passes before saying th
 - One journey: `npx playwright test 02-`
 - Watch it in a visible browser: `npm run test:watch-browser`
 
-The tests in `tests/` cover the app's 9 critical user journeys, one file each, in a real browser.
+The tests in `tests/` cover the app's 9 critical user journeys, plus embedding (switched off in
+`features.js`; its tests set the switch themselves), one file each, in a real browser.
 `npm test` first runs the older checks in `test/`.
 
 - **Don't change the tests without asking.** If one fails, fix the app. If the test is out of date

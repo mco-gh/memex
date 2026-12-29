@@ -64,6 +64,7 @@ export default {
     'public.2': ' : tout le monde peut donc lire ce que vous enregistrez. Rendez-le privé dans ses',
     'public.settings': 'réglages GitHub',
     'public.3': '(Danger Zone → Change visibility).',
+    'public.ok': 'C’est voulu',
 
     // Library
     'tab.library': 'Bibliothèque',
@@ -283,6 +284,33 @@ export default {
     'data': 'Vos données',
     'data.export': 'Télécharger une copie (JSON)',
     'data.note': 'Tout se trouve aussi dans votre dépôt, avec l’historique complet.',
+
+    // Embedding the library in a website
+    'embed': 'Intégrer à un site web',
+    'embed.intro': 'Affichez sur votre site une liste de vos articles dans laquelle on peut chercher. Les visiteurs peuvent chercher et ouvrir les articles, mais rien modifier.',
+    'embed.private': 'Le dépôt de votre bibliothèque est privé, et un site web ne peut afficher qu’un dépôt <b>public</b>. Si vous le rendez public, tout le monde pourra lire tout ce qu’il contient :',
+    'embed.shows1': 'chaque article enregistré, avec son résumé, ses étiquettes et vos notes, même si la liste intégrée ne les montre pas',
+    'embed.shows2': 'les sites que vous suivez, vos suggestions et celles que vous avez écartées',
+    'embed.shows3': 'tout l’historique, y compris les articles et notes supprimés depuis, ainsi que le nom et l’adresse e-mail associés à chaque changement',
+    'embed.token': 'Votre jeton d’accès n’y figure pas. Vous pourrez rendre le dépôt privé à nouveau, mais les copies déjà faites par d’autres resteront.',
+    'embed.settings': 'Changer la visibilité sur GitHub ↗',
+    'embed.where': 'C’est en bas de cette page, sous Danger Zone. Revenez ensuite ici pour le code.',
+    'embed.which': 'Articles',
+    'embed.all': 'Tous',
+    'embed.auto': 'Comme l’appareil du visiteur',
+    'embed.code': 'Collez ce HTML dans votre page',
+    'embed.copy': 'Copier le HTML',
+    'embed.copied': 'Copié ✓',
+    'embed.preview': 'Aperçu ↗',
+    'embed.note': 'La liste se met à jour toute seule : ce que vous enregistrez apparaît en quelques minutes. Vos notes n’y figurent pas, mais tout le monde peut les lire dans le dépôt.',
+    'embed.frame': 'Ma bibliothèque Memex',
+    'embed.search': 'Chercher dans ces articles',
+    'embed.made': 'Créé avec Memex',
+    'embed.empty': 'Aucun article pour l’instant.',
+    'embed.noMatch': 'Aucun résultat. Essayez avec moins de mots.',
+    'embed.notPublic': 'Impossible d’afficher cette bibliothèque. Elle est peut-être privée, ou son adresse est incorrecte.',
+    'embed.problem': 'Impossible de charger les articles pour le moment. Réessayez dans un instant.',
+
     'app': 'Application',
     'app.share': 'Une fois installé sur Android, Memex apparaît dans le menu Partager : vous pouvez enregistrer un article depuis n’importe quelle application.',
 

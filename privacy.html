@@ -86,6 +86,12 @@
         <p>Discovery is a GitHub Actions workflow inside <b>your</b> repository, running on GitHub’s computers under your account. It reads the articles you saved and the public sites you chose to watch, identifies itself as MemexBot, and obeys each site’s robots.txt. It turns articles into “meaning fingerprints” with a small language model that runs right there on the runner, so nothing is sent to an AI service. It writes its results into the <code>.memex/</code> folder of your repository and nowhere else.</p>
       </section>
 
+      <section class="card" id="embed" hidden>
+        <h2>If you embed your library in a website</h2>
+        <p>Embedding is off unless you make your repository <b>public</b> on GitHub, which Memex never does for you. From then on, anyone can read everything in it: your articles, tags and notes, the sites you watch, your suggestions and the ones you dismissed, and its whole history, including things you’ve removed and the name and email address on each change. Your access token isn’t in the repository.</p>
+        <p>When someone visits a page with an embedded library, their browser gets this page’s code from mco.dev, the articles from GitHub (raw.githubusercontent.com) and the preview pictures from the sites that host them, so each of those sees their IP address. Memex doesn’t count those visits or record what visitors search for.</p>
+      </section>
+
       <section class="card">
         <h2>Your control</h2>
         <p>Everything Memex keeps about you is in your repository, where you can read it, edit it, download it or delete it at any time. Deleting the repository deletes your library and turns off discovery. Revoking the token on GitHub cuts off the app and the extension at once. Removing the extension deletes what it stored in your browser.</p>
@@ -99,5 +105,9 @@
   </main>
 
   <footer class="foot">© 2026 Marc Cohen</footer>
+  <script type="module">
+    import { EMBED } from './features.js';
+    document.getElementById('embed').hidden = !EMBED;
+  </script>
 </body>
 </html>

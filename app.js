@@ -1,5 +1,6 @@
 import * as i18n from './i18n.js';
-import { Store } from './store.js';
+import { EMBED } from './features.js';
+import { PUBLIC_OK_KEY, Store } from './store.js';
 import { cleanTag, cleanTags, decodeVector, fold, hostOf, makeItem, nearest, normalizeUrl, parseQuery, search, tagCounts } from './shared/lib.js';
 import { siteStatus, timeAgo } from './shared/sites.js';
 import { GitHubError } from './shared/github.js';
@@ -75,12 +76,16 @@ function toast(text, action, onAction) {
 
 // ─── Rendering ─────────────────────────────────────────────────────────────────────
 
+const isPublic = () => store.mode === 'github' && !!store.repoInfo && !store.repoInfo.private;
+
 function render() {
   const connected = store.mode !== 'none';
   $('setup').hidden = connected;
   $('app').hidden = !connected;
   $('demo-banner').hidden = store.mode !== 'demo';
-  $('public-warning').hidden = !(store.mode === 'github' && store.repoInfo && !store.repoInfo.private);
+  // Public on purpose (to embed it, say) needs no warning.
+  $('public-warning').hidden = !(isPublic() && !(EMBED && localStorage.getItem(PUBLIC_OK_KEY) === store.config.repo));
+  $('public-ok').hidden = !EMBED;
   if (store.repoInfo?.url) $('repo-settings-link').href = `${store.repoInfo.url}/settings`;
   renderSync();
   if (!connected) return;
@@ -559,6 +564,7 @@ function renderSettings() {
     $('conn-state').innerHTML = i18n.t(`conn.${access}`, { repo: `<b>${esc(store.config.repo)}</b>` });
     $('open-repo').href = `https://github.com/${store.config.repo}`;
   }
+  renderEmbed();
   const s = store.lib.settings;
   $('pickiness').value = s.minScore;
   $('pickiness-value').textContent = percent(s.minScore);
@@ -568,7 +574,43 @@ function renderSettings() {
     <button type="button" class="mini" data-act="rename">${i18n.t('tags.rename')}</button><button type="button" class="mini" data-act="delete">${i18n.t('tags.delete')}</button></li>`).join('');
   syncScheme();
 }
-$('settings-btn').addEventListener('click', () => { renderSettings(); $('settings').showModal(); });
+
+/** The embed: what going public means, or the HTML to copy once the repo is public. */
+function renderEmbed() {
+  $('embed-field').hidden = !(EMBED && store.mode === 'github' && store.repoInfo);
+  if ($('embed-field').hidden) return;
+  $('embed-private').hidden = isPublic();
+  $('embed-public').hidden = !isPublic();
+  $('embed-repo-settings').href = `https://github.com/${store.config.repo}/settings`;
+  const tag = $('embed-tag').value;
+  $('embed-tag').replaceChildren(new Option(i18n.t('embed.all'), ''), ...tagCounts(store.lib).filter(([, n]) => n > 0).map(([t, n]) => new Option(`${t} (${n})`, t)));
+  $('embed-tag').value = tag;
+  if ($('embed-tag').selectedIndex < 0) $('embed-tag').value = '';
+  renderEmbedCode();
+}
+function renderEmbedCode() {
+  const url = new URL('./embed.html', location.href);
+  url.search = `?repo=${store.config.repo}`;
+  if ($('embed-tag').value) url.searchParams.set('tag', $('embed-tag').value);
+  if ($('embed-theme').value !== 'light') url.searchParams.set('theme', $('embed-theme').value);
+  $('embed-preview').href = url.href;
+  $('embed-code').value = `<iframe src="${esc(url.href)}" title="${esc(i18n.t('embed.frame'))}" loading="lazy" style="width:100%;height:600px;border:0;border-radius:16px"></iframe>`;
+}
+$('embed-tag').addEventListener('change', renderEmbedCode);
+$('embed-theme').addEventListener('change', renderEmbedCode);
+$('embed-code').addEventListener('focus', () => $('embed-code').select());
+$('embed-copy').addEventListener('click', async () => {
+  const btn = $('embed-copy');
+  try {
+    await navigator.clipboard.writeText($('embed-code').value);
+    btn.textContent = i18n.t('embed.copied');
+    clearTimeout(btn.resetTimer);
+    btn.resetTimer = setTimeout(() => { btn.textContent = i18n.t('embed.copy'); }, 4000);
+  } catch { $('embed-code').focus(); }   // selected, ready to copy by hand
+});
+$('public-ok').addEventListener('click', () => { localStorage.setItem(PUBLIC_OK_KEY, store.config.repo); render(); });
+
+$('settings-btn').addEventListener('click', () => { renderSettings(); $('settings').showModal(); if (EMBED) store.checkAccess(); });
 store.addEventListener('change', () => { if ($('settings').open) renderSettings(); });
 
 $('copy-code').addEventListener('click', async () => {
@@ -675,6 +717,7 @@ let lastCheck = Date.now();
 function checkForChanges() {
   if (document.visibilityState !== 'visible' || ui.looking || Date.now() - lastCheck < 2000) return;
   lastCheck = Date.now();
+  if (EMBED && $('settings').open) store.checkAccess();   // back from changing the repo's visibility, perhaps
   store.check();
 }
 addEventListener('visibilitychange', checkForChanges);

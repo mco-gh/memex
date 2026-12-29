@@ -120,7 +120,7 @@
     <!-- ───────── The app ───────── -->
     <section id="app" hidden>
       <p class="demo-banner" id="demo-banner" hidden><span data-i18n="demo.banner">✨ These are made-up sample articles. Nothing is saved.</span> <button data-i18n="demo.leave" type="button" class="link-btn" id="leave-demo">Set up my own library</button></p>
-      <p class="warn" id="public-warning" hidden><span data-i18n="public.1">⚠️ Your library repo is</span> <b data-i18n="public.word">public</b><span data-i18n="public.2">, so anyone can read what you save. Make it private in its</span> <a data-i18n="public.settings" id="repo-settings-link" target="_blank" rel="noopener">GitHub settings</a> <span data-i18n="public.3">(Danger Zone → Change visibility).</span></p>
+      <p class="warn" id="public-warning" hidden><span data-i18n="public.1">⚠️ Your library repo is</span> <b data-i18n="public.word">public</b><span data-i18n="public.2">, so anyone can read what you save. Make it private in its</span> <a data-i18n="public.settings" id="repo-settings-link" target="_blank" rel="noopener">GitHub settings</a> <span data-i18n="public.3">(Danger Zone → Change visibility).</span> <button data-i18n="public.ok" type="button" class="link-btn" id="public-ok" hidden>It’s public on purpose</button></p>
 
       <nav translate="no" class="tabs" role="tablist" aria-label="Memex">
         <button type="button" role="tab" id="tab-library" aria-controls="pane-library" aria-selected="true"><span data-i18n="tab.library">Library</span> <span class="count" id="n-library"></span></button>
@@ -283,6 +283,39 @@
           <button data-i18n="data.export" type="button" class="soft-btn" id="export">Download a copy (JSON)</button>
         </div>
         <p data-i18n="data.note" class="help">Everything is also in your repo, with its full history.</p>
+      </fieldset>
+
+      <fieldset class="field" id="embed-field" hidden>
+        <legend data-i18n="embed">Embed on a website</legend>
+        <p data-i18n="embed.intro" class="help">Put a searchable list of your articles on your own site. Visitors can search and open them, but not change anything.</p>
+        <div class="embed-part" id="embed-private" hidden>
+          <p data-i18n-html="embed.private" class="help">Your library repo is private, and a website can only show a <b>public</b> one. If you make it public, anyone can read everything in it:</p>
+          <ul class="help">
+            <li data-i18n="embed.shows1">every article you saved, with its summary, tags and your notes, even if the embed leaves them out</li>
+            <li data-i18n="embed.shows2">the sites you watch, your suggestions, and the ones you dismissed</li>
+            <li data-i18n="embed.shows3">the whole history, including articles and notes you’ve since removed, and the name and email address on each change</li>
+          </ul>
+          <p data-i18n="embed.token" class="help">Your access token isn’t in there. You can make the repo private again, but copies people have made stay out there.</p>
+          <div class="btn-row"><a data-i18n="embed.settings" class="soft-btn" id="embed-repo-settings" target="_blank" rel="noopener">Change visibility on GitHub ↗</a></div>
+          <p data-i18n="embed.where" class="help">It’s at the bottom of that page, under Danger Zone. Then come back here for the code.</p>
+        </div>
+        <div class="embed-part" id="embed-public" hidden>
+          <div class="embed-options">
+            <div><label data-i18n="embed.which" for="embed-tag">Articles</label> <select id="embed-tag"></select></div>
+            <div><label data-i18n="scheme" for="embed-theme">Appearance</label> <select id="embed-theme">
+              <option data-i18n="scheme.light" value="light">Light</option>
+              <option data-i18n="scheme.dark" value="dark">Dark</option>
+              <option data-i18n="embed.auto" value="auto">Same as the visitor’s device</option>
+            </select></div>
+          </div>
+          <label data-i18n="embed.code" class="field-label" for="embed-code">Paste this HTML into your page</label>
+          <textarea id="embed-code" class="mono" rows="5" readonly spellcheck="false" translate="no"></textarea>
+          <div class="btn-row">
+            <button data-i18n="embed.copy" type="button" class="soft-btn" id="embed-copy">Copy HTML</button>
+            <a data-i18n="embed.preview" class="soft-btn" id="embed-preview" target="_blank" rel="noopener">Preview ↗</a>
+          </div>
+          <p data-i18n="embed.note" class="help">It keeps itself up to date: what you save shows up within a few minutes. Your notes are left out of the embed, but anyone can still read them in the repo.</p>
+        </div>
       </fieldset>
 
       <fieldset class="field" id="install-field" hidden>

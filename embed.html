@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- This page shows whatever public library its address names, on the same origin as the other
+       mco.dev apps, so it must never run anything from one. See embed.js. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src http: https:; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memex library</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./embed.js"></script>
+</head>
+<body class="embed" hidden>
+  <main>
+    <div class="pane">
+      <div class="searchbar" id="searchbar" hidden>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input type="search" id="q" placeholder="Search these articles" autocomplete="off" aria-label="Search these articles" enterkeyhint="search">
+        </label>
+      </div>
+      <div data-i18n-label="filter" role="group" class="tagbar" id="tagbar" aria-label="Filter by tag"></div>
+      <div class="list-head"><p id="note" role="status"></p></div>
+      <div class="items" id="items"></div>
+      <button type="button" class="soft-btn wide" id="more" hidden></button>
+    </div>
+  </main>
+  <footer class="foot"><a id="made" href="https://mco.dev/memex/" target="_blank" rel="noopener">Made with Memex</a></footer>
+</body>
+</html>

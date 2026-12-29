@@ -64,6 +64,7 @@ export default {
     'public.2': ', so anyone can read what you save. Make it private in its',
     'public.settings': 'GitHub settings',
     'public.3': '(Danger Zone → Change visibility).',
+    'public.ok': 'It’s public on purpose',
 
     // Library
     'tab.library': 'Library',
@@ -283,6 +284,33 @@ export default {
     'data': 'Your data',
     'data.export': 'Download a copy (JSON)',
     'data.note': 'Everything is also in your repo, with its full history.',
+
+    // Embedding the library in a website
+    'embed': 'Embed on a website',
+    'embed.intro': 'Put a searchable list of your articles on your own site. Visitors can search and open them, but not change anything.',
+    'embed.private': 'Your library repo is private, and a website can only show a <b>public</b> one. If you make it public, anyone can read everything in it:',
+    'embed.shows1': 'every article you saved, with its summary, tags and your notes, even if the embed leaves them out',
+    'embed.shows2': 'the sites you watch, your suggestions, and the ones you dismissed',
+    'embed.shows3': 'the whole history, including articles and notes you’ve since removed, and the name and email address on each change',
+    'embed.token': 'Your access token isn’t in there. You can make the repo private again, but copies people have made stay out there.',
+    'embed.settings': 'Change visibility on GitHub ↗',
+    'embed.where': 'It’s at the bottom of that page, under Danger Zone. Then come back here for the code.',
+    'embed.which': 'Articles',
+    'embed.all': 'All of them',
+    'embed.auto': 'Same as the visitor’s device',
+    'embed.code': 'Paste this HTML into your page',
+    'embed.copy': 'Copy HTML',
+    'embed.copied': 'Copied ✓',
+    'embed.preview': 'Preview ↗',
+    'embed.note': 'It keeps itself up to date: what you save shows up within a few minutes. Your notes are left out of the embed, but anyone can still read them in the repo.',
+    'embed.frame': 'My Memex library',
+    'embed.search': 'Search these articles',
+    'embed.made': 'Made with Memex',
+    'embed.empty': 'No articles here yet.',
+    'embed.noMatch': 'Nothing matches. Try fewer words.',
+    'embed.notPublic': 'This library can’t be shown. It may be private, or its address may be wrong.',
+    'embed.problem': 'Can’t load the articles right now. Try again in a moment.',
+
     'app': 'App',
     'app.share': 'Installed on Android, Memex shows up in the Share menu, so you can save from any app.',
 

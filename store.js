@@ -7,6 +7,7 @@ import { BOT_DIR, applyOp, normalizeLibrary } from './shared/lib.js';
 import { makeDemo } from './demo.js';
 
 const CONFIG_KEY = 'memex:config';
+export const PUBLIC_OK_KEY = 'memex:public-ok';   // the repo you said is public on purpose; forgotten once it's private again
 const BOT_FILES = ['suggestions', 'status', 'sites', 'items', 'vectors'];
 
 // ─── A tiny IndexedDB key-value store ──────────────────────────────────────────────
@@ -82,6 +83,7 @@ export class Store extends EventTarget {
 
   async disconnect() {
     localStorage.removeItem(CONFIG_KEY);
+    localStorage.removeItem(PUBLIC_OK_KEY);
     await kvClear();
     Object.assign(this, { mode: 'none', config: null, base: normalizeLibrary(null), sha: null, pending: [], bot: {}, repoInfo: null });
     this.#recompute();
@@ -111,6 +113,7 @@ export class Store extends EventTarget {
         api.readLibrary(head.sha),
         ...BOT_FILES.map((name) => api.readJSON(`${BOT_DIR}/${name}.json`, head.sha).then((f) => f?.data ?? null)),
       ]);
+      if (info.private) localStorage.removeItem(PUBLIC_OK_KEY);
       this.repoInfo = info;
       if (this.mode !== 'github' || api.repo !== this.config.repo) return;   // disconnected meanwhile
       this.#head = null;
@@ -146,6 +149,17 @@ export class Store extends EventTarget {
     } finally {
       this.#checking = false;
     }
+  }
+
+  /** Whether the repo is private can change without a commit, so check() doesn't notice. */
+  async checkAccess() {
+    if (this.mode !== 'github') return;
+    const api = this.api;
+    const info = await api.check().catch(() => null);
+    if (!info || this.config?.repo !== api.repo || info.private === this.repoInfo?.private) return;
+    if (info.private) localStorage.removeItem(PUBLIC_OK_KEY);
+    this.repoInfo = info;
+    this.emit();
   }
 
   /** Makes a change now and saves it to GitHub shortly. */

@@ -64,6 +64,7 @@ export default {
     'public.2': ', así que cualquiera puede leer lo que guardas. Hazlo privado en sus',
     'public.settings': 'ajustes de GitHub',
     'public.3': '(Danger Zone → Change visibility).',
+    'public.ok': 'Es público a propósito',
 
     // Library
     'tab.library': 'Biblioteca',
@@ -283,6 +284,33 @@ export default {
     'data': 'Tus datos',
     'data.export': 'Descargar una copia (JSON)',
     'data.note': 'Todo está también en tu repositorio, con su historial completo.',
+
+    // Embedding the library in a website
+    'embed': 'Insertar en un sitio web',
+    'embed.intro': 'Pon en tu sitio una lista de tus artículos en la que se puede buscar. Los visitantes pueden buscarlos y abrirlos, pero no cambiar nada.',
+    'embed.private': 'El repositorio de tu biblioteca es privado, y un sitio web solo puede mostrar uno <b>público</b>. Si lo haces público, cualquiera podrá leer todo lo que contiene:',
+    'embed.shows1': 'cada artículo que guardaste, con su resumen, sus etiquetas y tus notas, aunque la lista insertada no las muestre',
+    'embed.shows2': 'los sitios que sigues, tus sugerencias y las que descartaste',
+    'embed.shows3': 'todo el historial, incluidos los artículos y notas que ya quitaste, y el nombre y el correo electrónico de cada cambio',
+    'embed.token': 'Tu token de acceso no está ahí. Puedes volver a hacer privado el repositorio, pero las copias que otros hayan hecho seguirán existiendo.',
+    'embed.settings': 'Cambiar la visibilidad en GitHub ↗',
+    'embed.where': 'Está al final de esa página, en Danger Zone. Después vuelve aquí a por el código.',
+    'embed.which': 'Artículos',
+    'embed.all': 'Todos',
+    'embed.auto': 'Como el dispositivo del visitante',
+    'embed.code': 'Pega este HTML en tu página',
+    'embed.copy': 'Copiar HTML',
+    'embed.copied': 'Copiado ✓',
+    'embed.preview': 'Vista previa ↗',
+    'embed.note': 'Se actualiza sola: lo que guardas aparece en unos minutos. Tus notas no se muestran en la lista, pero cualquiera puede leerlas en el repositorio.',
+    'embed.frame': 'Mi biblioteca de Memex',
+    'embed.search': 'Busca en estos artículos',
+    'embed.made': 'Hecho con Memex',
+    'embed.empty': 'Todavía no hay artículos.',
+    'embed.noMatch': 'No hay resultados. Prueba con menos palabras.',
+    'embed.notPublic': 'No se puede mostrar esta biblioteca. Puede que sea privada o que la dirección esté mal.',
+    'embed.problem': 'No se pueden cargar los artículos ahora mismo. Inténtalo de nuevo en un momento.',
+
     'app': 'Aplicación',
     'app.share': 'Instalado en Android, Memex aparece en el menú Compartir, así que puedes guardar desde cualquier aplicación.',
 
