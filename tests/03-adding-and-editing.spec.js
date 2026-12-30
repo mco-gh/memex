@@ -32,3 +32,30 @@ test('add an article, edit it, remove it and change your mind', async ({ page })
   await page.reload();
   await expect(titles(page).first()).toHaveText('Tea at five');
 });
+
+test('save from an iPhone’s Share menu, with a shortcut made from the steps in Settings', async ({ browser }) => {
+  const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1', viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await context.newPage();
+  const hub = await openLibrary(page);
+  await button(page, 'Settings').click();
+  await page.getByText('Save from the Share menu on iPhone and iPad').click();
+  await button(page, 'Copy address').click();
+  await expect(button(page, 'Copied ✓')).toBeVisible();
+  const address = await page.evaluate(() => navigator.clipboard.readText());
+
+  // The shortcut opens that address with the article's link straight after it.
+  await page.goto(`${address}https://example.com/tea?page=2&size=big`);
+  const editor = page.getByRole('dialog');
+  await expect(editor.getByLabel('Link')).toHaveValue('https://example.com/tea?page=2&size=big');
+  await editor.getByLabel('Title').fill('Tea at four');
+  await button(editor, 'Save').click();
+  await expect.poll(hub.titles).toContain('Tea at four');
+  await context.close();
+});
+
+test('the iPhone steps stay out of the way on other devices', async ({ page }) => {
+  await openLibrary(page);
+  await button(page, 'Settings').click();
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByText('Save from the Share menu on iPhone and iPad')).toBeHidden();
+});

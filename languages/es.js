@@ -345,6 +345,13 @@ export default {
 
     'app': 'Aplicación',
     'app.share': 'Instalado en Android, Memex aparece en el menú Compartir, así que puedes guardar desde cualquier aplicación.',
+    'ios': 'Guardar desde el menú Compartir en iPhone y iPad',
+    'ios.1': 'Copia esta dirección:',
+    'ios.copy': 'Copiar dirección',
+    'ios.2': 'En la app <b>Atajos</b> de Apple, toca <b>+</b> y añade la acción <b>Abrir URL</b>.',
+    'ios.3': 'Pega en ella la dirección. Luego toca <b>Entrada de atajo</b> encima del teclado, para que quede justo después de la dirección.',
+    'ios.4': 'Llama al atajo «Guardar en Memex». En sus detalles (ⓘ), activa <b>Mostrar al compartir</b>.',
+    'ios.after': 'Ahora comparte cualquier artículo y elige <b>Guardar en Memex</b>. Se abre en Safari, así que conecta Memex también ahí, aunque lo tengas en la pantalla de inicio.',
 
     // About
     'about': 'Acerca de Memex',

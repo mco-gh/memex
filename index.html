@@ -359,7 +359,17 @@
         <legend data-i18n="app">App</legend>
         <button data-i18n="install" type="button" class="soft-btn" id="install" hidden>Install app</button>
         <p class="help" id="install-tip" hidden><span data-i18n="install.tip1">To install, tap Share</span> <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em;vertical-align:-0.2em"><path d="M12 3v12M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg><span data-i18n="install.tip2">, then “Add to Home Screen”.</span></p>
-        <p data-i18n="app.share" class="help">Installed on Android, Memex shows up in the Share menu, so you can save from any app.</p>
+        <p data-i18n="app.share" class="help" id="android-tip">Installed on Android, Memex shows up in the Share menu, so you can save from any app.</p>
+        <details class="ios-share" id="ios-share" hidden>
+          <summary data-i18n="ios">Save from the Share menu on iPhone and iPad</summary>
+          <ol>
+            <li><span data-i18n="ios.1">Copy this address:</span> <code id="ios-address"></code> <button data-i18n="ios.copy" type="button" class="soft-btn" id="ios-copy">Copy address</button></li>
+            <li data-i18n-html="ios.2">In Apple’s <b>Shortcuts</b> app, tap <b>+</b> and add the <b>Open URLs</b> action.</li>
+            <li data-i18n-html="ios.3">Paste the address into it. Then tap <b>Shortcut Input</b> above the keyboard, so it comes straight after the address.</li>
+            <li data-i18n-html="ios.4">Name the shortcut “Save to Memex”. In its details (ⓘ), turn on <b>Show in Share Sheet</b>.</li>
+          </ol>
+          <p data-i18n-html="ios.after" class="help">Now share any article and choose <b>Save to Memex</b>. It opens in Safari, so connect Memex there too, even if it’s on your Home Screen.</p>
+        </details>
       </fieldset>
     </div>
     <form method="dialog" class="dialog-foot">

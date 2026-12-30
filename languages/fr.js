@@ -345,6 +345,13 @@ export default {
 
     'app': 'Application',
     'app.share': 'Une fois installé sur Android, Memex apparaît dans le menu Partager : vous pouvez enregistrer un article depuis n’importe quelle application.',
+    'ios': 'Enregistrer depuis le menu Partager sur iPhone et iPad',
+    'ios.1': 'Copiez cette adresse :',
+    'ios.copy': 'Copier l’adresse',
+    'ios.2': 'Dans l’app <b>Raccourcis</b> d’Apple, touchez <b>+</b> et ajoutez l’action <b>Ouvrir les URL</b>.',
+    'ios.3': 'Collez-y l’adresse. Touchez ensuite <b>Entrée de raccourci</b> au-dessus du clavier, pour qu’elle vienne juste après l’adresse.',
+    'ios.4': 'Nommez le raccourci « Enregistrer dans Memex ». Dans ses détails (ⓘ), activez <b>Dans la feuille de partage</b>.',
+    'ios.after': 'Partagez ensuite n’importe quel article et choisissez <b>Enregistrer dans Memex</b>. Il s’ouvre dans Safari : connectez-y aussi Memex, même s’il est sur votre écran d’accueil.',
 
     // About
     'about': 'À propos de Memex',

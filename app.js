@@ -802,14 +802,27 @@ i18n.languagePicker($('lang'), () => {
   renderSettings();
 });
 
-// iPhone and iPad: Safari has no install API, so show how to install by hand instead.
+// iPhone and iPad: Safari has no install API, so show how to install by hand instead. Apple
+// doesn't let web apps into the Share menu either, but a shortcut that opens this page can be.
 {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches) {
-    $('install-tip').hidden = false;
+  if (ios) {
+    $('install-tip').hidden = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    $('android-tip').hidden = true;
+    $('ios-share').hidden = false;
     $('install-field').hidden = false;
   }
 }
+$('ios-address').textContent = `${new URL('./', location.href).href}?url=`;
+$('ios-copy').addEventListener('click', async () => {
+  const btn = $('ios-copy');
+  try {
+    await navigator.clipboard.writeText($('ios-address').textContent);
+    btn.textContent = i18n.t('embed.copied');
+    clearTimeout(btn.resetTimer);
+    btn.resetTimer = setTimeout(() => { btn.textContent = i18n.t('ios.copy'); }, 4000);
+  } catch { getSelection().selectAllChildren($('ios-address')); }   // selected, ready to copy by hand
+});
 let installEvent = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; $('install').hidden = false; $('install-field').hidden = false; });
 $('install').addEventListener('click', async () => {
@@ -824,11 +837,13 @@ $('install').addEventListener('click', async () => {
 $('bookmarklet').href = `javascript:void(open('${new URL('./', location.href).href}?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'memex'))`;
 $('bookmarklet').addEventListener('click', (e) => { e.preventDefault(); toast(i18n.t('bookmarklet.drag')); });
 
-// Arriving with something to save: the bookmarklet, the share menu (?url, ?title, ?text).
+// Arriving with something to save: the bookmarklet, the share menu (?url, ?title, ?text), or
+// an iPhone shortcut, which puts the link after ?url= as it is, with any & and # of its own.
 function handleIncoming() {
   const p = new URLSearchParams(location.search);
+  const plain = location.search.match(/^\?url=(https?:\/\/.+)/)?.[1];
   const text = p.get('text') || '';
-  const url = p.get('url') || text.match(/https?:\/\/\S+/)?.[0] || '';
+  const url = plain || p.get('url') || text.match(/https?:\/\/\S+/)?.[0] || '';
   if (!url || store.mode !== 'github') return;
   history.replaceState(null, '', location.pathname);
   const existing = store.lib.items.find((i) => i.key === normalizeUrl(url));

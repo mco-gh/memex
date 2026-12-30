@@ -345,6 +345,13 @@ export default {
 
     'app': 'App',
     'app.share': 'Installed on Android, Memex shows up in the Share menu, so you can save from any app.',
+    'ios': 'Save from the Share menu on iPhone and iPad',
+    'ios.1': 'Copy this address:',
+    'ios.copy': 'Copy address',
+    'ios.2': 'In Apple’s <b>Shortcuts</b> app, tap <b>+</b> and add the <b>Open URLs</b> action.',
+    'ios.3': 'Paste the address into it. Then tap <b>Shortcut Input</b> above the keyboard, so it comes straight after the address.',
+    'ios.4': 'Name the shortcut “Save to Memex”. In its details (ⓘ), turn on <b>Show in Share Sheet</b>.',
+    'ios.after': 'Now share any article and choose <b>Save to Memex</b>. It opens in Safari, so connect Memex there too, even if it’s on your Home Screen.',
 
     // About
     'about': 'About Memex',

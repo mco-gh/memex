@@ -316,6 +316,10 @@ input[type="range"] { inline-size: 100%; accent-color: var(--rose); }
 .prose h3 { margin: 0 0 0.3rem; font-size: 1rem; font-weight: 900; }
 .prose section { display: flex; flex-direction: column; gap: 0.5rem; }
 .prose ul { padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.ios-share summary { cursor: pointer; font-weight: 700; }
+.ios-share ol { margin: 0.6rem 0; padding-inline-start: 1.3rem; display: grid; gap: 0.5rem; }
+.ios-share code { overflow-wrap: anywhere; user-select: all; }
+.ios-share .soft-btn { display: block; margin-block-start: 0.4rem; }
 .prose details { font-size: 0.9rem; }
 .prose summary { cursor: pointer; font-weight: 700; }
 .prose details p { margin-block-start: 0.4rem; }

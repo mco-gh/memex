@@ -345,6 +345,13 @@ export default {
 
     'app': 'App',
     'app.share': 'Auf Android installiert, erscheint Memex im Teilen-Menü, sodass du aus jeder App speichern kannst.',
+    'ios': 'Aus dem Teilen-Menü speichern auf iPhone und iPad',
+    'ios.1': 'Kopier diese Adresse:',
+    'ios.copy': 'Adresse kopieren',
+    'ios.2': 'Tippe in Apples App <b>Kurzbefehle</b> auf <b>+</b> und füg die Aktion <b>URLs öffnen</b> hinzu.',
+    'ios.3': 'Füg dort die Adresse ein. Tippe dann über der Tastatur auf <b>Kurzbefehlseingabe</b>, sodass sie direkt hinter der Adresse steht.',
+    'ios.4': 'Nenn den Kurzbefehl „In Memex speichern“. Aktivier in seinen Details (ⓘ) <b>Im Share-Sheet anzeigen</b>.',
+    'ios.after': 'Teile jetzt einen beliebigen Artikel und wähl <b>In Memex speichern</b>. Memex öffnet sich in Safari. Verbinde es deshalb auch dort, selbst wenn es auf deinem Home-Bildschirm ist.',
 
     // About
     'about': 'Über Memex',
