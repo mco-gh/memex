@@ -11,6 +11,7 @@ $('open-app').href = APP_URL;
 $('setup-link').href = APP_URL;
 
 let tab, page, reading, lib, existing, tags = [];
+let written;   // the summary on show, to keep with the article
 
 // ─── Connect ───────────────────────────────────────────────────────────────────────
 
@@ -107,7 +108,7 @@ async function save() {
   try {
     const op = existing
       ? { type: 'update-item', id: existing.id, patch: { title: title || existing.title, tags, note } }
-      : { type: 'add-item', item: itemFromPage(page, { tags, note, title }) };
+      : { type: 'add-item', item: itemFromPage(page, { tags, note, title, aiSummary: written }) };
     lib = await commit([op]);
     await forgetDraft();
     btn.textContent = existing ? 'Saved ✓' : 'Added ✓';
@@ -169,14 +170,30 @@ function showSummary({ note = '', text = '', points = [], error = '', askKey = f
   if (askKey) $('claude-key').focus();
 }
 function showResult({ basis, summary, points }) {
+  if (basis !== 'none') written = { text: summary, points, ...(basis === 'opening' ? { opening: true } : {}) };
   if (basis === 'none') showSummary({ note: 'There’s no article here that Claude could summarize.' });
   else showSummary({ text: summary, points, note: basis === 'opening' ? 'Only the opening of this article could be read, so this covers just that.' : '' });
 }
 
 // The popup closes when you click away, so the last summary is kept until you quit the browser.
+// Failing that, the one saved with the article.
 async function keptSummary() {
   const { summary } = await chrome.storage.session?.get('summary') ?? {};
-  return summary?.url === tab.url ? summary.result : null;
+  if (summary?.url === tab.url) return summary.result;
+  const saved = existing?.aiSummary;
+  return saved && !saved.opening ? { basis: 'article', summary: saved.text, points: saved.points } : null;
+}
+
+/** An article already in your library gets its summary right away; a new one, when you add it. */
+async function saveSummary() {
+  if (!existing || !written || JSON.stringify(existing.aiSummary) === JSON.stringify(written)) return;
+  try {
+    lib = await commit([{ type: 'save-summary', id: existing.id, aiSummary: written }]);
+    existing = findItem(lib, page.url);
+  } catch (e) {
+    $('save-error').textContent = `Couldn’t save the summary: ${e.message}`;
+    $('save-error').hidden = false;
+  }
 }
 
 async function writeSummary() {
@@ -191,6 +208,7 @@ async function writeSummary() {
     const result = await summarize({ url: address, title, text }, { key });
     if (result.basis !== 'none') await chrome.storage.session?.set({ summary: { url, result } });
     showResult(result);
+    await saveSummary();
   } catch (e) {
     showSummary({ error: e instanceof SummaryError ? SUMMARY_ERRORS[e.code](e.vars) : e.message, askKey: e.code === 'key' });
   } finally {
@@ -283,6 +301,7 @@ async function start() {
   if (draft) { tags = [...draft.tags]; $('note').value = draft.note; $('title').value = draft.title || page.title; }
   renderTags();
   $('tag-input').focus();
+  written = undefined;
   const kept = await keptSummary();
   if (kept) showResult(kept); else showSummary({});
 

@@ -79,7 +79,7 @@ export async function readText(tab) {
   }
 }
 
-export function itemFromPage(page, { tags = [], note = '', title } = {}) {
+export function itemFromPage(page, { tags = [], note = '', title, aiSummary } = {}) {
   return makeItem({
     url: page.url,
     title: title || page.title,
@@ -92,6 +92,7 @@ export function itemFromPage(page, { tags = [], note = '', title } = {}) {
     tags,
     note: note || (page.selection ? `“${page.selection}”` : ''),
     via: 'extension',
+    aiSummary,
   });
 }
 

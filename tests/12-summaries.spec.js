@@ -32,7 +32,7 @@ const popup = (page) => page.getByRole('dialog', { name: 'Summary' });
 
 test('summarize an article in the library, giving a key the first time', async ({ page }) => {
   const requests = await fakeClaude(page);
-  const hub = await openLibrary(page);
+  await openLibrary(page);
   await button(card(page, 'Bread takes time'), 'Summarize').click();
   await popup(page).getByLabel('Anthropic API key').fill('sk-ant-wrong');
   await button(popup(page), 'Save key and summarize').click();
@@ -44,14 +44,13 @@ test('summarize an article in the library, giving a key the first time', async (
   await expect(popup(page)).not.toContainText('only its opening');
   await button(popup(page), 'Close').click();
 
-  // The next one needs no key. Notes and tags stay private, and nothing is saved.
+  // The next one needs no key. Notes and tags stay private.
   await button(card(page, 'Benches make cities'), 'Summarize').click();
   await expect(popup(page)).toContainText('Good bread is mostly waiting.');
   expect(requests).toHaveLength(2);
   expect(requests[0]).toContain('https://example.com/a2');
   expect(requests[1]).toContain('https://example.com/a1');
   expect(requests[1]).not.toMatch(/Sit down more|design/);
-  expect(hub.commits).toEqual([]);
 
   // The key can be taken back.
   await button(popup(page), 'Close').click();
@@ -150,4 +149,78 @@ test('summarize the page you’re on from the extension, then decide to save it'
   await button(page, 'Back').click();
   await button(page, 'Summarize').click();
   await expect(page.getByLabel('Anthropic API key')).toBeVisible();
+});
+
+test('a summary made in the extension is saved with the page, and the app shows it without a key', async ({ page, context }) => {
+  const requests = await fakeClaude(page);
+  const hub = makeHub();
+  await openPopup(page, hub);
+  await button(page, 'Summarize').click();
+  await page.getByLabel('Anthropic API key').fill('sk-ant-right');
+  await button(page, 'Save key and summarize').click();
+  await expect(page.getByRole('region', { name: 'Summary' })).toContainText('Good bread is mostly waiting.');
+  await button(page, 'Add to Memex').click();
+  await expect(page.getByText('✓ Added to your library')).toBeVisible();
+
+  const app = await context.newPage();
+  const more = await fakeClaude(app);
+  await openLibrary(app, { hub });
+  await button(card(app, 'Undo beats confirm'), 'Summarize').click();
+  await expect(popup(app)).toContainText('Good bread is mostly waiting.');
+  await expect(popup(app).getByRole('listitem')).toHaveText(ANSWER.points);
+  await expect(popup(app).getByLabel('Anthropic API key')).toBeHidden();
+  expect([requests.length, more.length]).toEqual([1, 0]);
+});
+
+test('a summary is saved with the article, for next time', async ({ page }) => {
+  const requests = await fakeClaude(page);
+  const hub = await openLibrary(page);
+  const bread = () => hub.read('library.json').items.find((i) => i.title === 'Bread takes time');
+  const before = bread().updatedAt;
+  await button(card(page, 'Bread takes time'), 'Summarize').click();
+  await popup(page).getByLabel('Anthropic API key').fill('sk-ant-right');
+  await button(popup(page), 'Save key and summarize').click();
+  await expect.poll(() => bread().aiSummary).toEqual({ text: ANSWER.summary, points: ANSWER.points });
+  expect(bread().updatedAt).toBe(before);
+
+  await page.reload();
+  await button(card(page, 'Bread takes time'), 'Summarize').click();
+  await expect(popup(page)).toContainText('Good bread is mostly waiting.');
+  expect(requests).toHaveLength(1);
+});
+
+test('a summary of only the opening is saved too, says so, and can be tried again', async ({ page }) => {
+  const requests = await fakeClaude(page, { opened: false });
+  const found = { url: 'https://example.com/new1', key: 'https://example.com/new1', title: 'Shade', description: 'Trees cool a street.', image: '', site: 'Example', published: NOW, score: 0.6, because: [], tags: [] };
+  const hub = makeHub({ 'library.json': LIBRARY, '.memex/suggestions.json': { updatedAt: NOW, items: [found] } });
+  await openLibrary(page, { hub });
+  await tab(page, 'Discover').click();
+  await button(card(page, 'Shade'), 'Summarize').click();
+  await popup(page).getByLabel('Anthropic API key').fill('sk-ant-right');
+  await button(popup(page), 'Save key and summarize').click();
+  await expect(popup(page)).toContainText('press Summarize in the Memex browser extension');
+  await button(popup(page), 'Close').click();
+  await button(card(page, 'Shade'), 'Save').click();
+  await expect.poll(() => hub.read('library.json').items.find((i) => i.title === 'Shade')?.aiSummary).toMatchObject({ text: ANSWER.summary, opening: true });
+
+  await page.reload();
+  await tab(page, 'Library').click();
+  await button(card(page, 'Shade'), 'Summarize').click();
+  await expect(popup(page)).toContainText('this covers only its opening');
+  expect(requests).toHaveLength(1);
+  await button(popup(page), 'Try again').click();
+  await expect.poll(() => requests.length).toBe(2);
+});
+
+test('the extension saves the summary of an article already in the library', async ({ page }) => {
+  await fakeClaude(page);
+  const url = 'https://example.com/members/undo';
+  const saved = { ...LIBRARY.items[0], id: 'undo', url, key: url, title: 'Undo beats confirm', aiSummary: { text: 'Just the start.', points: [], opening: true } };
+  const hub = makeHub({ 'library.json': { ...LIBRARY, items: [saved, ...LIBRARY.items] } });
+  await openPopup(page, hub);
+  await expect(button(page, 'Save changes')).toBeVisible();
+  await button(page, 'Summarize').click();
+  await page.getByLabel('Anthropic API key').fill('sk-ant-right');
+  await button(page, 'Save key and summarize').click();
+  await expect.poll(() => hub.read('library.json').items[0].aiSummary).toEqual({ text: ANSWER.summary, points: ANSWER.points });
 });

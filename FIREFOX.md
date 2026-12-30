@@ -1,6 +1,6 @@
 # Firefox Add-ons Listing — Memex
 
-> Last Updated: 2026-12-29
+> Last Updated: 2026-12-30
 >
 > **Live:** https://addons.mozilla.org/firefox/addon/memex-library/
 
@@ -71,7 +71,7 @@ Your library lives in a private GitHub repository in your own account. There's n
 
 Features
 • Add to Memex: save the page you're on from the toolbar button, the right-click menu (for a page or a link) or the Alt+Shift+M shortcut. Add tags and a note; selected text becomes the note.
-• Summarize: get the main point of the page you're on, and a few key ones, before you decide whether to save it. Written by Anthropic's Claude with your own API key (optional; Anthropic charges your account, usually a few cents a summary).
+• Summarize: get the main point of the page you're on, and a few key ones, before you decide whether to save it. Written by Anthropic's Claude with your own API key (optional; Anthropic charges your account, usually a few cents a summary). The summary is saved with the article in your library.
 • Share: send an article's title and link to someone from your device's share menu, or copy the link, without having to save it first. Your tags and note are never included.
 • Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night.
 • Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
@@ -110,13 +110,13 @@ submission form doesn't ask for tags, add them afterwards on **Edit Product Page
 **Privacy policy**: tick "This add-on has a privacy policy" and paste:
 
 ```
-Memex has no server, no analytics and no accounts of its own. The add-on reads a page only when you ask it to. Add to Memex reads its address, title, summary, site name, preview image address, author, date and first paragraphs (at most 1,200 characters), plus any text you've selected. Watch this site saves the site's name and address and the RSS feed addresses the page advertises, leaving out personal ones. It sends that, with your tags and note, only to GitHub (api.github.com), into the private repository you created for your library, using the access token you created. It stores your repository's name, your token and a copy of your library in the browser's extension storage and, if you press Share, the title, tags and note you had typed, until you save the page or share another; Disconnect deletes them. Share sends the page's title and link, never your tags or note, to the app or person you pick, or copies the link. If you press Summarize, and only then, the page's address, title and text (at most 120,000 characters), including on pages you're signed in to, go to Anthropic (api.anthropic.com), using your own Anthropic API key. The key is kept in the extension storage, and the last summary until you quit the browser. Nothing is sent to the developer. Full policy: https://mco.dev/memex/privacy.html
+Memex has no server, no analytics and no accounts of its own. The add-on reads a page only when you ask it to. Add to Memex reads its address, title, summary, site name, preview image address, author, date and first paragraphs (at most 1,200 characters), plus any text you've selected. Watch this site saves the site's name and address and the RSS feed addresses the page advertises, leaving out personal ones. It sends that, with your tags and note, only to GitHub (api.github.com), into the private repository you created for your library, using the access token you created. It stores your repository's name, your token and a copy of your library in the browser's extension storage and, if you press Share, the title, tags and note you had typed, until you save the page or share another; Disconnect deletes them. Share sends the page's title and link, never your tags or note, to the app or person you pick, or copies the link. If you press Summarize, and only then, the page's address, title and text (at most 120,000 characters), including on pages you're signed in to, go to Anthropic (api.anthropic.com), using your own Anthropic API key. The key is kept in the extension storage, and the last summary until you quit the browser. The summary is saved with the article in your GitHub repository if it's in your library, or when you add it. Nothing is sent to the developer. Full policy: https://mco.dev/memex/privacy.html
 ```
 
 **Notes to reviewer**:
 
 ```
-Memex saves the page the user chooses to the user's own private GitHub repository through the GitHub REST API (api.github.com, which allows CORS, so there are no host permissions). If the user presses Summarize, it sends the page's address, title and text to api.anthropic.com, with the user's own API key, and shows the summary. Permissions: activeTab + scripting run a function from capture.js in the tab, only when the user presses the toolbar button, the shortcut, a context menu item or Summarize; contextMenus adds those menu items; storage keeps the repository name, the user's GitHub token, a cached copy of their library and, after Share is pressed, what was typed in the popup until it is saved, and the user's Anthropic API key if they use Summarize. No remote code, no analytics, and no requests to anywhere but api.github.com and api.anthropic.com.
+Memex saves the page the user chooses to the user's own private GitHub repository through the GitHub REST API (api.github.com, which allows CORS, so there are no host permissions). If the user presses Summarize, it sends the page's address, title and text to api.anthropic.com, with the user's own API key, and shows the summary; the summary is saved to GitHub with the article, if it's in the user's library or when they add it. Permissions: activeTab + scripting run a function from capture.js in the tab, only when the user presses the toolbar button, the shortcut, a context menu item or Summarize; contextMenus adds those menu items; storage keeps the repository name, the user's GitHub token, a cached copy of their library and, after Share is pressed, what was typed in the popup until it is saved, and the user's Anthropic API key if they use Summarize. No remote code, no analytics, and no requests to anywhere but api.github.com and api.anthropic.com.
 
 Bundled code: vendor/anthropic.js is Anthropic's official SDK (npm: @anthropic-ai/sdk), bundled and minified with esbuild. To rebuild it from the source ZIP, with Node.js and npm: cd build && npm ci && npm run build. Then scripts/package-extension.sh makes the add-on. Nothing else is minified or generated.
 
@@ -150,7 +150,7 @@ On the add-on's **Edit Product Page → Images**:
    the Memex About box can offer an **Add to Firefox** button instead of the ZIP and its
    temporary-install steps.
 
-## Updating to 0.6.0
+## Updating to 0.7.0
 
 1. Check Summarize once with your own Anthropic key, on a real article (**Load Temporary
    Add-on** on `about:debugging#/runtime/this-firefox`, with `dist/memex-firefox.zip`).
@@ -159,7 +159,7 @@ On the add-on's **Edit Product Page → Images**:
    Source code question: **Yes** this time. Upload `dist/memex-source.zip`.
 3. **Release notes**, to paste:
    ```
-   New Summarize button: get the main point of the page you're on before you decide whether to save it. It's optional and uses your own Anthropic API key. The page's text goes to Anthropic only when you press the button.
+   New Summarize button: get the main point of the page you're on before you decide whether to save it. It's optional and uses your own Anthropic API key. The page's text goes to Anthropic only when you press the button. The summary is saved with the article in your library.
    ```
 4. **Notes to reviewer**: paste the text above with a working connection code. The code
    reviewers already have works only while its `memex-review` repo and token still exist (the
@@ -181,7 +181,8 @@ the add-on's page in the Developer Hub choose **Upload New Version** with the ne
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.6.0 | | Summarize button: a short summary of the page, with the user's own Anthropic key | Not submitted |
+| 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Not submitted |
+| 0.6.0 | 2026-12-30 | Summarize button: a short summary of the page, with the user's own Anthropic key | GitHub release only: stores go from 0.5.0 to 0.7.0 |
 | 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Published 2026-12-29 |
 | 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Published 2026-12-18, superseded by 0.5.0 |
 | 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-15, superseded by 0.4.0 |

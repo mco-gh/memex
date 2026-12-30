@@ -101,7 +101,19 @@ export function makeItem(fields) {
     addedAt: fields.addedAt || now,
     updatedAt: now,
     ...(fields.via ? { via: fields.via } : {}),
+    ...withSummary(fields.aiSummary),
   };
+}
+
+/**
+ * The summary Claude wrote of an article, if there is one: {text, points}, and `opening: true`
+ * if only its opening could be read. Such a summary never replaces one of the whole article.
+ */
+function withSummary(summary, now) {
+  if (summary?.opening && now && !now.opening) return {};
+  const text = clip(summary?.text, 800);
+  const points = (Array.isArray(summary?.points) ? summary.points : []).slice(0, 6).map((p) => clip(p, 400)).filter(Boolean);
+  return text ? { aiSummary: { text, points, ...(summary.opening ? { opening: true } : {}) } } : {};
 }
 
 function clip(text, max) {
@@ -140,6 +152,7 @@ export function applyOp(lib, op) {
         existing.tags = cleanTags([...existing.tags, ...(op.item.tags || [])]);
         if (op.item.note && !existing.note.includes(op.item.note)) existing.note = [existing.note, op.item.note].filter(Boolean).join('\n\n');
         for (const k of ['title', 'description', 'excerpt', 'image', 'author', 'published']) if (!existing[k] && op.item[k]) existing[k] = op.item[k];
+        Object.assign(existing, withSummary(op.item.aiSummary, existing.aiSummary));
         existing.updatedAt = new Date().toISOString();
       } else {
         lib.items.unshift(op.item);
@@ -157,6 +170,11 @@ export function applyOp(lib, op) {
       if ('note' in patch) patch.note = clip(patch.note, 4000);
       Object.assign(item, patch, { updatedAt: new Date().toISOString() });
       addKnownTags(lib, patch.tags);
+      break;
+    }
+    case 'save-summary': {   // not an edit of yours, so updatedAt stays as it is
+      const item = lib.items.find((i) => i.id === op.id);
+      if (item) Object.assign(item, withSummary(op.aiSummary, item.aiSummary));
       break;
     }
     case 'delete-item':
@@ -230,6 +248,7 @@ export function describeOps(ops) {
   switch (op.type) {
     case 'add-item': return `Save “${op.item.title}”`;
     case 'update-item': return 'Edit a saved article';
+    case 'save-summary': return 'Save an article’s summary';
     case 'delete-item': return 'Remove a saved article';
     case 'add-site': return `Watch ${hostOf(op.site.url)}`;
     case 'site-feed': return op.feed ? 'Set a site’s feed address' : 'Clear a site’s feed address';

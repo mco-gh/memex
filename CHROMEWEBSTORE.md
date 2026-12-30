@@ -11,7 +11,7 @@ All file paths here are inside `/Users/mco/p/mco.dev/apps/memex`.
 ## Before you start (once, for both stores)
 
 **1. Check the ZIPs.** You need `dist/memex-chrome.zip` and `dist/memex-firefox.zip`,
-version 0.6.0. `dist/` isn't in git, so if it's missing or out of date, either run
+version 0.7.0. `dist/` isn't in git, so if it's missing or out of date, either run
 `scripts/package-extension.sh` in this folder, or download both ZIPs from
 https://github.com/mco-gh/memex/releases/latest (they're the same files).
 
@@ -61,7 +61,7 @@ Your library lives in a private GitHub repository in your own account. There's n
 
 FEATURES
 • Add to Memex: save the page you're on from the toolbar button, the right-click menu (for a page or a link) or the Alt+Shift+M shortcut. Add tags and a note; selected text becomes the note.
-• Summarize: get the main point of the page you're on, and a few key ones, before you decide whether to save it. Written by Anthropic's Claude with your own API key (optional; Anthropic charges your account, usually a few cents a summary).
+• Summarize: get the main point of the page you're on, and a few key ones, before you decide whether to save it. Written by Anthropic's Claude with your own API key (optional; Anthropic charges your account, usually a few cents a summary). The summary is saved with the article in your library.
 • Share: send an article's title and link to someone from your device's share menu, or copy the link, without having to save it first. Your tags and note are never included.
 • Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night.
 • Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
@@ -182,7 +182,7 @@ Memex saves pages to the user's own GitHub repo. To test: open the extension, pa
    `https://chromewebstore.google.com/detail/memex/…`), so the Memex About box can offer
    an **Add to Chrome** button instead of the ZIP download, as Starweight's page does.
 
-## Updating to 0.6.0
+## Updating to 0.7.0
 
 1. Check Summarize once with your own Anthropic key, on a real article, using `dist/chrome`
    (**Load unpacked** on `chrome://extensions`).
@@ -212,7 +212,8 @@ email-like address.)
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.6.0 | | Summarize button: a short summary of the page, with the user's own Anthropic key | Not submitted |
+| 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Not submitted |
+| 0.6.0 | 2026-12-30 | Summarize button: a short summary of the page, with the user's own Anthropic key | GitHub release only: stores go from 0.5.0 to 0.7.0 |
 | 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Published (live by 2026-12-30) |
 | 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Published, superseded by 0.5.0 |
 | 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-13 |

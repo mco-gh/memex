@@ -446,15 +446,24 @@ const summaries = new Map();   // already written, until the page closes
 let summaryArticle = null;
 let summaryRequest = null;   // aborts the one being written
 
-function openSummary(article) {
+/** `saved` is the summary already kept with the article. */
+function openSummary({ saved, ...article }) {
   summaryArticle = article;
   $('sum-title').textContent = article.title;
   $('sum-open').href = article.url;
   $('summary').showModal();
-  if (store.mode === 'demo') showSummary({ note: i18n.t('summary.demo') });
-  else if (!claudeKey.read()) askForKey();
+  if (saved) showResult({ basis: saved.opening ? 'opening' : 'article', summary: saved.text, points: saved.points });
+  else if (store.mode === 'demo') showSummary({ note: i18n.t('summary.demo') });
   else writeSummary();
 }
+
+function showResult({ basis, summary, points }) {
+  if (basis === 'none') showSummary({ note: `${i18n.t('summary.none')} ${i18n.t('summary.extension')}` });
+  else if (basis === 'opening') showSummary({ text: summary, points, note: `${i18n.t('summary.opening')} ${i18n.t('summary.extension')}`, retry: true });
+  else showSummary({ text: summary, points });
+}
+const toSave = ({ basis, summary, points }) => ({ text: summary, points, ...(basis === 'opening' ? { opening: true } : {}) });
+const summaryId = (url) => `${i18n.language()} ${url}`;
 
 /** Shows one state of the pop-up: whatever isn't given is hidden. */
 function showSummary({ busy = false, askKey = false, error = '', text = '', points = [], note = '', retry = false }) {
@@ -476,17 +485,18 @@ function askForKey(error = '') {
 }
 
 async function writeSummary() {
+  if (!claudeKey.read()) { askForKey(); return; }
   summaryRequest?.abort();
   const request = summaryRequest = new AbortController();
   showSummary({ busy: true });
-  const id = `${i18n.language()} ${summaryArticle.url}`;
+  const id = summaryId(summaryArticle.url);
   try {
     const result = summaries.get(id) ?? await summarize(summaryArticle, { key: claudeKey.read(), language: i18n.language(), signal: request.signal });
     if (request.signal.aborted) return;
-    const { basis, summary, points } = result;
-    if (basis !== 'none') summaries.set(id, result);   // otherwise, asking again may go better
-    if (basis === 'none') showSummary({ note: i18n.t('summary.none') });
-    else showSummary({ text: summary, points, note: basis === 'opening' ? i18n.t('summary.opening') : '' });
+    showResult(result);
+    if (result.basis === 'none') return;   // asking again may go better
+    summaries.set(id, result);
+    if (summaryArticle.id) store.do({ type: 'save-summary', id: summaryArticle.id, aiSummary: toSave(result) });
   } catch (e) {
     if (request.signal.aborted) return;
     const text = e instanceof SummaryError ? i18n.t(`summary.error.${e.code}`, e.vars) : e.message;
@@ -532,7 +542,7 @@ $('items').addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]')?.dataset.act;
   const item = store.lib.items.find((i) => i.id === card.dataset.id);
   if (!item) return;
-  if (act === 'summarize') openSummary({ url: item.url, title: titleOf(item), opening: savedOpening(item) });
+  if (act === 'summarize') openSummary({ id: item.id, url: item.url, title: titleOf(item), opening: savedOpening(item), saved: item.aiSummary });
   if (act === 'edit') openEditor({ item });
   if (act === 'share') shareArticle(titleOf(item), item.url, () => toast(i18n.t('toast.copied')));
   if (act === 'delete') removeItem(item.id);
@@ -561,7 +571,8 @@ $('suggestions').addEventListener('click', (e) => {
   card.classList.add('leaving');
   setTimeout(() => {
     if (act === 'save') {
-      const item = makeItem({ url: s.url, title: s.title, description: s.description, image: s.image, site: s.site, published: s.published, tags: s.tags, via: 'discover' });
+      const summary = summaries.get(summaryId(s.url));
+      const item = makeItem({ url: s.url, title: s.title, description: s.description, image: s.image, site: s.site, published: s.published, tags: s.tags, via: 'discover', aiSummary: summary && toSave(summary) });
       store.do({ type: 'add-item', item });
       toast(i18n.t('suggestion.saved'), i18n.t('suggestion.editTags'), () => openEditor({ item: store.lib.items.find((i) => i.id === item.id) }));
     } else {
@@ -580,7 +591,7 @@ $('sum-key-form').addEventListener('submit', (e) => {
   $('sum-key').value = '';
   writeSummary();
 });
-$('sum-retry').addEventListener('click', writeSummary);
+$('sum-retry').addEventListener('click', () => { summaries.delete(summaryId(summaryArticle.url)); writeSummary(); });
 $('summary').addEventListener('close', () => { summaryRequest?.abort(); $('sum-key').value = ''; });
 
 $('site-form').addEventListener('submit', (e) => {
