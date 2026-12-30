@@ -1,6 +1,7 @@
-import { APP_URL, cachedLibrary, canSave, commit, connect, disconnect, freshLibrary, getConfig, itemFromPage, parseCode, readTab } from './common.js';
+import { APP_URL, cachedLibrary, canSave, commit, connect, disconnect, freshLibrary, getConfig, itemFromPage, parseCode, readTab, readText } from './common.js';
 import { cleanTag, cleanTags, findItem, findSite, hostOf, tagCounts } from './shared/lib.js';
 import { shareLink } from './shared/share.js';
+import { summarize, SummaryError } from './shared/summarize.js';
 
 const $ = (id) => document.getElementById(id);
 const show = (id) => { for (const s of ['connect', 'save', 'nope', 'menu']) $(s).hidden = s !== id; };
@@ -140,6 +141,76 @@ async function readDraft() {
 }
 const forgetDraft = () => chrome.storage.local.set({ draft: null });
 
+// ─── Summarize ─────────────────────────────────────────────────────────────────────
+
+const SUMMARY_ERRORS = {
+  key: () => 'Anthropic didn’t accept that key. Check it and paste it again.',
+  rate: () => 'Too many requests at once. Wait a minute and try again.',
+  credit: () => 'Your Anthropic account is out of credit. Add some in the Claude Console, then try again.',
+  rejected: ({ why }) => `Anthropic turned the request down: ${why}`,
+  network: () => 'Can’t reach Anthropic. Check your connection and try again.',
+  status: ({ status }) => `Anthropic had a problem (error ${status}). Try again in a moment.`,
+  declined: () => 'Claude declined to summarize this page.',
+  reply: () => 'Claude’s answer didn’t come through properly. Try again.',
+};
+const claudeKey = async () => (await chrome.storage.local.get('claudeKey')).claudeKey || '';
+
+/** Shows one state of the summary: whatever isn't given is hidden. */
+function showSummary({ note = '', text = '', points = [], error = '', askKey = false }) {
+  $('sum-note').textContent = note;
+  $('sum-note').hidden = !note;
+  $('sum-text').textContent = text;
+  $('sum-points').replaceChildren(...points.map((p) => Object.assign(document.createElement('li'), { textContent: p })));
+  $('sum-result').hidden = !text;
+  $('sum-error').textContent = error;
+  $('sum-error').hidden = !error;
+  $('key-form').hidden = !askKey;
+  $('summary').hidden = !(note || text || error || askKey);
+  if (askKey) $('claude-key').focus();
+}
+function showResult({ basis, summary, points }) {
+  if (basis === 'none') showSummary({ note: 'There’s no article here that Claude could summarize.' });
+  else showSummary({ text: summary, points, note: basis === 'opening' ? 'Only the opening of this article could be read, so this covers just that.' : '' });
+}
+
+// The popup closes when you click away, so the last summary is kept until you quit the browser.
+async function keptSummary() {
+  const { summary } = await chrome.storage.session?.get('summary') ?? {};
+  return summary?.url === tab.url ? summary.result : null;
+}
+
+async function writeSummary() {
+  const key = await claudeKey();
+  if (!key) { showSummary({ askKey: true }); return; }
+  const btn = $('sum-btn');
+  const { url } = tab;
+  btn.disabled = true;
+  showSummary({ note: 'Reading the page…' });
+  try {
+    const [text, { url: address, title }] = await Promise.all([readText(tab), reading]);
+    const result = await summarize({ url: address, title, text }, { key });
+    if (result.basis !== 'none') await chrome.storage.session?.set({ summary: { url, result } });
+    showResult(result);
+  } catch (e) {
+    showSummary({ error: e instanceof SummaryError ? SUMMARY_ERRORS[e.code](e.vars) : e.message, askKey: e.code === 'key' });
+  } finally {
+    btn.disabled = false;
+  }
+}
+$('sum-btn').addEventListener('click', writeSummary);
+$('key-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const key = $('claude-key').value.trim();
+  if (!key) return;
+  await chrome.storage.local.set({ claudeKey: key });
+  $('claude-key').value = '';
+  writeSummary();
+});
+$('forget-key').addEventListener('click', async () => {
+  await chrome.storage.local.set({ claudeKey: '' });
+  $('key-row').hidden = true;
+});
+
 $('remove').addEventListener('click', async () => {
   try {
     lib = await commit([{ type: 'delete-item', id: existing.id }]);
@@ -174,6 +245,9 @@ $('watch-btn').addEventListener('click', async () => {
 
 $('menu-btn').addEventListener('click', async () => {
   $('repo-name').textContent = (await getConfig())?.repo || '';
+  const key = await claudeKey();
+  $('key-row').hidden = !key;
+  $('key-end').textContent = key.slice(-4);
   const commands = await Promise.resolve(chrome.commands?.getAll?.()).catch(() => []) || [];
   const shortcut = commands.find((c) => c.name === '_execute_action')?.shortcut;
   if (shortcut) $('shortcut').textContent = shortcut;
@@ -182,6 +256,7 @@ $('menu-btn').addEventListener('click', async () => {
 $('back').addEventListener('click', start);
 $('disconnect').addEventListener('click', async () => {
   await disconnect();
+  await chrome.storage.session?.clear();
   start();
 });
 
@@ -195,6 +270,7 @@ async function start() {
   if (!canSave(tab?.url)) { show('nope'); return; }
   lib = await cachedLibrary();
   page = { url: tab.url, title: tab.title || '' };
+  reading = readTab(tab);
   show('save');
   $('title').value = page.title;
   const site = hostOf(page.url);
@@ -207,9 +283,10 @@ async function start() {
   if (draft) { tags = [...draft.tags]; $('note').value = draft.note; $('title').value = draft.title || page.title; }
   renderTags();
   $('tag-input').focus();
+  const kept = await keptSummary();
+  if (kept) showResult(kept); else showSummary({});
 
-  // Read the page itself, and check GitHub for the latest library, at the same time.
-  reading = readTab(tab);
+  // Meanwhile the page itself is being read. Check GitHub for the latest library too.
   const [captured, fresh] = await Promise.all([reading, freshLibrary().catch(() => null)]);
   page = captured;
   if (page.site) $('site').textContent = page.site;

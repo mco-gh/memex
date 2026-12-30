@@ -39,3 +39,14 @@ export function capturePage() {
     selection: String(getSelection() || '').trim().slice(0, 1000),
   };
 }
+
+/** Runs inside the page too, but only when you press Summarize: the text of its article. */
+export function captureText() {
+  const MAX = 120_000;   // characters: about 30,000 tokens, far longer than most articles
+  const read = (el) => (el?.innerText || '').replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+  // Comments and links to other stories can be articles too: the longest one is the real one.
+  let text = [...document.querySelectorAll('article')].map(read).reduce((a, b) => (b.length > a.length ? b : a), '');
+  if (text.length < 600) text = read(document.querySelector('main, [role="main"]'));
+  if (text.length < 600) text = read(document.body);
+  return text.length > MAX ? `${text.slice(0, MAX)}\n[The rest is left out: the page is very long.]` : text;
+}

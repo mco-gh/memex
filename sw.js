@@ -1,7 +1,7 @@
 // Offline support: precache the app shell, fetch fresh when online, fall back to the cache
 // offline. GitHub's API is another origin and is never cached here.
 // Bump VERSION whenever any file below changes.
-const VERSION = 'v19';
+const VERSION = 'v20';
 const CACHE = `memex-${VERSION}`;
 const ASSETS = [
   './',
@@ -23,6 +23,7 @@ const ASSETS = [
   './shared/github.js',
   './shared/share.js',
   './shared/sites.js',
+  './shared/summarize.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

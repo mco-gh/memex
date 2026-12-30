@@ -2,7 +2,7 @@
 // your library (so the popup opens instantly), and saving.
 import { Library } from './shared/github.js';
 import { hostOf, makeItem, normalizeLibrary } from './shared/lib.js';
-import { capturePage } from './capture.js';
+import { capturePage, captureText } from './capture.js';
 
 export const APP_URL = 'https://mco.dev/memex/';
 
@@ -66,6 +66,16 @@ export async function readTab(tab) {
     return { ...base, ...result, title: result.title || base.title };
   } catch {
     return base;
+  }
+}
+
+/** The text of the article in a tab, or '' where pages can't be read (a PDF, say). */
+export async function readText(tab) {
+  try {
+    const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: captureText });
+    return result || '';
+  } catch {
+    return '';
   }
 }
 

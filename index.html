@@ -231,6 +231,36 @@
     </form>
   </dialog>
 
+  <!-- ───────── Summary ───────── -->
+  <dialog id="summary" closedby="any" aria-labelledby="summary-h">
+    <div class="dialog-head"><h2 data-i18n="summary" id="summary-h">Summary</h2></div>
+    <div class="dialog-body">
+      <p class="sum-title" id="sum-title"></p>
+      <div class="sum-status" role="status">
+        <p class="sum-busy" id="sum-busy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/></svg><span data-i18n="summary.busy">Reading the article…</span></p>
+        <p id="sum-note" class="sum-note" hidden></p>
+        <div id="sum-result" class="sum-result" hidden>
+          <p id="sum-text"></p>
+          <ul id="sum-points"></ul>
+          <p data-i18n="summary.by" class="help">Written by Claude, which can make mistakes.</p>
+        </div>
+      </div>
+      <p class="error" id="sum-error" role="alert" hidden></p>
+      <form id="sum-key-form" class="sum-key-form" hidden>
+        <p data-i18n-html="claude.about" class="help">Summaries are written by Anthropic’s Claude, using your own API key. Each one usually costs a few cents, billed to your Anthropic account. You can <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">create a key in the Claude Console</a>.</p>
+        <label data-i18n="claude.key" class="field-label" for="sum-key">Anthropic API key</label>
+        <input type="password" id="sum-key" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="sum-key-help" required>
+        <p data-i18n="claude.help" class="help" id="sum-key-help">Your key is kept in this browser and sent only to Anthropic. For each summary, Anthropic gets the article’s address and title and the opening text Memex has of it, but not your tags or note.</p>
+        <button data-i18n="claude.go" class="primary-btn">Save key and summarize</button>
+      </form>
+    </div>
+    <form method="dialog" class="dialog-foot">
+      <button data-i18n="summary.retry" type="button" class="soft-btn" id="sum-retry" hidden>Try again</button>
+      <a data-i18n="summary.open" class="soft-btn" id="sum-open" target="_blank" rel="noopener">Open article ↗</a>
+      <button data-i18n="close" class="primary-btn" autofocus>Close</button>
+    </form>
+  </dialog>
+
   <!-- ───────── Settings ───────── -->
   <dialog id="settings" closedby="any" aria-labelledby="settings-h">
     <div class="dialog-head"><h2 data-i18n="settings" id="settings-h">Settings</h2></div>
@@ -263,6 +293,12 @@
           <input data-i18n-placeholder="tags.new" type="text" id="new-tag" placeholder="New tag" maxlength="40" autocomplete="off">
           <button data-i18n="tags.create" class="soft-btn">Create</button>
         </form>
+      </fieldset>
+
+      <fieldset class="field" id="claude-field" hidden>
+        <legend data-i18n="claude.field">Summaries</legend>
+        <p class="help" id="claude-state"></p>
+        <div class="btn-row"><button data-i18n="claude.remove" type="button" class="soft-btn danger" id="claude-forget">Remove key</button></div>
       </fieldset>
 
       <div class="lang-row">
@@ -358,9 +394,10 @@
       <section>
         <h3 data-i18n="nav.privacy">Privacy</h3>
         <ul>
-          <li data-i18n-html="privacy.1">Memex has <b>no server</b> and no accounts. This page and the extension send what you save <b>only to GitHub</b>, using your token.</li>
+          <li data-i18n-html="privacy.1">Memex has <b>no server</b> and no accounts. This page and the extension send what you save <b>only to GitHub</b>, using your token, unless you ask for a summary.</li>
           <li data-i18n-html="privacy.2">Your library is a file in <b>your own private repo</b>. You can read it, edit it, download it or delete it there, and every change is in its history.</li>
-          <li data-i18n-html="privacy.3">Discovery runs in <b>your</b> GitHub account. The language model runs on the runner itself, so <b>nothing you save is sent to an AI service</b>.</li>
+          <li data-i18n-html="privacy.3">Discovery runs in <b>your</b> GitHub account. The language model runs on the runner itself, so discovery sends <b>nothing to an AI service</b>.</li>
+          <li data-i18n-html="privacy.7">When you press <b>Summarize</b>, and only then, that article’s address and title and the opening text Memex has of it go to <b>Anthropic</b>, with your own API key. In the extension, the page’s text goes too. Your tags and notes never do.</li>
           <li data-i18n="privacy.4">The discovery job also reads the public sites you chose to watch, and the articles you saved.</li>
           <li data-i18n-html="privacy.5">Like all of mco.dev, this page (but not the extension) counts visits, without cookies. What you save or open is never included. See the <a href="https://mco.dev/privacy/#memex" target="_blank" rel="noopener">privacy page</a>.</li>
           <li data-i18n-html="privacy.6">The full <a href="./privacy.html">privacy policy</a> says exactly what the extension reads and where it goes.</li>

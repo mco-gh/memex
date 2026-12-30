@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Memex
 
-> Last Updated: 2026-12-29
+> Last Updated: 2026-12-30
 >
 > **Live:** https://chromewebstore.google.com/detail/memex/llafjejginlonnohdbomalmhmbahanbl
 
@@ -11,7 +11,7 @@ All file paths here are inside `/Users/mco/p/mco.dev/apps/memex`.
 ## Before you start (once, for both stores)
 
 **1. Check the ZIPs.** You need `dist/memex-chrome.zip` and `dist/memex-firefox.zip`,
-version 0.5.0. `dist/` isn't in git, so if it's missing or out of date, either run
+version 0.6.0. `dist/` isn't in git, so if it's missing or out of date, either run
 `scripts/package-extension.sh` in this folder, or download both ZIPs from
 https://github.com/mco-gh/memex/releases/latest (they're the same files).
 
@@ -61,6 +61,7 @@ Your library lives in a private GitHub repository in your own account. There's n
 
 FEATURES
 • Add to Memex: save the page you're on from the toolbar button, the right-click menu (for a page or a link) or the Alt+Shift+M shortcut. Add tags and a note; selected text becomes the note.
+• Summarize: get the main point of the page you're on, and a few key ones, before you decide whether to save it. Written by Anthropic's Claude with your own API key (optional; Anthropic charges your account, usually a few cents a summary).
 • Share: send an article's title and link to someone from your device's share menu, or copy the link, without having to save it first. Your tags and note are never included.
 • Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night.
 • Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
@@ -72,12 +73,12 @@ GETTING STARTED
 3. Open this extension and paste the code. That's it.
 
 PRIVACY
-The extension reads a page only when you ask it to. Saving a page reads its address, title, summary, site name and first paragraphs, and any text you've selected. Watching a site saves its name and address and the RSS feeds it advertises. It sends that only to GitHub, into your own private repository, using the token you created. If you press Share, the page's title and link go to the app or person you pick, or the link is copied. Nothing goes to the developer, and there are no analytics, ads or trackers. Discovery runs inside your GitHub account, and its language model runs there too, so nothing you save is sent to an AI service. Privacy policy: https://mco.dev/memex/privacy.html
+The extension reads a page only when you ask it to. Saving a page reads its address, title, summary, site name and first paragraphs, and any text you've selected. Watching a site saves its name and address and the RSS feeds it advertises. It sends what you save only to GitHub, into your own private repository, using the token you created. If you press Share, the page's title and link go to the app or person you pick, or the link is copied. If you press Summarize, and only then, the page's address, title and text go to Anthropic, using your own API key; your tags and note don't. Nothing goes to the developer, and there are no analytics, ads or trackers. Discovery runs inside your GitHub account, and its language model runs there too, so discovery sends nothing to an AI service. Privacy policy: https://mco.dev/memex/privacy.html
 
 PERMISSIONS
-• Active tab and scripting: read the page you're on, only when you press Add to Memex or choose it from the right-click menu.
+• Active tab and scripting: read the page you're on, only when you open Memex on it, press Summarize or choose Memex from the right-click menu.
 • Context menus: the "Add page to Memex", "Add link to Memex" and "Watch this site in Memex" menu items.
-• Storage: remembers your repository name, your access token and a copy of your library, on your computer.
+• Storage: remembers your repository name, your access token, a copy of your library and, if you use Summarize, your Anthropic API key, on your computer.
 
 Named after the memex, the desk Vannevar Bush imagined in 1945's "As We May Think". Not affiliated with GitHub or with any other product called Memex.
 
@@ -116,7 +117,7 @@ the app's demo (example.com links), not real publications.
 **Single purpose**:
 
 ```
-Saves the web page the user chooses (its address, title and opening text, with the user's tags and note) to the user's own Memex reading library, stored in a private GitHub repository the user owns.
+Saves the web page the user chooses (its address, title and opening text, with the user's tags and note) to the user's own Memex reading library, stored in a private GitHub repository the user owns. To help the user decide whether to save a page, it can also show a short summary of it.
 ```
 
 **Permission justifications**:
@@ -124,21 +125,22 @@ Saves the web page the user chooses (its address, title and opening text, with t
 | Permission | Justification to paste |
 |------------|------------------------|
 | `activeTab` | When the user presses the toolbar button, the keyboard shortcut or a right-click menu item, the extension reads the current tab's address and title so it can save that page, or add its site to the sites the user watches, in the user's library. It has no access to any tab the user hasn't acted on. |
-| `scripting` | Together with activeTab, runs one function in the page the user is acting on, at that moment only, to read its title, summary, site name, preview image address, first few paragraphs (at most 1,200 characters), any text the user selected, and the RSS feed addresses the page advertises. Nothing is injected into pages otherwise. |
+| `scripting` | Together with activeTab, runs one function in the page the user is acting on, at that moment only, to read its title, summary, site name, preview image address, first few paragraphs (at most 1,200 characters), any text the user selected, and the RSS feed addresses the page advertises. If the user presses Summarize, a second function reads the text of the article on that page (at most 120,000 characters) so it can be summarized. Nothing is injected into pages otherwise. |
 | `contextMenus` | Adds three right-click items: "Add page to Memex", "Add link to Memex" and "Watch this site in Memex". |
-| `storage` | Keeps the user's settings on their computer: the name of their library repository, the GitHub access token they created for it, and a cached copy of their library so the popup opens instantly and can show their tags. If the user presses Share, it also keeps the title, tags and note they had typed, in case the share menu closes the popup, until they save the page or share another. |
+| `storage` | Keeps the user's settings on their computer: the name of their library repository, the GitHub access token they created for it, and a cached copy of their library so the popup opens instantly and can show their tags. If the user presses Share, it also keeps the title, tags and note they had typed, in case the share menu closes the popup, until they save the page or share another. If the user uses Summarize, it keeps the Anthropic API key they entered, and the last summary until the browser is closed. |
 
-There are no host permissions: the extension talks only to api.github.com, which allows
-cross-origin requests, so none are needed.
+There are no host permissions: the extension talks only to api.github.com and, for summaries,
+api.anthropic.com. Both allow cross-origin requests, so none are needed.
 
-**Remote code**: No, I am not using remote code. (All JavaScript is in the package.)
+**Remote code**: No, I am not using remote code. (All JavaScript is in the package,
+including Anthropic's SDK, `vendor/anthropic.js`, which is minified but not obfuscated.)
 
 **Data usage**: tick these, because what the user saves is sent to GitHub (into the user's
-own repository):
+own repository), and a page they ask to summarize is sent to Anthropic (with the user's own key):
 
-- [x] **Authentication information**: the GitHub access token the user pastes in, kept in extension storage and sent only to GitHub to read and write the user's repository.
-- [x] **Web history**: the address and title of each page the user chooses to save. (Not their browsing history: only pages they press Add to Memex on.)
-- [x] **Website content**: the summary, first paragraphs and selected text of a page the user chooses to save.
+- [x] **Authentication information**: the GitHub access token the user pastes in, kept in extension storage and sent only to GitHub to read and write the user's repository; and, if they use Summarize, their Anthropic API key, sent only to Anthropic.
+- [x] **Web history**: the address and title of each page the user chooses to save or summarize. (Not their browsing history: only pages they press a button on.)
+- [x] **Website content**: the summary, first paragraphs and selected text of a page the user chooses to save, and the text of a page they choose to summarize.
 
 Leave the rest unticked (no personally identifiable info, health, financial, personal
 communications, location or user activity).
@@ -149,7 +151,8 @@ Certifications (check all three):
 - [x] I do not use or transfer user data to determine creditworthiness or for lending purposes
 
 (Sending the saved page to the user's own GitHub repository is the extension's single
-purpose, done at the user's request, which is an approved use.)
+purpose, done at the user's request, which is an approved use. So is sending a page to
+Anthropic for the summary the user asked for, with their own account.)
 
 **Privacy policy URL**: https://mco.dev/memex/privacy.html
 
@@ -179,19 +182,21 @@ Memex saves pages to the user's own GitHub repo. To test: open the extension, pa
    `https://chromewebstore.google.com/detail/memex/…`), so the Memex About box can offer
    an **Add to Chrome** button instead of the ZIP download, as Starweight's page does.
 
-## Updating to 0.5.0
+## Updating to 0.6.0
 
-1. Open the [dashboard](https://chrome.google.com/webstore/devconsole), choose **Memex**, then
+1. Check Summarize once with your own Anthropic key, on a real article, using `dist/chrome`
+   (**Load unpacked** on `chrome://extensions`).
+2. Open the [dashboard](https://chrome.google.com/webstore/devconsole), choose **Memex**, then
    **Package → Upload new package**, and pick `dist/memex-chrome.zip`.
-2. **Store listing** tab: replace the description with the one above (a "Share" line is new,
-   and the Privacy paragraph mentions it).
-3. **Privacy** tab: replace the `storage` justification with the one above. The data usage
-   ticks stay the same.
-4. **Test instructions** tab: The connection code reviewers already have works only while its `memex-review` repo
-   and token still exist (the token was set to last 30 days). If either is gone, make the test
-   library again (step 2 of "Before you start" in CHROMEWEBSTORE.md; one library and code does
-   for both stores), and replace the old code.
-5. Press **Submit for review**.
+3. **Store listing** tab: replace the description with the one above (a "Summarize" line is
+   new, and the Privacy and Permissions parts mention it).
+4. **Privacy** tab: replace the single purpose and the `scripting` and `storage`
+   justifications with the ones above. The data usage ticks stay the same.
+5. **Test instructions** tab: the connection code reviewers already have works only while its
+   `memex-review` repo and token still exist (the token was set to last 30 days). If either
+   is gone, make the test library again (step 2 of "Before you start") and replace the old
+   code. Never give reviewers an Anthropic key: Summarize is optional, and without one it shows the key form.
+6. Press **Submit for review**. The updated privacy policy must be live on mco.dev by then.
 
 There are no new permissions, so people who have it installed won't be asked anything.
 
@@ -207,8 +212,9 @@ email-like address.)
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Ready to submit |
-| 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Published (seen live 2026-12-29) |
+| 0.6.0 | | Summarize button: a short summary of the page, with the user's own Anthropic key | Not submitted |
+| 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Published (live by 2026-12-30) |
+| 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Published, superseded by 0.5.0 |
 | 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-13 |
 | 0.3.0 | 2026-12-11 | First store submission: privacy policy, excerpt capped at 1,200 characters, Firefox id memex@mco.dev | Superseded by 0.3.1 |
 | 0.2.0 | 2026-12-11 | Renamed from Reader to Memex; shortcut Alt+Shift+M | GitHub release only |
@@ -223,6 +229,9 @@ email-like address.)
   api.github.com. The setup page recommends a fine-grained token limited to the one repo.
 - **The name**: "memex" is Vannevar Bush's 1945 term for a personal library machine. The
   listing says it isn't affiliated with other products using the word.
+
+- **Summaries**: only when the user presses Summarize, the page's address, title and text go to
+  api.anthropic.com with the user's own API key, which is kept in `chrome.storage.local`.
 
 ### Rejection History
 

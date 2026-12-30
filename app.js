@@ -4,6 +4,7 @@ import { PUBLIC_OK_KEY, Store } from './store.js';
 import { cleanTag, cleanTags, decodeVector, fold, hostOf, makeItem, nearest, normalizeUrl, parseQuery, search, tagCounts } from './shared/lib.js';
 import { shareLink } from './shared/share.js';
 import { siteStatus, timeAgo } from './shared/sites.js';
+import { summarize, SummaryError } from './shared/summarize.js';
 import { GitHubError } from './shared/github.js';
 
 i18n.startLanguage('memex:lang');
@@ -57,6 +58,7 @@ const ICON = {
   share: '<svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg>',
   save: '<svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',
   no: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  summarize: '<svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h8"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
 };
 
@@ -184,6 +186,7 @@ function itemCard(item, terms, waiting) {
     <div class="item-foot">
       ${item.tags.map((t) => `<button type="button" class="tag" style="--h:${hue(t)}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}
       <span class="item-actions">
+        <button type="button" class="mini" data-act="summarize" title="${esc(i18n.t('item.summarizeTitle'))}">${ICON.summarize}<span>${i18n.t('item.summarize')}</span></button>
         <button type="button" class="mini" data-act="similar" title="${esc(i18n.t('item.similarTitle'))}">${ICON.similar}<span>${i18n.t('item.similar')}</span></button>
         <button type="button" class="mini" data-act="share" title="${esc(i18n.t('item.shareTitle'))}">${ICON.share}<span>${i18n.t('item.share')}</span></button>
         <button type="button" class="mini" data-act="edit" title="${esc(i18n.t('item.editTitle'))}">${ICON.edit}<span>${i18n.t('item.edit')}</span></button>
@@ -250,6 +253,7 @@ function renderDiscover() {
       <div class="item-foot">
         ${(s.tags || []).map((t) => `<span class="tag suggested" style="--h:${hue(t)}" title="${esc(i18n.t('suggestion.tag'))}">${esc(t)}</span>`).join('')}
         <span class="item-actions">
+          <button type="button" class="mini" data-act="summarize" title="${esc(i18n.t('item.summarizeTitle'))}">${ICON.summarize}<span>${i18n.t('item.summarize')}</span></button>
           <button type="button" class="mini" data-act="dismiss" title="${esc(i18n.t('suggestion.noTitle'))}">${ICON.no}<span>${i18n.t('suggestion.no')}</span></button>
           <button type="button" class="mini good" data-act="save" title="${esc(i18n.t('suggestion.saveTitle'))}">${ICON.save}<span>${i18n.t('save')}</span></button>
         </span>
@@ -422,6 +426,75 @@ function removeItem(id) {
   toast(i18n.t('toast.removed'), i18n.t('undo'), () => store.do({ type: 'add-item', item }));
 }
 
+// ─── Summaries ─────────────────────────────────────────────────────────────────────
+
+/** What Memex already has of an article's text, for sites that won't let Claude in. */
+function savedOpening(item) {
+  const extra = botItem(item.id);
+  return extra.text || item.excerpt || item.description || extra.description || '';
+}
+
+// The reader's own Anthropic key. It's sent nowhere but to Anthropic.
+const CLAUDE_KEY = 'memex:claude-key';
+const claudeKey = {
+  read: () => localStorage.getItem(CLAUDE_KEY) ?? '',
+  save: (key) => localStorage.setItem(CLAUDE_KEY, key),
+  forget: () => localStorage.removeItem(CLAUDE_KEY),
+};
+const summaries = new Map();   // already written, until the page closes
+
+let summaryArticle = null;
+let summaryRequest = null;   // aborts the one being written
+
+function openSummary(article) {
+  summaryArticle = article;
+  $('sum-title').textContent = article.title;
+  $('sum-open').href = article.url;
+  $('summary').showModal();
+  if (store.mode === 'demo') showSummary({ note: i18n.t('summary.demo') });
+  else if (!claudeKey.read()) askForKey();
+  else writeSummary();
+}
+
+/** Shows one state of the pop-up: whatever isn't given is hidden. */
+function showSummary({ busy = false, askKey = false, error = '', text = '', points = [], note = '', retry = false }) {
+  $('sum-busy').hidden = !busy;
+  $('sum-key-form').hidden = !askKey;
+  $('sum-error').textContent = error;
+  $('sum-error').hidden = !error;
+  $('sum-text').textContent = text;
+  $('sum-points').replaceChildren(...points.map((p) => Object.assign(document.createElement('li'), { textContent: p })));
+  $('sum-result').hidden = !text;
+  $('sum-note').textContent = note;
+  $('sum-note').hidden = !note;
+  $('sum-retry').hidden = !retry;
+}
+
+function askForKey(error = '') {
+  showSummary({ askKey: true, error });
+  $('sum-key').focus();
+}
+
+async function writeSummary() {
+  summaryRequest?.abort();
+  const request = summaryRequest = new AbortController();
+  showSummary({ busy: true });
+  const id = `${i18n.language()} ${summaryArticle.url}`;
+  try {
+    const result = summaries.get(id) ?? await summarize(summaryArticle, { key: claudeKey.read(), language: i18n.language(), signal: request.signal });
+    if (request.signal.aborted) return;
+    const { basis, summary, points } = result;
+    if (basis !== 'none') summaries.set(id, result);   // otherwise, asking again may go better
+    if (basis === 'none') showSummary({ note: i18n.t('summary.none') });
+    else showSummary({ text: summary, points, note: basis === 'opening' ? i18n.t('summary.opening') : '' });
+  } catch (e) {
+    if (request.signal.aborted) return;
+    const text = e instanceof SummaryError ? i18n.t(`summary.error.${e.code}`, e.vars) : e.message;
+    if (e.code === 'key') askForKey(text);
+    else showSummary({ error: text, retry: true });
+  }
+}
+
 // ─── Events ────────────────────────────────────────────────────────────────────────
 
 store.addEventListener('change', render);
@@ -459,6 +532,7 @@ $('items').addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]')?.dataset.act;
   const item = store.lib.items.find((i) => i.id === card.dataset.id);
   if (!item) return;
+  if (act === 'summarize') openSummary({ url: item.url, title: titleOf(item), opening: savedOpening(item) });
   if (act === 'edit') openEditor({ item });
   if (act === 'share') shareArticle(titleOf(item), item.url, () => toast(i18n.t('toast.copied')));
   if (act === 'delete') removeItem(item.id);
@@ -483,6 +557,7 @@ $('suggestions').addEventListener('click', (e) => {
   if (!card || !act) return;
   const s = suggestions().find((x) => x.url === card.dataset.url);
   if (!s) return;
+  if (act === 'summarize') { openSummary({ url: s.url, title: s.title, opening: s.description || '' }); return; }
   card.classList.add('leaving');
   setTimeout(() => {
     if (act === 'save') {
@@ -496,6 +571,17 @@ $('suggestions').addEventListener('click', (e) => {
   }, 250);
 });
 $('look-now').addEventListener('click', lookNow);
+
+$('sum-key-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const key = $('sum-key').value.trim();
+  if (!key) return;
+  claudeKey.save(key);
+  $('sum-key').value = '';
+  writeSummary();
+});
+$('sum-retry').addEventListener('click', writeSummary);
+$('summary').addEventListener('close', () => { summaryRequest?.abort(); $('sum-key').value = ''; });
 
 $('site-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -589,6 +675,9 @@ function renderSettings() {
     $('conn-state').innerHTML = i18n.t(`conn.${access}`, { repo: `<b>${esc(store.config.repo)}</b>` });
     $('open-repo').href = `https://github.com/${store.config.repo}`;
   }
+  const key = claudeKey.read();
+  $('claude-field').hidden = !key;
+  $('claude-state').textContent = i18n.t('claude.state', { end: key.slice(-4) });
   renderEmbed();
   const s = store.lib.settings;
   $('pickiness').value = s.minScore;
@@ -652,8 +741,10 @@ $('copy-code').addEventListener('click', async () => {
 $('disconnect').addEventListener('click', async () => {
   if (!confirm(i18n.t('disconnect.ask'))) return;
   $('settings').close();
+  claudeKey.forget();
   await store.disconnect();
 });
+$('claude-forget').addEventListener('click', () => { claudeKey.forget(); renderSettings(); });
 $('pickiness').addEventListener('input', () => { $('pickiness-value').textContent = percent($('pickiness').value); });
 $('pickiness').addEventListener('change', () => store.do({ type: 'settings', patch: { minScore: Number($('pickiness').value) } }));
 $('per-night').addEventListener('change', () => store.do({ type: 'settings', patch: { perNight: Number($('per-night').value) } }));

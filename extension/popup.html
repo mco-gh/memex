@@ -37,6 +37,23 @@
         <textarea id="title" rows="2" aria-label="Title" maxlength="300"></textarea>
       </div>
     </div>
+    <button type="button" class="soft" id="sum-btn" title="Read a short summary before you decide">Summarize</button>
+    <div class="summary" id="summary" role="region" aria-label="Summary" tabindex="0" hidden>
+      <p class="hint" id="sum-note" role="status" hidden></p>
+      <div id="sum-result" hidden>
+        <p id="sum-text"></p>
+        <ul id="sum-points"></ul>
+        <p class="hint">Written by Claude, which can make mistakes.</p>
+      </div>
+      <p class="error" id="sum-error" role="alert" hidden></p>
+      <form id="key-form" hidden>
+        <p class="hint">Summaries are written by Anthropic’s Claude, using your own API key. Each one usually costs a few cents, billed to your Anthropic account. You can <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">create a key in the Claude Console</a>.</p>
+        <label for="claude-key">Anthropic API key</label>
+        <input type="password" id="claude-key" autocomplete="off" spellcheck="false" aria-describedby="key-help" required>
+        <p class="hint" id="key-help">Your key is kept in this browser and sent only to Anthropic. When you press Summarize, Anthropic gets this page’s address, title and text, but not your tags or note.</p>
+        <button class="primary">Save key and summarize</button>
+      </form>
+    </div>
     <label for="tag-input">Tags</label>
     <div class="tag-input" id="tags"><input id="tag-input" placeholder="Add a tag, then Enter" autocomplete="off" maxlength="40"></div>
     <div class="quick-tags" id="quick-tags"></div>
@@ -64,6 +81,7 @@
   <section id="menu" hidden>
     <h1>Settings</h1>
     <p>Connected to <b id="repo-name"></b>.</p>
+    <p id="key-row" hidden>Your Anthropic API key, ending in <b id="key-end"></b>, is kept in this browser. <button type="button" class="link danger" id="forget-key">Remove key</button></p>
     <p class="hint">Shortcut: <kbd id="shortcut">Alt+Shift+M</kbd> opens this. Right-click a page or link for “Add to Memex”.</p>
     <div class="actions">
       <button type="button" class="soft" id="back">Back</button>

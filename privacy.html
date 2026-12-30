@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Memex privacy policy</title>
-  <meta name="description" content="What the Memex app and browser extension read, where it goes (only your own GitHub repo), and what stays on your computer.">
+  <meta name="description" content="What the Memex app and browser extension read, where it goes, and what stays on your computer.">
   <meta name="color-scheme" content="light">
   <script>
     try { document.querySelector('meta[name="color-scheme"]').content = JSON.parse(localStorage.getItem('memex:scheme')) ?? 'light'; } catch {}
@@ -46,12 +46,12 @@
 
       <section class="card">
         <h2>The short version</h2>
-        <p>Memex has no server of its own, no accounts and no ads. What you save goes to <b>one place: a private GitHub repository in your own GitHub account</b>, which you create and control. The developer never receives it and can’t see it.</p>
+        <p>Memex has no server of its own, no accounts and no ads. What you save goes to <b>one place: a private GitHub repository in your own GitHub account</b>, which you create and control. The developer never receives it and can’t see it. The one exception is a summary: if you ask for one, that article goes to Anthropic, as described below.</p>
       </section>
 
       <section class="card">
         <h2>What the extension reads</h2>
-        <p>The extension reads a page <b>only when you ask it to</b>: when you press <b>Add to Memex</b>, choose <b>Add page</b> or <b>Add link</b> from the right-click menu, or press <b>Watch this site</b>. It doesn’t run on pages in the background and doesn’t record the pages you visit.</p>
+        <p>The extension reads a page <b>only when you ask it to</b>: when you open it with its button or shortcut, press <b>Summarize</b>, or choose <b>Add page</b>, <b>Add link</b> or <b>Watch this site</b> from the right-click menu. What it reads is sent nowhere until you save, watch, share or summarize. It doesn’t run on pages in the background and doesn’t record the pages you visit.</p>
         <p>When you save a page, it reads:</p>
         <ul>
           <li>the page’s address and title;</li>
@@ -60,21 +60,24 @@
           <li>any text you’ve selected on the page, which becomes the article’s note.</li>
         </ul>
         <p>It adds the tags and note you type. When you press <b>Watch this site</b>, it saves the site’s name and address, and the addresses of any RSS feeds the page advertises. Feed addresses that look personal (with a token or key in them) are left out.</p>
+        <p>When you press <b>Summarize</b>, and only then, it reads the text of the article on the page (at most 120,000 characters).</p>
       </section>
 
       <section class="card">
         <h2>Where it goes</h2>
-        <p>The app and the extension send what you save <b>only to GitHub</b> (api.github.com), into the <code>library.json</code> file of your own repository. They use a fine-grained access token that you create on GitHub, which can be limited to that one repository. GitHub stores it under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub’s privacy statement</a>. Memex never sells, shares or transfers your data to anyone else, and never uses it for anything but showing you your library and suggestions.</p>
+        <p>The app and the extension send what you save to <b>GitHub</b> (api.github.com), into the <code>library.json</code> file of your own repository. They use a fine-grained access token that you create on GitHub, which can be limited to that one repository. GitHub stores it under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub’s privacy statement</a>. Apart from the two things below, which happen only when you ask, Memex never sells, shares or transfers your data to anyone else, and it never uses it for anything but showing you your library and suggestions.</p>
         <p>If you press <b>Share</b> on an article, its title and link go to the app or person you pick in your device’s share menu, or the link is copied. Your tags and note are never included.</p>
+        <p>If you press <b>Summarize</b> on an article in the web app, its address, its title and the opening text Memex has of it (at most 3,000 characters) go to <b>Anthropic</b> (api.anthropic.com), using an API key from your own Anthropic account. Anthropic’s Claude then opens the article and writes the summary. Your tags and note are never included. Anthropic handles the request under its <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a> and the terms of your account. Memex doesn’t save the summary to your library.</p>
+        <p>In the extension, what goes to Anthropic is the page’s address, title and text, <b>including on pages you’re signed in to</b>, so don’t press Summarize on a page you want to keep to yourself. If the text can’t be read, as with a PDF, only the address and title go, and Claude opens the page itself.</p>
       </section>
 
       <section class="card">
         <h2>What stays on your computer</h2>
         <ul>
-          <li><b>Extension:</b> your repository’s name, your access token and a copy of your library, in the browser’s extension storage. If you press <b>Share</b>, also the title, tags and note you had typed, until you save the page or share another. Disconnecting in the extension deletes them.</li>
-          <li><b>Web app:</b> the same, in the browser’s storage for mco.dev, plus your Appearance choice and any changes waiting to be sent while you’re offline. <b>Disconnect</b> in Settings deletes them.</li>
+          <li><b>Extension:</b> your repository’s name, your access token and a copy of your library, in the browser’s extension storage. If you press <b>Share</b>, also the title, tags and note you had typed, until you save the page or share another. If you use <b>Summarize</b>, also your Anthropic API key, and the last summary until you quit the browser. Disconnecting in the extension deletes them.</li>
+          <li><b>Web app:</b> the same, in the browser’s storage for mco.dev, plus your Appearance choice, your Anthropic API key if you’ve entered one, and any changes waiting to be sent while you’re offline. <b>Disconnect</b> in Settings deletes them.</li>
         </ul>
-        <p>Your token is only ever sent to GitHub.</p>
+        <p>Your GitHub token is only ever sent to GitHub, and your Anthropic key only to Anthropic. You can remove the key on its own in Settings.</p>
       </section>
 
       <section class="card">
@@ -84,7 +87,7 @@
 
       <section class="card">
         <h2>Nightly discovery</h2>
-        <p>Discovery is a GitHub Actions workflow inside <b>your</b> repository, running on GitHub’s computers under your account. It reads the articles you saved and the public sites you chose to watch, identifies itself as MemexBot, and obeys each site’s robots.txt. It turns articles into “meaning fingerprints” with a small language model that runs right there on the runner, so nothing is sent to an AI service. It writes its results into the <code>.memex/</code> folder of your repository and nowhere else.</p>
+        <p>Discovery is a GitHub Actions workflow inside <b>your</b> repository, running on GitHub’s computers under your account. It reads the articles you saved and the public sites you chose to watch, identifies itself as MemexBot, and obeys each site’s robots.txt. It turns articles into “meaning fingerprints” with a small language model that runs right there on the runner, so discovery sends nothing to an AI service. It writes its results into the <code>.memex/</code> folder of your repository and nowhere else.</p>
       </section>
 
       <section class="card" id="embed" hidden>

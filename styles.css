@@ -282,6 +282,15 @@ dialog::backdrop { background: rgb(20 10 30 / 0.4); backdrop-filter: blur(4px); 
 .dialog-body p, .dialog-body ul { margin: 0; }
 .dialog-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.6rem; padding: 0.8rem 1.4rem 1.2rem; }
 
+/* Summary */
+.sum-title { font-family: var(--serif); font-size: 1.2rem; line-height: 1.25; font-weight: 700; }
+.sum-status, .sum-result, .sum-key-form { display: flex; flex-direction: column; gap: 0.7rem; }
+.sum-result ul { padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.sum-busy { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--muted); }
+.sum-busy svg { inline-size: 1.2rem; block-size: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; animation: spin 1s linear infinite; }
+.sum-note { padding: 0.5rem 0.8rem; border-radius: 12px; background: var(--card-2); font-size: 0.9rem; }
+.sum-key-form .primary-btn { align-self: flex-start; }
+
 .tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; padding: 0.45rem 0.6rem; border-radius: 14px; border: 2px solid var(--border); background: var(--bg); cursor: text; }
 .tag-input:focus-within { border-color: var(--violet); }
 .tag-input input { flex: 1; min-inline-size: 8rem; inline-size: auto; padding: 0.2rem; border: 0; background: none; }

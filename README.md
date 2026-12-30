@@ -5,6 +5,7 @@ Save what you read. Find more like it. **[mco.dev/memex](https://mco.dev/memex/)
 - **Save** any article with one click from the browser extension ([Chrome Web Store](https://chromewebstore.google.com/detail/memex/llafjejginlonnohdbomalmhmbahanbl), which also works in Edge and Brave; [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/memex-library/)), the app's Add button, a bookmarklet, or the share menu once the app is installed on Android. Add tags and a note if you like.
 - **Search** your library: every word must match; `tag:name`, `site:host`, `"exact phrase"` and `-word` work too. Matches in titles count most, then tags, notes, summaries and the full text.
 - **Share** an article from its card, the Add and Edit dialogs or the extension, whether or not you save it: its title and link go to your device's share menu, or the link is copied where there isn't one. Tags and notes are never included.
+- **Summarize** an article from its card in the Library or Discover, or the page you're on from the extension, before you decide to save it: you get the main point and a few key ones, in the app's language. Claude writes the summary, using your own Anthropic API key, which stays in your browser. The extension gives it the page's text; for the app, Claude opens the article itself, and if the site won't let it in, the summary covers only the opening that Memex has, and says so.
 - **Watch** sites. Every night Memex checks them for new articles and suggests the ones closest in meaning to what you've saved. Saving a suggestion or dismissing it ("Not for me") changes what it picks next time: it learns what you like.
 
 There's no Memex server. Your library is `library.json` in **your own private GitHub repo**, and the nightly discovery is a GitHub Actions workflow in that repo.
@@ -27,10 +28,11 @@ The name comes from the *memex*, the desk Vannevar Bush imagined in his 1945 ess
 | `i18n.js`, `languages/` | The app's text in English, French, Spanish and German, and the code that puts it on the page. The sample articles are translated too. The extension is in English only. |
 | `shared/lib.js` | The data model, shared by app, extension and engine: items, sites, tags, the change "ops", URL normalization, search, vectors. |
 | `shared/share.js` | The share menu, or copying the link, for the app and the extension. |
+| `shared/summarize.js`, `vendor/anthropic.js` | Summaries, for the app and the extension: the request to Claude, and Anthropic's SDK bundled into one file by `build/build.mjs` (`npm install && npm run build` in `build/`). The SDK is only downloaded when someone asks for a summary. |
 | `features.js` | Switches for features that are built but not on yet. |
 | `embed.html`, `embed.js` | Switched off in `features.js`. The read-only view other websites show in a frame: `embed.html?repo=you/memex-data`, with `&tag=` and `&theme=dark` or `auto` if you like. It reads a public repo without a token, and treats what's in it as untrusted. |
 | `shared/github.js` | GitHub REST calls. Every write re-reads `library.json` and re-applies the ops, so a save from the extension and an edit in the app never overwrite each other. |
-| `extension/` | The browser extension (MV3). `scripts/package-extension.sh` copies `shared/` in and builds `dist/chrome/`, `dist/firefox/` and their ZIPs. |
+| `extension/` | The browser extension (MV3). `scripts/package-extension.sh` copies `shared/` and `vendor/` in and builds `dist/chrome/`, `dist/firefox/` and their ZIPs, plus a ZIP of the source for Mozilla's reviewers. |
 | `engine/` | The discovery job. Polite fetching (robots.txt, one request a second per site, identifies as MemexBot), RSS/Atom discovery with a fallback to page links, Readability for article text, and [all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) embeddings computed on the runner. |
 | `template/` | The contents of [mco-gh/memex-data-template](https://github.com/mco-gh/memex-data-template), the template repo people copy as their private library. Its workflow checks out this repo's `engine/` and `shared/` each night, so engine fixes reach everyone without touching their repos. |
 

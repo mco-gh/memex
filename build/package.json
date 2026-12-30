@@ -1,0 +1,15 @@
+{
+  "name": "memex-build",
+  "private": true,
+  "type": "module",
+  "description": "Build tooling for Memex: bundles the Claude SDK the page loads for summaries",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
