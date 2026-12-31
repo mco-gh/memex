@@ -1,7 +1,7 @@
 // What the popup and the background script share: your connection, a cached copy of
 // your library (so the popup opens instantly), and saving.
 import { Library } from './shared/github.js';
-import { hostOf, makeItem, normalizeLibrary } from './shared/lib.js';
+import { BOT_DIR, hostOf, makeItem, normalizeLibrary } from './shared/lib.js';
 import { capturePage, captureText } from './capture.js';
 
 export const APP_URL = 'https://mco.dev/memex/';
@@ -48,6 +48,15 @@ export async function freshLibrary() {
   const { library } = await new Library(config).readLibrary();
   await chrome.storage.local.set({ library });
   return library;
+}
+
+/** The addresses of tonight's suggestions, as last read; pass true to read them again. */
+export async function suggested(fresh = false) {
+  if (!fresh) return (await chrome.storage.local.get('suggested')).suggested ?? [];
+  const file = await new Library(await getConfig()).readJSON(`${BOT_DIR}/suggestions.json`);
+  const keys = (file?.data?.items ?? []).map((s) => s.key);
+  await chrome.storage.local.set({ suggested: keys });
+  return keys;
 }
 
 export async function commit(ops) {

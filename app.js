@@ -4,6 +4,7 @@ import { PUBLIC_OK_KEY, Store } from './store.js';
 import { cleanTag, cleanTags, decodeVector, fold, hostOf, makeItem, nearest, normalizeUrl, parseQuery, search, tagCounts } from './shared/lib.js';
 import { shareLink } from './shared/share.js';
 import { siteStatus, timeAgo } from './shared/sites.js';
+import * as extension from './extension.js';
 import { summarize, SummaryError } from './shared/summarize.js';
 import { GitHubError } from './shared/github.js';
 
@@ -444,6 +445,7 @@ const claudeKey = {
 const summaries = new Map();   // already written, until the page closes
 
 let summaryArticle = null;
+let summaryShown = null;   // the result on screen
 let summaryRequest = null;   // aborts the one being written
 
 /** `saved` is the summary already kept with the article. A suggestion can be decided on right here. */
@@ -459,17 +461,25 @@ function openSummary({ saved, suggested = false, ...article }) {
   else writeSummary();
 }
 
-function showResult({ basis, summary, points }) {
-  if (basis === 'none') showSummary({ note: `${i18n.t('summary.none')} ${i18n.t('summary.extension')}` });
-  else if (basis === 'opening') showSummary({ text: summary, points, note: `${i18n.t('summary.opening')} ${i18n.t('summary.extension')}`, retry: true });
-  else showSummary({ text: summary, points });
+/** If Claude couldn't read it all, offers the extension, or says how it could help. */
+async function showResult(result) {
+  const { basis, summary, points } = result;
+  summaryShown = result;
+  if (basis === 'article') { showSummary({ text: summary, points }); return; }
+  const note = i18n.t(basis === 'none' ? 'summary.none' : 'summary.opening');
+  showSummary({ text: summary, points, note });
+  const access = await extension.access(summaryArticle.url);
+  if (summaryShown !== result) return;
+  const more = { allowed: i18n.t('summary.signIn'), ask: i18n.t('summary.canRead'), none: i18n.t('summary.extension') }[access];
+  showSummary({ text: summary, points, note: `${note} ${more}`, retry: access !== 'ask' && (basis === 'opening' || access === 'allowed'), full: access === 'ask' });
 }
 const toSave = ({ basis, summary, points }) => ({ text: summary, points, ...(basis === 'opening' ? { opening: true } : {}) });
 const summaryId = (url) => `${i18n.language()} ${url}`;
 
 /** Shows one state of the pop-up: whatever isn't given is hidden. */
-function showSummary({ busy = false, askKey = false, error = '', text = '', points = [], note = '', retry = false }) {
+function showSummary({ busy = '', full = false, askKey = false, error = '', text = '', points = [], note = '', retry = false }) {
   $('sum-busy').hidden = !busy;
+  $('sum-busy-text').textContent = busy;
   $('sum-key-form').hidden = !askKey;
   $('sum-error').textContent = error;
   $('sum-error').hidden = !error;
@@ -479,6 +489,7 @@ function showSummary({ busy = false, askKey = false, error = '', text = '', poin
   $('sum-note').textContent = note;
   $('sum-note').hidden = !note;
   $('sum-retry').hidden = !retry;
+  $('sum-full').hidden = !full;
 }
 
 function askForKey(error = '') {
@@ -486,14 +497,27 @@ function askForKey(error = '') {
   $('sum-key').focus();
 }
 
+/** From the whole text where the extension may read the site. Otherwise Claude opens it. */
+async function summaryOf(article, options) {
+  if (await extension.access(article.url) === 'allowed') {
+    const text = await extension.readArticle(article.url);
+    options.signal.throwIfAborted();
+    const result = text && await summarize({ url: article.url, title: article.title, text }, options);
+    if (result && result.basis !== 'none') return result;
+  }
+  options.signal.throwIfAborted();
+  return summarize(article, options);
+}
+
 async function writeSummary() {
   if (!claudeKey.read()) { askForKey(); return; }
   summaryRequest?.abort();
   const request = summaryRequest = new AbortController();
-  showSummary({ busy: true });
+  summaryShown = null;
+  showSummary({ busy: i18n.t('summary.busy') });
   const id = summaryId(summaryArticle.url);
   try {
-    const result = summaries.get(id) ?? await summarize(summaryArticle, { key: claudeKey.read(), language: i18n.language(), signal: request.signal });
+    const result = summaries.get(id) ?? await summaryOf(summaryArticle, { key: claudeKey.read(), language: i18n.language(), signal: request.signal });
     if (request.signal.aborted) return;
     showResult(result);
     if (result.basis === 'none') return;   // asking again may go better
@@ -608,7 +632,18 @@ $('sum-key-form').addEventListener('submit', (e) => {
   writeSummary();
 });
 $('sum-retry').addEventListener('click', () => { summaries.delete(summaryId(summaryArticle.url)); writeSummary(); });
-$('summary').addEventListener('close', () => { summaryRequest?.abort(); $('sum-key').value = ''; });
+$('sum-full').addEventListener('click', async () => {
+  const before = summaryShown;
+  const request = summaryRequest = new AbortController();
+  summaryShown = null;
+  showSummary({ busy: i18n.t('summary.allow') });
+  const allowed = await extension.askAccess(summaryArticle.url, request.signal);
+  if (request.signal.aborted) return;
+  if (!allowed) { showResult(before); return; }
+  summaries.delete(summaryId(summaryArticle.url));
+  writeSummary();
+});
+$('summary').addEventListener('close', () => { summaryShown = null; summaryRequest?.abort(); $('sum-key').value = ''; });
 
 $('site-form').addEventListener('submit', (e) => {
   e.preventDefault();

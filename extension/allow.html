@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Memex: read whole articles</title>
+  <link rel="stylesheet" href="popup.css">
+  <style>body { inline-size: auto; } section { padding: 1.1rem; gap: 0.8rem; }</style>
+  <script type="module" src="allow.js"></script>
+</head>
+<body>
+  <header><img src="icons/32.png" alt="" width="22" height="22"><b>Memex</b></header>
+  <section>
+    <h1>Read whole articles on <span id="site"></span>?</h1>
+    <p>When you press Summarize in Memex, the article opens in a background tab, as you’d see it yourself. Memex reads its text, sends it to Anthropic for the summary, and closes the tab.</p>
+    <p class="hint">Your browser asks you to confirm. Memex reads this site only when you ask it to.</p>
+    <div class="actions">
+      <span class="spacer"></span>
+      <button type="button" class="soft" id="no">Not now</button>
+      <button type="button" class="primary" id="yes">Allow</button>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Memex",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Save articles to your own private library with tags and notes. Each night, Memex finds new articles like the ones you save.",
   "homepage_url": "https://mco.dev/memex/",
   "action": {
@@ -23,6 +23,14 @@
     "storage",
     "contextMenus"
   ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://mco.dev/memex/*"
+    ]
+  },
   "commands": {
     "_execute_action": {
       "suggested_key": {

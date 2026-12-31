@@ -111,6 +111,42 @@ test('decide on a suggestion right from its summary', async ({ page }) => {
   await expect(button(popup(page), 'Save')).toBeHidden();
 });
 
+test('let the extension read a whole article on a site that won’t let Claude in', async ({ page }) => {
+  const requests = await fakeClaude(page, { opened: false });
+  // Stands in for the extension: you turn it down the first time it asks, and allow it the second.
+  await page.addInitScript(() => {
+    let asked = 0, allowed = false;
+    const answers = {
+      access: () => ({ allowed, asking: false }),
+      ask: () => { allowed = ++asked === 2; return { allowed, asking: false }; },
+      read: () => ({ text: allowed ? 'Every word, down to the last line.' : '' }),
+    };
+    window.chrome = { runtime: { sendMessage: (id, message, reply) => setTimeout(() => reply(answers[message.type]())) } };
+  });
+  await openLibrary(page);
+  await button(card(page, 'Bread takes time'), 'Summarize').click();
+  await popup(page).getByLabel('Anthropic API key').fill('sk-ant-right');
+  await button(popup(page), 'Save key and summarize').click();
+  await expect(popup(page)).toContainText('this covers only its opening');
+  await button(popup(page), 'Read the whole article').click();
+  await expect(popup(page)).toContainText('this covers only its opening');
+  expect(requests).toHaveLength(1);
+  await button(popup(page), 'Read the whole article').click();
+  await expect(popup(page)).toContainText('Good bread is mostly waiting.');
+  await expect(popup(page)).not.toContainText('only its opening');
+  await expect(button(popup(page), 'Read the whole article')).toBeHidden();
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).toContain('Every word, down to the last line.');
+  await button(popup(page), 'Close').click();
+
+  // From now on that site's articles are read in full right away.
+  await button(card(page, 'Benches make cities'), 'Summarize').click();
+  await expect(popup(page)).toContainText('Good bread is mostly waiting.');
+  await expect(popup(page)).not.toContainText('only its opening');
+  expect(requests).toHaveLength(3);
+  expect(requests[2]).toContain('Every word, down to the last line.');
+});
+
 test('the sample articles have nothing to summarize', async ({ page }) => {
   const requests = await fakeClaude(page);
   await openApp(page, { at: '/?demo' });

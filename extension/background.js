@@ -1,6 +1,7 @@
 // Right-click menu: "Add page to Memex", "Add link to Memex", "Watch this site".
 // The toolbar badge shows ✓ when a save worked and ! when it didn't.
 import { canSave, commit, getConfig, itemFromPage, readTab } from './common.js';
+import { ask, isAllowed, isAsking, readArticle } from './reader.js';
 import { makeItem } from './shared/lib.js';
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -34,6 +35,24 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     console.error(e);
     badge(tab, '!', '#d1225e');
   }
+});
+
+// The Memex web app asks for an article's text. The manifest lets no other site send this, and
+// Memex itself only from its own tab, not from inside another site's page.
+chrome.runtime.onMessageExternal?.addListener((message, sender, reply) => {
+  if (sender.frameId !== 0 || !/^https:\/\//.test(message?.url)) return;
+  (async () => {
+    try {
+      if (message.type === 'ask') await ask(message.url);
+      const allowed = await isAllowed(message.url);
+      if (message.type === 'read') reply({ text: allowed ? await readArticle(message.url) : '' });
+      else reply({ allowed, asking: await isAsking() });
+    } catch (e) {
+      console.error(e);
+      reply(null);
+    }
+  })();
+  return true;
 });
 
 function badge(tab, text, color) {

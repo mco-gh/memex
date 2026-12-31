@@ -1,5 +1,5 @@
-import { APP_URL, cachedLibrary, canSave, commit, connect, disconnect, freshLibrary, getConfig, itemFromPage, parseCode, readTab, readText } from './common.js';
-import { cleanTag, cleanTags, findItem, findSite, hostOf, tagCounts } from './shared/lib.js';
+import { APP_URL, cachedLibrary, canSave, commit, connect, disconnect, freshLibrary, getConfig, itemFromPage, parseCode, readTab, readText, suggested } from './common.js';
+import { cleanTag, cleanTags, findItem, findSite, hostOf, normalizeUrl, tagCounts } from './shared/lib.js';
 import { shareLink } from './shared/share.js';
 import { summarize, SummaryError } from './shared/summarize.js';
 
@@ -10,7 +10,7 @@ const hue = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + 
 $('open-app').href = APP_URL;
 $('setup-link').href = APP_URL;
 
-let tab, page, reading, lib, existing, tags = [];
+let tab, page, reading, lib, existing, tags = [], picks = [];
 let written;   // the summary on show, to keep with the article
 
 // ─── Connect ───────────────────────────────────────────────────────────────────────
@@ -89,6 +89,13 @@ function renderPage() {
   $('save-btn').textContent = existing ? 'Save changes' : 'Add to Memex';
   $('remove').hidden = !existing;
 
+  // An article Discover suggests, that you haven't saved: turn it down from here too.
+  const key = normalizeUrl(page.url);
+  const dismissed = lib.dismissed.includes(key);
+  $('suggested').hidden = !!existing || !picks.includes(key);
+  $('suggested-text').textContent = dismissed ? 'Got it: fewer like that.' : '✨ Memex suggested this';
+  $('dismiss-btn').textContent = dismissed ? 'Undo' : 'Not for me';
+
   const site = findSite(lib, page.url);
   const host = hostOf(page.url);
   $('watch-text').innerHTML = '';
@@ -111,6 +118,7 @@ async function save() {
       : { type: 'add-item', item: itemFromPage(page, { tags, note, title, aiSummary: written }) };
     lib = await commit([op]);
     await forgetDraft();
+    $('suggested').hidden = true;
     btn.textContent = existing ? 'Saved ✓' : 'Added ✓';
     // Close by itself, unless the site isn't watched yet: then stay, so you can watch it.
     if (findSite(lib, page.url)) setTimeout(() => window.close(), 900);
@@ -132,7 +140,7 @@ $('share-btn').addEventListener('click', async () => {
   const title = $('title').value.trim();
   await chrome.storage.local.set({ draft: { url: tab.url, savedAt: existing?.updatedAt, title, tags, note: $('note').value } });
   const result = await shareLink({ title, url: page.url });
-  btn.textContent = { copied: 'Link copied ✓', failed: 'Couldn’t share' }[result] ?? 'Share';
+  btn.textContent = { copied: 'Copied ✓', failed: 'Couldn’t share' }[result] ?? 'Share';
 });
 
 /** What you typed on this page before sharing it, unless the article was saved some other way since. */
@@ -167,6 +175,7 @@ function showSummary({ note = '', text = '', points = [], error = '', askKey = f
   $('sum-error').hidden = !error;
   $('key-form').hidden = !askKey;
   $('summary').hidden = !(note || text || error || askKey);
+  if (!$('summary').hidden) $('summary').scrollIntoView({ block: 'nearest' });   // its button is at the bottom
   if (askKey) $('claude-key').focus();
 }
 function showResult({ basis, summary, points }) {
@@ -242,6 +251,21 @@ $('remove').addEventListener('click', async () => {
     $('save-error').hidden = false;
   }
 });
+$('dismiss-btn').addEventListener('click', async () => {
+  const btn = $('dismiss-btn');
+  const url = normalizeUrl(page.url);
+  btn.disabled = true;
+  $('save-error').hidden = true;
+  try {
+    lib = await commit([{ type: lib.dismissed.includes(url) ? 'undismiss' : 'dismiss', url }]);
+    renderPage();
+  } catch (e) {
+    $('save-error').textContent = e.message;
+    $('save-error').hidden = false;
+  } finally {
+    btn.disabled = false;
+  }
+});
 $('watch-btn').addEventListener('click', async () => {
   const btn = $('watch-btn');
   const id = btn.dataset.siteId;
@@ -286,7 +310,7 @@ async function start() {
   if (!config) { show('connect'); $('code').focus(); return; }
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!canSave(tab?.url)) { show('nope'); return; }
-  lib = await cachedLibrary();
+  [lib, picks] = await Promise.all([cachedLibrary(), suggested()]);
   page = { url: tab.url, title: tab.title || '' };
   reading = readTab(tab);
   show('save');
@@ -306,8 +330,9 @@ async function start() {
   if (kept) showResult(kept); else showSummary({});
 
   // Meanwhile the page itself is being read. Check GitHub for the latest library too.
-  const [captured, fresh] = await Promise.all([reading, freshLibrary().catch(() => null)]);
+  const [captured, fresh, newest] = await Promise.all([reading, freshLibrary().catch(() => null), suggested(true).catch(() => null)]);
   page = captured;
+  if (newest) picks = newest;
   if (page.site) $('site').textContent = page.site;
   if (!existing && !draft && document.activeElement !== $('title')) $('title').value = page.title;
   if (fresh) {

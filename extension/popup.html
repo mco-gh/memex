@@ -29,7 +29,10 @@
 
   <!-- Saving a page -->
   <section id="save" hidden>
-    <p class="status" id="saved-status" hidden></p>
+    <div class="saved">
+      <p class="status" id="saved-status" hidden></p>
+      <button type="button" class="link danger" id="remove" hidden>Remove</button>
+    </div>
     <div class="page">
       <span class="fav" id="fav"></span>
       <div class="page-text">
@@ -37,7 +40,10 @@
         <textarea id="title" rows="2" aria-label="Title" maxlength="300"></textarea>
       </div>
     </div>
-    <button type="button" class="soft" id="sum-btn" title="Read a short summary before you decide">Summarize</button>
+    <div class="watch" id="suggested" hidden>
+      <span id="suggested-text" role="status"></span>
+      <button type="button" class="soft" id="dismiss-btn"></button>
+    </div>
     <div class="summary" id="summary" role="region" aria-label="Summary" tabindex="0" hidden>
       <p class="hint" id="sum-note" role="status" hidden></p>
       <div id="sum-result" hidden>
@@ -61,9 +67,8 @@
     <textarea id="note" rows="2" placeholder="Optional" maxlength="4000"></textarea>
     <p class="error" id="save-error" hidden></p>
     <div class="actions">
-      <button type="button" class="link danger" id="remove" hidden>Remove</button>
       <button type="button" class="soft" id="share-btn" title="Share the title and link, not your tags or note">Share</button>
-      <span class="spacer"></span>
+      <button type="button" class="soft" id="sum-btn" title="Read a short summary before you decide">Summarize</button>
       <button type="button" class="primary" id="save-btn">Add to Memex</button>
     </div>
     <div class="watch" id="watch-row">

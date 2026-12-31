@@ -237,7 +237,7 @@
     <div class="dialog-body">
       <p class="sum-title" id="sum-title"></p>
       <div class="sum-status" role="status">
-        <p class="sum-busy" id="sum-busy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/></svg><span data-i18n="summary.busy">Reading the article…</span></p>
+        <p class="sum-busy" id="sum-busy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/></svg><span id="sum-busy-text"></span></p>
         <p id="sum-note" class="sum-note" hidden></p>
         <div id="sum-result" class="sum-result" hidden>
           <p id="sum-text"></p>
@@ -250,12 +250,13 @@
         <p data-i18n-html="claude.about" class="help">Summaries are written by Anthropic’s Claude, using your own API key. Each one usually costs a few cents, billed to your Anthropic account. You can <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">create a key in the Claude Console</a>.</p>
         <label data-i18n="claude.key" class="field-label" for="sum-key">Anthropic API key</label>
         <input type="password" id="sum-key" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="sum-key-help" required>
-        <p data-i18n="claude.help" class="help" id="sum-key-help">Your key is kept in this browser and sent only to Anthropic. For each summary, Anthropic gets the article’s address and title and the opening text Memex has of it, but not your tags or note.</p>
+        <p data-i18n="claude.help" class="help" id="sum-key-help">Your key is kept in this browser and sent only to Anthropic. For each summary, Anthropic gets the article’s address and title and the opening text Memex has of it, or all of its text if you let the extension read it, but not your tags or note.</p>
         <button data-i18n="claude.go" class="primary-btn">Save key and summarize</button>
       </form>
     </div>
     <form method="dialog" class="dialog-foot">
       <button data-i18n="summary.retry" type="button" class="soft-btn" id="sum-retry" hidden>Try again</button>
+      <button data-i18n="summary.full" type="button" class="soft-btn" id="sum-full" hidden>Read the whole article</button>
       <a data-i18n="summary.open" class="soft-btn" id="sum-open" target="_blank" rel="noopener">Open article ↗</a>
       <button data-i18n="close" class="primary-btn" id="sum-close" autofocus>Close</button>
       <span class="sum-decide" id="sum-decide" hidden>

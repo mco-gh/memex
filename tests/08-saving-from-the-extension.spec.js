@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { button, makeHub, openLibrary, titles } = require('./helpers');
+const { LIBRARY, button, makeHub, openLibrary, titles } = require('./helpers');
 
 const APP = path.join(__dirname, '..');
 
@@ -60,4 +60,24 @@ test('connect the extension with the app’s code, save a page, and find it in t
 
   await page.reload();
   await expect(titles(page).filter({ hasText: 'Undo beats confirm' })).toBeVisible();
+});
+
+test('turn down a suggestion from the extension, and change your mind', async ({ page }) => {
+  const url = 'https://example.com/undo';
+  const hub = makeHub({ 'library.json': LIBRARY, '.memex/suggestions.json': { items: [{ url, key: url, title: 'Undo beats confirm' }] } });
+  await openPopup(page, hub);
+  await page.getByLabel('Connection code').fill(`memex:${btoa(JSON.stringify({ repo: 'me/memex-data', token: 'practice-token' }))}`);
+  await button(page, 'Connect').click();
+  await expect(page.getByText('Memex suggested this')).toBeVisible();
+  await button(page, 'Not for me').click();
+  await expect(page.getByText('Got it: fewer like that.')).toBeVisible();
+  expect(hub.read('library.json').dismissed).toEqual([url]);
+  await button(page, 'Undo').click();
+  await expect(button(page, 'Not for me')).toBeVisible();
+  expect(hub.read('library.json').dismissed).toEqual([]);
+
+  // Once it's saved, there's nothing left to turn down.
+  await button(page, 'Add to Memex').click();
+  await expect(page.getByText('✓ Added to your library')).toBeVisible();
+  await expect(button(page, 'Not for me')).toBeHidden();
 });

@@ -27,6 +27,9 @@ done
 node -e '
   const m = require("./extension/manifest.json");
   m.background = { scripts: ["background.js"], type: "module" };
+  // Web pages can only talk to an extension in Chrome, so there reading for the app has no use.
+  delete m.externally_connectable;
+  delete m.optional_host_permissions;
   m.browser_specific_settings = {
     gecko: { id: "memex@mco.dev", strict_min_version: "140.0", data_collection_permissions: { required: ["browsingActivity", "websiteContent", "authenticationInfo"] } },
   };

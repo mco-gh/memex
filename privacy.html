@@ -41,7 +41,7 @@
     <article class="policy">
       <div>
         <h1>Privacy policy</h1>
-        <p class="updated">For the Memex web app (mco.dev/memex) and the Memex browser extension. Last updated 29 December 2026.</p>
+        <p class="updated">For the Memex web app (mco.dev/memex) and the Memex browser extension. Last updated 31 December 2026.</p>
       </div>
 
       <section class="card">
@@ -51,7 +51,7 @@
 
       <section class="card">
         <h2>What the extension reads</h2>
-        <p>The extension reads a page <b>only when you ask it to</b>: when you open it with its button or shortcut, press <b>Summarize</b>, or choose <b>Add page</b>, <b>Add link</b> or <b>Watch this site</b> from the right-click menu. What it reads is sent nowhere until you save, watch, share or summarize. It doesn’t run on pages in the background and doesn’t record the pages you visit.</p>
+        <p>The extension reads a page <b>only when you ask it to</b>: when you open it with its button or shortcut, press <b>Summarize</b>, or choose <b>Add page</b>, <b>Add link</b> or <b>Watch this site</b> from the right-click menu. In Chrome, it can also read an article for the web app, on sites you allow (see below). What it reads is sent nowhere until you save, watch, share or summarize. It never reads pages on its own and doesn’t record the pages you visit. On an article that Memex suggested, it offers Not for me; the list of suggestions comes from your own repository.</p>
         <p>When you save a page, it reads:</p>
         <ul>
           <li>the page’s address and title;</li>
@@ -61,13 +61,14 @@
         </ul>
         <p>It adds the tags and note you type. When you press <b>Watch this site</b>, it saves the site’s name and address, and the addresses of any RSS feeds the page advertises. Feed addresses that look personal (with a token or key in them) are left out.</p>
         <p>When you press <b>Summarize</b>, and only then, it reads the text of the article on the page (at most 120,000 characters).</p>
+        <p>Some sites don’t let Claude open their articles. For those, the web app can ask the extension (in Chrome, version 0.8.0 or later) to read the article. You allow this one site at a time, and your browser asks you to confirm. From then on, when you press Summarize on an article from that site in the web app, and only then, the extension opens it in a background tab, as you’d see it yourself, including when you’re signed in. It reads the article’s text, passes it to the web app in your browser, and closes the tab. You can take the permission back at any time in your browser’s settings for the extension.</p>
       </section>
 
       <section class="card">
         <h2>Where it goes</h2>
         <p>The app and the extension send what you save to <b>GitHub</b> (api.github.com), into the <code>library.json</code> file of your own repository. They use a fine-grained access token that you create on GitHub, which can be limited to that one repository. GitHub stores it under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub’s privacy statement</a>. Apart from the two things below, which happen only when you ask, Memex never sells, shares or transfers your data to anyone else, and it never uses it for anything but showing you your library and suggestions.</p>
         <p>If you press <b>Share</b> on an article, its title and link go to the app or person you pick in your device’s share menu, or the link is copied. Your tags and note are never included.</p>
-        <p>If you press <b>Summarize</b> on an article in the web app, its address, its title and the opening text Memex has of it (at most 3,000 characters) go to <b>Anthropic</b> (api.anthropic.com), using an API key from your own Anthropic account. Anthropic’s Claude then opens the article and writes the summary. Your tags and note are never included. Anthropic handles the request under its <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a> and the terms of your account. The summary is saved with the article in your library, in your own GitHub repository, so you don’t have to ask for it again.</p>
+        <p>If you press <b>Summarize</b> on an article in the web app, its address, its title and the opening text Memex has of it (at most 3,000 characters) go to <b>Anthropic</b> (api.anthropic.com), using an API key from your own Anthropic account. Anthropic’s Claude then opens the article and writes the summary. If the extension read the article instead, what goes to Anthropic is its address, title and text. Your tags and note are never included. Anthropic handles the request under its <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a> and the terms of your account. The summary is saved with the article in your library, in your own GitHub repository, so you don’t have to ask for it again.</p>
         <p>In the extension, what goes to Anthropic is the page’s address, title and text, <b>including on pages you’re signed in to</b>, so don’t press Summarize on a page you want to keep to yourself. If the text can’t be read, as with a PDF, only the address and title go, and Claude opens the page itself. The summary is saved with the article if it’s in your library, or when you add it.</p>
       </section>
 
