@@ -212,9 +212,9 @@ email-like address.)
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Not submitted |
+| 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Published 2026-12-31 |
 | 0.6.0 | 2026-12-30 | Summarize button: a short summary of the page, with the user's own Anthropic key | GitHub release only: stores go from 0.5.0 to 0.7.0 |
-| 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Published (live by 2026-12-30) |
+| 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Published (live by 2026-12-30), superseded by 0.7.0 |
 | 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Published, superseded by 0.5.0 |
 | 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-13 |
 | 0.3.0 | 2026-12-11 | First store submission: privacy policy, excerpt capped at 1,200 characters, Firefox id memex@mco.dev | Superseded by 0.3.1 |

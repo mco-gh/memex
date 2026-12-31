@@ -165,7 +165,8 @@ On the add-on's **Edit Product Page → Images**:
    reviewers already have works only while its `memex-review` repo and token still exist (the
    token was set to last 30 days). If either is gone, make the test library again (step 2 of
    "Before you start" in CHROMEWEBSTORE.md; one does for both stores), and replace the old code.
-5. After submitting, on **Edit Product Page**: replace the description and the privacy policy
+5. After submitting, replace the description on **Edit Product Page**, and the privacy policy on
+   [**Manage Authors & License**](https://addons.mozilla.org/developers/addon/memex-library/ownership),
    with the ones above. The updated policy must be live on mco.dev by then.
 
 The permissions and the kinds of data declared haven't changed, so Firefox won't ask people
@@ -181,9 +182,9 @@ the add-on's page in the Developer Hub choose **Upload New Version** with the ne
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Not submitted |
+| 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Published (live by 2026-12-30) |
 | 0.6.0 | 2026-12-30 | Summarize button: a short summary of the page, with the user's own Anthropic key | GitHub release only: stores go from 0.5.0 to 0.7.0 |
-| 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Published 2026-12-29 |
+| 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Published 2026-12-29, superseded by 0.7.0 |
 | 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Published 2026-12-18, superseded by 0.5.0 |
 | 0.3.1 | 2026-12-11 | New icon: a capital M with a spark; first store submission | Published 2026-12-15, superseded by 0.4.0 |
 | 0.3.0 | 2026-12-11 | First Firefox submission; add-on id memex@mco.dev; data collection declared | Superseded by 0.3.1 |
