@@ -155,7 +155,6 @@ export default {
     'suggestion.noTitle': 'No me interesa: menos como este',
     'suggestion.saveTitle': 'Guardar en tu biblioteca',
     'suggestion.saved': 'Guardado en tu biblioteca.',
-    'suggestion.editTags': 'Editar etiquetas',
     'suggestion.fewer': 'Entendido: menos como ese.',
     'discover.nothing': 'Aún no hay sugerencias',
     'discover.saveFirst': 'Guarda primero algunos artículos',

@@ -90,6 +90,7 @@ test('decide on a suggestion right from its summary', async ({ page }) => {
   await expect(popup(page)).toContainText('Good bread is mostly waiting.');
   await button(popup(page), 'Save').click();
   await expect(popup(page)).toBeHidden();
+  await button(page.getByRole('dialog', { name: 'Save to your library' }), 'Save').click();
   await expect(titles(page)).toHaveText(['Noise']);
   await expect.poll(() => hub.read('library.json').items.find((i) => i.title === 'Shade')?.aiSummary).toEqual({ text: ANSWER.summary, points: ANSWER.points });
 
@@ -270,6 +271,7 @@ test('a summary of only the opening is saved too, says so, and can be tried agai
   await expect(popup(page)).toContainText('press Summarize in the Memex browser extension');
   await button(popup(page), 'Close').click();
   await button(card(page, 'Shade'), 'Save').click();
+  await button(page.getByRole('dialog', { name: 'Save to your library' }), 'Save').click();
   await expect.poll(() => hub.read('library.json').items.find((i) => i.title === 'Shade')?.aiSummary).toMatchObject({ text: ANSWER.summary, opening: true });
 
   await page.reload();

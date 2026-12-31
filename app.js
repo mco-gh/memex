@@ -366,11 +366,14 @@ function commitTagInput() {
   input.value = '';
 }
 
-function openEditor({ item = null, url = '', title = '', tags = [], note = '' } = {}) {
+/** `suggestion` is one from Discover, to save with its suggested tags or your own. */
+function openEditor({ item = null, suggestion = null, url = '', title = '', tags = [], note = '' } = {}) {
+  if (suggestion) ({ url, title, tags = [] } = suggestion);
   ui.editing = item?.id || null;
-  $('editor-h').textContent = i18n.t(item ? 'edit.title' : 'add.title');
+  ui.saving = suggestion;
+  $('editor-h').textContent = i18n.t(item ? 'edit.title' : suggestion ? 'suggestion.saveTitle' : 'add.title');
   $('ed-url').value = item?.url || url;
-  $('ed-url').readOnly = !!item;
+  $('ed-url').readOnly = !!(item || suggestion);
   $('ed-title').value = item ? titleOf(item) : title;
   $('ed-note').value = item?.note || note;
   editorTags = [...(item?.tags || tags)];
@@ -392,6 +395,8 @@ function saveEditor() {
   if (ui.editing) {
     store.do({ type: 'update-item', id: ui.editing, patch: { title: title || undefined, tags: editorTags, note } });
     toast(i18n.t('toast.saved'));
+  } else if (ui.saving) {
+    saveSuggestion(ui.saving, { title, tags: editorTags, note });
   } else {
     if (!normalizeUrl(url)) { $('editor-error').textContent = i18n.t('badAddress'); $('editor-error').hidden = false; return; }
     const existing = store.lib.items.find((i) => i.key === normalizeUrl(url));
@@ -594,30 +599,34 @@ $('suggestions').addEventListener('click', (e) => {
   const s = suggestions().find((x) => x.url === card.dataset.url);
   if (!s) return;
   if (act === 'summarize') { openSummary({ url: s.url, title: s.title, opening: s.description || '', suggested: true }); return; }
-  decide(card, s, act);
+  decide(s, act);
 });
 
-/** Saves a suggestion or turns it down, once its card has slid away. */
-function decide(card, s, act) {
-  card?.classList.add('leaving');
-  setTimeout(() => {
-    if (act === 'save') {
-      const summary = summaries.get(summaryId(s.url));
-      const item = makeItem({ url: s.url, title: s.title, description: s.description, image: s.image, site: s.site, published: s.published, tags: s.tags, via: 'discover', aiSummary: summary && toSave(summary) });
-      store.do({ type: 'add-item', item });
-      toast(i18n.t('suggestion.saved'), i18n.t('suggestion.editTags'), () => openEditor({ item: store.lib.items.find((i) => i.id === item.id) }));
-    } else {
-      store.do({ type: 'dismiss', url: s.key || s.url });
-      toast(i18n.t('suggestion.fewer'), i18n.t('undo'), () => store.do({ type: 'undismiss', url: s.key || s.url }));
-    }
-  }, 250);
+/** Turns a suggestion down, or opens the editor so you can check its tags and save it. */
+function decide(s, act) {
+  if (act === 'save') { openEditor({ suggestion: s }); return; }
+  slideAway(s, () => {
+    store.do({ type: 'dismiss', url: s.key || s.url });
+    toast(i18n.t('suggestion.fewer'), i18n.t('undo'), () => store.do({ type: 'undismiss', url: s.key || s.url }));
+  });
+}
+function saveSuggestion(s, { title, tags, note }) {
+  const summary = summaries.get(summaryId(s.url));
+  const item = makeItem({ url: s.url, title: title || s.title, description: s.description, image: s.image, site: s.site, published: s.published, tags, note, via: 'discover', aiSummary: summary && toSave(summary) });
+  slideAway(s, () => {
+    store.do({ type: 'add-item', item });
+    toast(i18n.t('suggestion.saved'));
+  });
+}
+function slideAway(s, then) {
+  [...$('suggestions').children].find((el) => el.dataset.url === s.url)?.classList.add('leaving');
+  setTimeout(then, 250);
 }
 function decideFromSummary(act) {
   const { url } = summaryArticle;
   $('summary').close();
   const s = suggestions().find((x) => x.url === url);   // gone if you saved it elsewhere meanwhile
-  const card = [...$('suggestions').children].find((el) => el.dataset.url === url);
-  if (s) decide(card, s, act);
+  if (s) decide(s, act);
 }
 $('sum-save').addEventListener('click', () => decideFromSummary('save'));
 $('sum-no').addEventListener('click', () => decideFromSummary('dismiss'));

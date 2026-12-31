@@ -155,7 +155,6 @@ export default {
     'suggestion.noTitle': 'Not interested: fewer like this',
     'suggestion.saveTitle': 'Save to your library',
     'suggestion.saved': 'Saved to your library.',
-    'suggestion.editTags': 'Edit tags',
     'suggestion.fewer': 'Got it: fewer like that.',
     'discover.nothing': 'Nothing to suggest yet',
     'discover.saveFirst': 'Save a few articles first',

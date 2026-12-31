@@ -155,7 +155,6 @@ export default {
     'suggestion.noTitle': 'Pas intéressé : moins d’articles de ce genre',
     'suggestion.saveTitle': 'Enregistrer dans votre bibliothèque',
     'suggestion.saved': 'Enregistré dans votre bibliothèque.',
-    'suggestion.editTags': 'Modifier les étiquettes',
     'suggestion.fewer': 'C’est noté : moins d’articles de ce genre.',
     'discover.nothing': 'Rien à suggérer pour l’instant',
     'discover.saveFirst': 'Enregistrez d’abord quelques articles',

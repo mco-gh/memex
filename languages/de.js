@@ -155,7 +155,6 @@ export default {
     'suggestion.noTitle': 'Kein Interesse: weniger davon',
     'suggestion.saveTitle': 'In deiner Bibliothek speichern',
     'suggestion.saved': 'In deiner Bibliothek gespeichert.',
-    'suggestion.editTags': 'Schlagwörter ändern',
     'suggestion.fewer': 'Alles klar: weniger davon.',
     'discover.nothing': 'Noch keine Vorschläge',
     'discover.saveFirst': 'Speichere zuerst ein paar Artikel',
