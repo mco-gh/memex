@@ -176,7 +176,7 @@
           <p data-i18n="discover.nothing" class="empty-title" id="discover-empty-title">Nothing to suggest yet</p>
           <p id="discover-empty-text"></p>
         </div>
-        <p data-i18n="discover.learns" class="help center" id="discover-foot">Saving or dismissing a suggestion teaches Memex what you like. Tomorrow’s picks take it into account.</p>
+        <p data-i18n="discover.learns" class="help center" id="discover-foot">Every article you save teaches Memex what you like. Tomorrow’s picks take it into account.</p>
       </div>
 
       <!-- Sites -->
@@ -260,7 +260,7 @@
       <a data-i18n="summary.open" class="soft-btn" id="sum-open" target="_blank" rel="noopener">Open article ↗</a>
       <button data-i18n="close" class="primary-btn" id="sum-close" autofocus>Close</button>
       <span class="sum-decide" id="sum-decide" hidden>
-        <button data-i18n="suggestion.no" data-i18n-title="suggestion.noTitle" type="button" class="soft-btn" id="sum-no" title="Not interested: fewer like this">Not for me</button>
+        <button data-i18n="suggestion.no" data-i18n-title="suggestion.noTitle" type="button" class="soft-btn" id="sum-no" title="Remove from Discover">Remove</button>
         <button data-i18n="save" data-i18n-title="suggestion.saveTitle" type="button" class="primary-btn" id="sum-save" title="Save to your library">Save</button>
       </span>
     </form>
@@ -404,7 +404,7 @@
       </section>
       <section>
         <h3 data-i18n="how">How discovery works</h3>
-        <p data-i18n="how.text">Every night, GitHub Actions runs Memex’s discovery job inside your library repo, on GitHub’s computers. It checks each site you watch for new articles, using the site’s RSS feed, its links or the news list it publishes for search engines, and obeys each site’s robots.txt. A small language model, running right there, turns every article into a “meaning fingerprint”. New articles whose fingerprints are closest to the ones you saved, and furthest from the ones you dismissed, become your suggestions.</p>
+        <p data-i18n="how.text">Every night, GitHub Actions runs Memex’s discovery job inside your library repo, on GitHub’s computers. It checks each site you watch for new articles, using the site’s RSS feed, its links or the news list it publishes for search engines, and obeys each site’s robots.txt. A small language model, running right there, turns every article into a “meaning fingerprint”. New articles whose fingerprints are closest to the ones you saved become your suggestions.</p>
       </section>
       <section>
         <h3 data-i18n="nav.privacy">Privacy</h3>

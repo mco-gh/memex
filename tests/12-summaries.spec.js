@@ -96,7 +96,7 @@ test('decide on a suggestion right from its summary', async ({ page }) => {
 
   await button(card(page, 'Noise'), 'Summarize').click();
   await expect(popup(page)).toContainText('Good bread is mostly waiting.');
-  await button(popup(page), 'Not for me').click();
+  await button(popup(page), 'Remove').click();
   await expect(popup(page)).toBeHidden();
   await expect(titles(page)).toHaveCount(0);
   await expect.poll(() => hub.read('library.json').dismissed).toContain('https://example.com/new2');
@@ -108,7 +108,7 @@ test('decide on a suggestion right from its summary', async ({ page }) => {
   await tab(page, 'Library').click();
   await button(card(page, 'Shade'), 'Summarize').click();
   await expect(popup(page)).toContainText('Good bread is mostly waiting.');
-  await expect(button(popup(page), 'Not for me')).toBeHidden();
+  await expect(button(popup(page), 'Remove')).toBeHidden();
   await expect(button(popup(page), 'Save')).toBeHidden();
 });
 

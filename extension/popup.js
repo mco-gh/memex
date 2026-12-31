@@ -93,8 +93,8 @@ function renderPage() {
   const key = normalizeUrl(page.url);
   const dismissed = lib.dismissed.includes(key);
   $('suggested').hidden = !!existing || !picks.includes(key);
-  $('suggested-text').textContent = dismissed ? 'Got it: fewer like that.' : '✨ Memex suggested this';
-  $('dismiss-btn').textContent = dismissed ? 'Undo' : 'Not for me';
+  $('suggested-text').textContent = dismissed ? 'Removed from Discover.' : '✨ Memex suggested this';
+  $('dismiss-btn').textContent = dismissed ? 'Undo' : 'Remove';
 
   const site = findSite(lib, page.url);
   const host = hostOf(page.url);

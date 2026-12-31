@@ -69,15 +69,16 @@ test('turn down a suggestion from the extension, and change your mind', async ({
   await page.getByLabel('Connection code').fill(`memex:${btoa(JSON.stringify({ repo: 'me/memex-data', token: 'practice-token' }))}`);
   await button(page, 'Connect').click();
   await expect(page.getByText('Memex suggested this')).toBeVisible();
-  await button(page, 'Not for me').click();
-  await expect(page.getByText('Got it: fewer like that.')).toBeVisible();
+  await button(page, 'Remove').click();
+  await expect(page.getByText('Removed from Discover.')).toBeVisible();
   expect(hub.read('library.json').dismissed).toEqual([url]);
   await button(page, 'Undo').click();
-  await expect(button(page, 'Not for me')).toBeVisible();
+  await expect(button(page, 'Remove')).toBeVisible();
   expect(hub.read('library.json').dismissed).toEqual([]);
 
-  // Once it's saved, there's nothing left to turn down.
+  // Once it's saved, there's nothing left to turn down: the only Remove is the library's own.
   await button(page, 'Add to Memex').click();
   await expect(page.getByText('✓ Added to your library')).toBeVisible();
-  await expect(button(page, 'Not for me')).toBeHidden();
+  await expect(page.getByText('Memex suggested this')).toBeHidden();
+  await expect(button(page, 'Remove')).toHaveCount(1);
 });

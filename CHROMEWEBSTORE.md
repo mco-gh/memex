@@ -11,7 +11,7 @@ All file paths here are inside `/Users/mco/p/mco.dev/apps/memex`.
 ## Before you start (once, for both stores)
 
 **1. Check the ZIPs.** You need `dist/memex-chrome.zip` and `dist/memex-firefox.zip`,
-version 0.8.0. `dist/` isn't in git, so if it's missing or out of date, either run
+version 0.8.1. `dist/` isn't in git, so if it's missing or out of date, either run
 `scripts/package-extension.sh` in this folder, or download both ZIPs from
 https://github.com/mco-gh/memex/releases/latest (they're the same files).
 
@@ -62,12 +62,12 @@ Your library lives in a private GitHub repository in your own account. There's n
 FEATURES
 • Add to Memex: save the page you're on from the toolbar button, the right-click menu (for a page or a link) or the Alt+Shift+M shortcut. Add tags and a note; selected text becomes the note.
 • Summarize: get the main point of the page you're on, and a few key ones, before you decide whether to save it. Written by Anthropic's Claude with your own API key (optional; Anthropic charges your account, usually a few cents a summary). The summary is saved with the article in your library.
-• Not for me: on an article that Memex suggested, turn it down right from the toolbar button.
+• Remove: take an article that Memex suggested out of your suggestions, right from the toolbar button.
 • Whole-article summaries at mco.dev/memex: some sites don't let Claude open their articles. Allow Memex to read one of those sites, and when you press Summarize in your library the article opens in a background tab, as you'd see it yourself, just long enough to read it.
 • Share: send an article's title and link to someone from your device's share menu, or copy the link, without having to save it first. Your tags and note are never included.
 • Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night.
 • Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
-• Discover: every night a job in your own GitHub account reads what's new on the sites you watch and suggests the articles closest in meaning to the ones you saved. Save a suggestion or wave it off, and tomorrow's picks learn from it.
+• Discover: every night a job in your own GitHub account reads what's new on the sites you watch and suggests the articles closest in meaning to the ones you saved. Tomorrow's picks learn from everything you save.
 
 GETTING STARTED
 1. Open https://mco.dev/memex/ and follow the three steps: make your private library repo on GitHub from the template, make a key (a fine-grained access token for that one repo), and connect.
@@ -128,11 +128,13 @@ Saves the web page the user chooses (its address, title and opening text, with t
 | Permission | Justification to paste |
 |------------|------------------------|
 | `activeTab` | When the user presses the toolbar button, the keyboard shortcut or a right-click menu item, the extension reads the current tab's address and title so it can save that page, or add its site to the sites the user watches, in the user's library. It has no access to any tab the user hasn't acted on. |
-| `scripting` | Together with activeTab, runs one function in the page the user is acting on, at that moment only, to read its title, summary, site name, preview image address, first few paragraphs (at most 1,200 characters), any text the user selected, and the RSS feed addresses the page advertises. If the user presses Summarize, a second function reads the text of the article on that page (at most 120,000 characters) so it can be summarized. The same function reads an article the user asks to summarize in their library at mco.dev/memex, on a site they've allowed (see the host permission). Nothing is injected into pages otherwise. |
+| `scripting` | Runs a function in the page the user is acting on, only at that moment, to read what saving needs: title, summary, site name, image address, first paragraphs (at most 1,200 characters), selected text and RSS feed addresses. If the user presses Summarize, a second function reads the article's text (at most 120,000 characters). Optional site access (optional_host_permissions) is never requested at install. Some news sites don't let an AI service open their articles, even for a subscriber. In their own library at mco.dev/memex, the user can then press "Read the whole article", and the extension asks for access to that one site, never all sites. After that, when they press Summarize on that site's articles, the extension opens the article in a background tab, reads its text and closes the tab. The pattern is https://*/* because users choose which sites to follow. Nothing is injected otherwise. |
 | `contextMenus` | Adds three right-click items: "Add page to Memex", "Add link to Memex" and "Watch this site in Memex". |
 | `storage` | Keeps the user's settings on their computer: the name of their library repository, the GitHub access token they created for it, and a cached copy of their library so the popup opens instantly and can show their tags. If the user presses Share, it also keeps the title, tags and note they had typed, in case the share menu closes the popup, until they save the page or share another. If the user uses Summarize, it keeps the Anthropic API key they entered, and the last summary until the browser is closed. |
 
-**Host permission justification** (optional, `https://*/*`), to paste:
+**Host permission justification** (optional, `https://*/*`). On 2026-12-31 the dashboard showed no
+box for this, probably because the access is optional, so the `scripting` text above covers it. If a
+box appears, or a reviewer asks, paste:
 
 ```
 Optional, and never requested at install. In the user's own library at mco.dev/memex, the user can press Summarize on a suggested or saved article. Some news sites don't let an AI service open their articles, even for a subscriber. The user can then press "Read the whole article", and the extension asks for access to that one site (for example https://*.nytimes.com/*), never to all sites. When the user presses Summarize on an article from an allowed site, the extension opens it in a background tab, reads the article's text with the same function as the toolbar button's Summarize, and closes the tab. The list is https://*/* because users choose which sites to follow, so they can't be known in advance.
@@ -217,8 +219,8 @@ There are no new permissions, so people who have it installed won't be asked any
 2. [Dashboard](https://chrome.google.com/webstore/devconsole) → **Memex** → **Package → Upload
    new package**: `dist/memex-chrome.zip`.
 3. **Store listing**: replace the description with the one above.
-4. **Privacy**: replace the single purpose and the `scripting` justification, and paste the new
-   host permission justification. The data usage ticks stay the same.
+4. **Privacy**: replace the single purpose and the `scripting` justification, and the host
+   permission one too if there's a box for it. The data usage ticks stay the same.
 5. **Test instructions**: a working connection code (the test library for 0.7.0 may be deleted:
    see "Before you start"), and this:
    ```
@@ -227,6 +229,15 @@ There are no new permissions, so people who have it installed won't be asked any
 6. **Submit for review.** A review can take longer than usual because of the new optional access.
 
 It asks for nothing at install or update, so nobody's copy is switched off.
+
+## Updating to 0.8.1
+
+Wait until 0.8.0 is approved. Only wording changes: on a suggested article, the popup's button says
+**Remove** instead of **Not for me**, and then "Removed from Discover." No new permissions.
+
+1. **Package → Upload new package**: `dist/memex-chrome.zip`.
+2. **Store listing**: replace the description with the one above.
+3. **Submit for review.** Privacy and test instructions stay the same.
 
 ## Future versions
 
@@ -240,7 +251,8 @@ email-like address.)
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.8.0 | 2026-12-31 | Reads whole articles for the web app's summaries, on sites the user allows; Not for me in the popup | Not submitted |
+| 0.8.1 | 2026-12-31 | Remove instead of Not for me in the popup: it no longer affects what Discover picks | Not submitted |
+| 0.8.0 | 2026-12-31 | Reads whole articles for the web app's summaries, on sites the user allows; Not for me in the popup | Submitted 2026-12-31, waiting for approval |
 | 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Published 2026-12-31 |
 | 0.6.0 | 2026-12-30 | Summarize button: a short summary of the page, with the user's own Anthropic key | GitHub release only: stores go from 0.5.0 to 0.7.0 |
 | 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Published (live by 2026-12-30), superseded by 0.7.0 |

@@ -6,12 +6,13 @@
 // 1. Reads library.json (what you saved, the sites you watch, what you dismissed).
 // 2. Fetches the text of newly saved articles and turns each into a meaning vector.
 // 3. Checks every watched site for new articles (its RSS/Atom feed, or its links).
-// 4. Scores each new article by how close it is in meaning to the things you saved,
-//    and how far from the suggestions you dismissed; keeps the best as suggestions.
+// 4. Scores each new article by how close it is in meaning to the things you saved, and
+//    keeps the best as suggestions. The ones you dismissed don't come back.
 // 5. Writes the results under .memex/ for the app to show. It never touches library.json.
 //
-// Every save and every dismissal changes the scores the next night: that's the learning.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+// Every save changes the scores the next night: that's the learning. A dismissal doesn't: you may
+// have read the article already, or hit a paywall, so it says too little about what you like.
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { BOT_DIR, LIBRARY_PATH, cosine, decodeVector, encodeVector, hostOf, normalizeLibrary, normalizeUrl } from '../shared/lib.js';
@@ -51,7 +52,6 @@ const itemsState = await readJSON(botPath('items.json'), {});
 const vectors = await readJSON(botPath('vectors.json'), { model: MODEL, items: {} });
 const sitesState = await readJSON(botPath('sites.json'), {});
 const previous = await readJSON(botPath('suggestions.json'), { items: [] });
-const negatives = await readJSON(botPath('negatives.json'), {});
 if (vectors.model !== MODEL) { vectors.model = MODEL; vectors.items = {}; }
 
 const errors = [];
@@ -94,21 +94,14 @@ if (toEmbed.length) {
 
 const positives = lib.items.filter((i) => vectors.items[i.id]).map((i) => ({ item: i, vec: decodeVector(vectors.items[i.id]) }));
 
-// ─── 2. Dismissed suggestions become "less of this" ───────────────────────────────
-
-const dismissed = new Set(lib.dismissed);
-for (const s of previous.items || []) if (dismissed.has(s.key) && s.vec) negatives[s.key] = s.vec;
-for (const key of Object.keys(negatives)) if (!dismissed.has(key)) delete negatives[key];
-const negVecs = Object.values(negatives).map(decodeVector);
+// ─── 2. How close an article is to what you saved ─────────────────────────────────
 
 function score(vec) {
   const sims = positives.map((p) => ({ p, s: cosine(vec, p.vec) })).sort((a, b) => b.s - a.s);
   if (!sims.length) return null;
   const top = sims.slice(0, 3);
   const mean = top.reduce((sum, x) => sum + x.s, 0) / top.length;
-  let value = 0.5 * sims[0].s + 0.5 * mean;
-  const neg = negVecs.reduce((m, n) => Math.max(m, cosine(vec, n)), 0);
-  if (neg > 0.55) value -= (neg - 0.55) * 1.5;
+  const value = 0.5 * sims[0].s + 0.5 * mean;
   // Tags the closest saved articles share, as suggested tags.
   const tagWeight = new Map();
   for (const { p, s } of sims.slice(0, 6)) if (s > 0.35) for (const t of p.item.tags) tagWeight.set(t, (tagWeight.get(t) || 0) + s);
@@ -121,7 +114,7 @@ function score(vec) {
 
 // ─── 3. Watched sites: find new articles ──────────────────────────────────────────
 
-const known = new Set([...lib.items.map((i) => i.key || normalizeUrl(i.url)), ...dismissed]);
+const known = new Set([...lib.items.map((i) => i.key || normalizeUrl(i.url)), ...lib.dismissed]);
 const kept = (previous.items || []).filter((s) =>
   !known.has(s.key) &&
   Date.now() - Date.parse(s.foundAt) < LIMITS.keepDays * 864e5 &&
@@ -216,7 +209,7 @@ if (positives.length) {
     .sort((a, b) => b.s.score - a.s.score)
     .slice(0, perNight)
     .map(({ c, vec, s }) => { const { text, ...rest } = c; return { ...rest, ...s, foundAt: now, vec }; });
-  // Old suggestions are scored again: what you saved or dismissed since then counts.
+  // Old suggestions are scored again: what you saved since then counts.
   const rescored = kept.map((s) => ({ ...s, ...score(decodeVector(s.vec)) })).filter((s) => s.score >= minScore * 0.9);
   suggestions = [...fresh, ...rescored].sort((a, b) => b.score - a.score).slice(0, LIMITS.maxSuggestions);
   counts.added = fresh.length;
@@ -228,7 +221,7 @@ counts.suggestions = suggestions.length;
 await writeJSON('items.json', itemsState);
 await writeJSON('vectors.json', vectors);
 await writeJSON('sites.json', sitesState);
-await writeJSON('negatives.json', negatives);
+await rm(botPath('negatives.json'), { force: true });   // from when dismissals lowered scores
 await writeJSON('suggestions.json', { updatedAt: now, model: MODEL, items: suggestions });
 await writeJSON('status.json', {
   lastRun: now,

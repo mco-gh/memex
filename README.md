@@ -6,7 +6,7 @@ Save what you read. Find more like it. **[mco.dev/memex](https://mco.dev/memex/)
 - **Search** your library: every word must match; `tag:name`, `site:host`, `"exact phrase"` and `-word` work too. Matches in titles count most, then tags, notes, summaries and the full text.
 - **Share** an article from its card, the Add and Edit dialogs or the extension, whether or not you save it: its title and link go to your device's share menu, or the link is copied where there isn't one. Tags and notes are never included.
 - **Summarize** an article from its card in the Library or Discover, or the page you're on from the extension, before you decide to save it: you get the main point and a few key ones, in the app's language. Claude writes the summary, using your own Anthropic API key, which stays in your browser. The extension gives it the page's text; for the app, Claude opens the article itself, and if the site won't let it in (The New York Times and the Guardian don't), the summary covers only the opening that Memex has, and says so. In Chrome, the extension can then read the whole article for the app: allow it for that site once, and it opens the article in a background tab, with your own sign-in, and closes it again. In Discover, you can save the article or turn it down right from its summary. Summaries are saved with the article (`aiSummary` in `library.json`), so asking again is instant and free.
-- **Watch** sites. Every night Memex checks them for new articles and suggests the ones closest in meaning to what you've saved. Saving a suggestion or dismissing it ("Not for me") changes what it picks next time: it learns what you like.
+- **Watch** sites. Every night Memex checks them for new articles and suggests the ones closest in meaning to what you've saved. Every article you save changes what it picks next time: it learns what you like. Removing a suggestion doesn't affect that.
 
 There's no Memex server. Your library is `library.json` in **your own private GitHub repo**, and the nightly discovery is a GitHub Actions workflow in that repo.
 
@@ -39,7 +39,7 @@ The name comes from the *memex*, the desk Vannevar Bush imagined in his 1945 ess
 
 ### Scoring
 
-A new article's score is half its similarity to the closest saved article plus half the mean of the top three, minus a penalty if it's very close to something you dismissed. Articles above your "How close a match must be" setting (default 0.35) are kept, at most "Most new suggestions a night" per run. Old suggestions are re-scored every night against your current library and fade out after 30 days. Suggested tags come from the closest saved articles.
+A new article's score is half its similarity to the closest saved article plus half the mean of the top three. Suggestions you removed don't come back, but don't affect the scores. Articles above your "How close a match must be" setting (default 0.35) are kept, at most "Most new suggestions a night" per run. Old suggestions are re-scored every night against your current library and fade out after 30 days. Suggested tags come from the closest saved articles.
 
 ## Development
 

@@ -72,11 +72,11 @@ Your library lives in a private GitHub repository in your own account. There's n
 Features
 • Add to Memex: save the page you're on from the toolbar button, the right-click menu (for a page or a link) or the Alt+Shift+M shortcut. Add tags and a note; selected text becomes the note.
 • Summarize: get the main point of the page you're on, and a few key ones, before you decide whether to save it. Written by Anthropic's Claude with your own API key (optional; Anthropic charges your account, usually a few cents a summary). The summary is saved with the article in your library.
-• Not for me: on an article that Memex suggested, turn it down right from the toolbar button.
+• Remove: take an article that Memex suggested out of your suggestions, right from the toolbar button.
 • Share: send an article's title and link to someone from your device's share menu, or copy the link, without having to save it first. Your tags and note are never included.
 • Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night.
 • Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
-• Discover: every night a job in your own GitHub account reads what's new on the sites you watch and suggests the articles closest in meaning to the ones you saved. Save a suggestion or wave it off, and tomorrow's picks learn from it.
+• Discover: every night a job in your own GitHub account reads what's new on the sites you watch and suggests the articles closest in meaning to the ones you saved. Tomorrow's picks learn from everything you save.
 
 Getting started
 1. Open https://mco.dev/memex/ and follow the three steps: make your private library repo on GitHub from the template, make a key (a fine-grained access token for that one repo), and connect.
@@ -191,6 +191,17 @@ permissions (the code is there, but nothing can call it).
    ```
 4. Replace the description with the one above. The add-on's privacy policy text still holds.
 
+## Updating to 0.8.1
+
+1. In the Developer Hub: **Upload New Version**, `dist/memex-firefox.zip`. Source code: **Yes**,
+   `dist/memex-source.zip`.
+2. **Release notes**, to paste:
+   ```
+   On an article that Memex suggested, the Not for me button is now called Remove. It takes the article out of your suggestions, and no longer affects what Memex suggests next.
+   ```
+3. **Notes to reviewer**: the same as for 0.8.0.
+4. Replace the description with the one above.
+
 ## Future versions
 
 Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, and on
@@ -201,8 +212,9 @@ the add-on's page in the Developer Hub choose **Upload New Version** with the ne
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.8.0 | 2026-12-31 | Not for me in the popup, on suggested articles | Not submitted |
-| 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Published (live by 2026-12-30) |
+| 0.8.1 | 2026-12-31 | Remove instead of Not for me in the popup: it no longer affects what Discover picks | Not submitted |
+| 0.8.0 | 2026-12-31 | Not for me in the popup, on suggested articles | Published 2026-12-31 |
+| 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Published (live by 2026-12-30), superseded by 0.8.0 |
 | 0.6.0 | 2026-12-30 | Summarize button: a short summary of the page, with the user's own Anthropic key | GitHub release only: stores go from 0.5.0 to 0.7.0 |
 | 0.5.0 | 2026-12-29 | Share button: sends the title and link, or copies the link | Published 2026-12-29, superseded by 0.7.0 |
 | 0.4.0 | 2026-12-18 | Watch this site also saves the RSS feeds the page advertises | Published 2026-12-18, superseded by 0.5.0 |

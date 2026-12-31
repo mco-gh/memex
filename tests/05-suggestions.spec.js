@@ -26,7 +26,7 @@ test('keep a suggestion or turn it down, and both are remembered', async ({ page
   await editor.getByLabel('Note').fill('For the new square');
   await button(editor, 'Save').click();
   await expect(page.getByText('Saved to your library.')).toBeVisible();
-  await button(card(page, 'Loud streets'), 'Not for me').click();
+  await button(card(page, 'Loud streets'), 'Remove').click();
   await expect(titles(page)).toHaveText(['Shade']);
   await expect.poll(() => hub.read('library.json').dismissed).toEqual(['https://example.com/new2']);
   await expect.poll(() => hub.read('library.json').items.find((i) => i.title === 'More benches')).toMatchObject({ tags: ['parks'], note: 'For the new square', site: 'Example', via: 'discover' });

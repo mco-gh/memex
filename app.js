@@ -607,7 +607,7 @@ function decide(s, act) {
   if (act === 'save') { openEditor({ suggestion: s }); return; }
   slideAway(s, () => {
     store.do({ type: 'dismiss', url: s.key || s.url });
-    toast(i18n.t('suggestion.fewer'), i18n.t('undo'), () => store.do({ type: 'undismiss', url: s.key || s.url }));
+    toast(i18n.t('suggestion.removed'), i18n.t('undo'), () => store.do({ type: 'undismiss', url: s.key || s.url }));
   });
 }
 function saveSuggestion(s, { title, tags, note }) {
