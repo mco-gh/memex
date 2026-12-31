@@ -284,6 +284,7 @@ dialog::backdrop { background: rgb(20 10 30 / 0.4); backdrop-filter: blur(4px); 
 
 /* Summary */
 .sum-title { font-family: var(--serif); font-size: 1.2rem; line-height: 1.25; font-weight: 700; }
+.sum-decide { display: flex; gap: 0.6rem; }
 .sum-status, .sum-result, .sum-key-form { display: flex; flex-direction: column; gap: 0.7rem; }
 .sum-result ul { padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; }
 .sum-busy { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--muted); }

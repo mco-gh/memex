@@ -78,6 +78,39 @@ test('summarize a suggestion the site won’t open, and it stays a suggestion', 
   expect(hub.commits).toEqual([]);
 });
 
+test('decide on a suggestion right from its summary', async ({ page }) => {
+  await fakeClaude(page);
+  const found = (n, title) => ({ url: `https://example.com/new${n}`, key: `https://example.com/new${n}`, title, description: '', image: '', site: 'Example', published: NOW, score: 0.6, because: [], tags: [] });
+  const hub = makeHub({ 'library.json': LIBRARY, '.memex/suggestions.json': { updatedAt: NOW, items: [found(1, 'Shade'), found(2, 'Noise')] } });
+  await openLibrary(page, { hub });
+  await tab(page, 'Discover').click();
+  await button(card(page, 'Shade'), 'Summarize').click();
+  await popup(page).getByLabel('Anthropic API key').fill('sk-ant-right');
+  await button(popup(page), 'Save key and summarize').click();
+  await expect(popup(page)).toContainText('Good bread is mostly waiting.');
+  await button(popup(page), 'Save').click();
+  await expect(popup(page)).toBeHidden();
+  await expect(titles(page)).toHaveText(['Noise']);
+  await expect.poll(() => hub.read('library.json').items.find((i) => i.title === 'Shade')?.aiSummary).toEqual({ text: ANSWER.summary, points: ANSWER.points });
+
+  await button(card(page, 'Noise'), 'Summarize').click();
+  await expect(popup(page)).toContainText('Good bread is mostly waiting.');
+  await button(popup(page), 'Not for me').click();
+  await expect(popup(page)).toBeHidden();
+  await expect(titles(page)).toHaveCount(0);
+  await expect.poll(() => hub.read('library.json').dismissed).toContain('https://example.com/new2');
+  await button(page, 'Undo').click();
+  await expect(titles(page)).toHaveText(['Noise']);
+  await expect.poll(() => hub.read('library.json').dismissed).not.toContain('https://example.com/new2');
+
+  // An article you already have has nothing to decide.
+  await tab(page, 'Library').click();
+  await button(card(page, 'Shade'), 'Summarize').click();
+  await expect(popup(page)).toContainText('Good bread is mostly waiting.');
+  await expect(button(popup(page), 'Not for me')).toBeHidden();
+  await expect(button(popup(page), 'Save')).toBeHidden();
+});
+
 test('the sample articles have nothing to summarize', async ({ page }) => {
   const requests = await fakeClaude(page);
   await openApp(page, { at: '/?demo' });

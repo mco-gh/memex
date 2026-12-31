@@ -446,9 +446,11 @@ const summaries = new Map();   // already written, until the page closes
 let summaryArticle = null;
 let summaryRequest = null;   // aborts the one being written
 
-/** `saved` is the summary already kept with the article. */
-function openSummary({ saved, ...article }) {
+/** `saved` is the summary already kept with the article. A suggestion can be decided on right here. */
+function openSummary({ saved, suggested = false, ...article }) {
   summaryArticle = article;
+  $('sum-decide').hidden = !suggested;
+  $('sum-close').className = suggested ? 'soft-btn' : 'primary-btn';
   $('sum-title').textContent = article.title;
   $('sum-open').href = article.url;
   $('summary').showModal();
@@ -567,8 +569,13 @@ $('suggestions').addEventListener('click', (e) => {
   if (!card || !act) return;
   const s = suggestions().find((x) => x.url === card.dataset.url);
   if (!s) return;
-  if (act === 'summarize') { openSummary({ url: s.url, title: s.title, opening: s.description || '' }); return; }
-  card.classList.add('leaving');
+  if (act === 'summarize') { openSummary({ url: s.url, title: s.title, opening: s.description || '', suggested: true }); return; }
+  decide(card, s, act);
+});
+
+/** Saves a suggestion or turns it down, once its card has slid away. */
+function decide(card, s, act) {
+  card?.classList.add('leaving');
   setTimeout(() => {
     if (act === 'save') {
       const summary = summaries.get(summaryId(s.url));
@@ -580,7 +587,16 @@ $('suggestions').addEventListener('click', (e) => {
       toast(i18n.t('suggestion.fewer'), i18n.t('undo'), () => store.do({ type: 'undismiss', url: s.key || s.url }));
     }
   }, 250);
-});
+}
+function decideFromSummary(act) {
+  const { url } = summaryArticle;
+  $('summary').close();
+  const s = suggestions().find((x) => x.url === url);   // gone if you saved it elsewhere meanwhile
+  const card = [...$('suggestions').children].find((el) => el.dataset.url === url);
+  if (s) decide(card, s, act);
+}
+$('sum-save').addEventListener('click', () => decideFromSummary('save'));
+$('sum-no').addEventListener('click', () => decideFromSummary('dismiss'));
 $('look-now').addEventListener('click', lookNow);
 
 $('sum-key-form').addEventListener('submit', (e) => {

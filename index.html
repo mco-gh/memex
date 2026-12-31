@@ -257,7 +257,11 @@
     <form method="dialog" class="dialog-foot">
       <button data-i18n="summary.retry" type="button" class="soft-btn" id="sum-retry" hidden>Try again</button>
       <a data-i18n="summary.open" class="soft-btn" id="sum-open" target="_blank" rel="noopener">Open article ↗</a>
-      <button data-i18n="close" class="primary-btn" autofocus>Close</button>
+      <button data-i18n="close" class="primary-btn" id="sum-close" autofocus>Close</button>
+      <span class="sum-decide" id="sum-decide" hidden>
+        <button data-i18n="suggestion.no" data-i18n-title="suggestion.noTitle" type="button" class="soft-btn" id="sum-no" title="Not interested: fewer like this">Not for me</button>
+        <button data-i18n="save" data-i18n-title="suggestion.saveTitle" type="button" class="primary-btn" id="sum-save" title="Save to your library">Save</button>
+      </span>
     </form>
   </dialog>
 
