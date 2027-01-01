@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Memex
 
-> Last Updated: 2026-12-30
+> Last Updated: 2027-01-01
 >
 > **Live:** https://chromewebstore.google.com/detail/memex/llafjejginlonnohdbomalmhmbahanbl
 
@@ -251,7 +251,7 @@ email-like address.)
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.8.1 | 2026-12-31 | Remove instead of Not for me in the popup: it no longer affects what Discover picks | Not submitted |
+| 0.8.1 | 2026-12-31 | Remove instead of Not for me in the popup: it no longer affects what Discover picks | Submitted 2027-01-01, in review |
 | 0.8.0 | 2026-12-31 | Reads whole articles for the web app's summaries, on sites the user allows; Not for me in the popup | Published 2027-01-01 |
 | 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Published 2026-12-31, superseded by 0.8.0 |
 | 0.6.0 | 2026-12-30 | Summarize button: a short summary of the page, with the user's own Anthropic key | GitHub release only: stores go from 0.5.0 to 0.7.0 |
