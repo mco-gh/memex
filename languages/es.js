@@ -250,7 +250,7 @@ export default {
     'summary.extension': 'Algunos sitios, como The New York Times, no dejan entrar a Claude. Para un resumen completo, abre el artículo y pulsa «Summarize» en la extensión de Memex para el navegador.',
     'summary.full': 'Leer el artículo entero',
     'summary.canRead': 'La extensión de Memex puede leerlo por ti, en una pestaña en segundo plano.',
-    'summary.signIn': 'Si puedes leerlo en el sitio, inicia sesión allí en este navegador y vuelve a intentarlo.',
+    'summary.signIn': 'Puede que el sitio te pida iniciar sesión o confirmar que eres una persona. Abre el artículo, haz lo que te pida y vuelve a intentarlo.',
     'summary.allow': 'Esperando tu permiso en la ventanita de Memex…',
     'summary.error.key': 'Anthropic no aceptó esa clave. Compruébala y vuelve a pegarla.',
     'summary.error.rate': 'Demasiadas solicitudes a la vez. Espera un minuto y vuelve a intentarlo.',

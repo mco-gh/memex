@@ -250,7 +250,7 @@ export default {
     'summary.extension': 'Some sites, such as The New York Times, don’t let Claude in. For a full summary, open the article and press Summarize in the Memex browser extension.',
     'summary.full': 'Read the whole article',
     'summary.canRead': 'The Memex extension can read it for you, in a background tab.',
-    'summary.signIn': 'If you can read it on the site, sign in there in this browser, then try again.',
+    'summary.signIn': 'The site may want you to sign in, or to confirm you’re human. Open the article, do what it asks, then try again.',
     'summary.allow': 'Waiting for you to allow it in the small Memex window…',
     'summary.error.key': 'Anthropic didn’t accept that key. Check it and paste it again.',
     'summary.error.rate': 'Too many requests at once. Wait a minute and try again.',
