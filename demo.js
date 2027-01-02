@@ -48,7 +48,7 @@ export function makeDemo() {
   const suggestion = (n, siteIndex, score, because, tags, days) => {
     const site = sites[siteIndex];
     const url = `${site.url}/new-${n + 1}`;
-    return { url, key: url, title: t(`demo.new.${n}`), description: t(`demo.newText.${n}`), image: '', site: site.title, siteId: site.id, published: ago(days), score, because, tags: tagNames(tags), foundAt: ago(days) };
+    return { url, key: url, title: t(`demo.new.${n}`), description: t(`demo.newText.${n}`), image: '', site: site.title, siteId: site.id, published: ago(days), score, because, tags: tagNames(tags), foundAt: ago(0.3) };
   };
   return {
     library: {
@@ -57,7 +57,7 @@ export function makeDemo() {
       sites: structuredClone(sites),
       tags: tagNames(['ai', 'cities', 'design', 'food', 'history', 'nature', 'science', 'software', 'writing']).sort((a, b) => a.localeCompare(b)),
       dismissed: [],
-      settings: { minScore: 0.35, perNight: 25 },
+      settings: { minScore: 0.35, perNight: 10 },
     },
     bot: {
       status: { lastRun: ago(0.3), seconds: 74, counts: { saved: items.length, sites: sites.length, checked: 5, fresh: 23, added: 6, suggestions: 7 }, note: '', errors: [] },

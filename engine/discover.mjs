@@ -16,7 +16,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { BOT_DIR, LIBRARY_PATH, cosine, decodeVector, encodeVector, hasList, hostOf, normalizeLibrary, normalizeUrl } from '../shared/lib.js';
+import { BOT_DIR, DEFAULT_SETTINGS, LIBRARY_PATH, cosine, decodeVector, encodeVector, hasList, hostOf, normalizeLibrary, normalizeUrl } from '../shared/lib.js';
 import { MODEL, embed } from './embed.mjs';
 import { pickSuggestions } from './pick.mjs';
 import { checkSite, feedOnly } from './sources.mjs';
@@ -204,7 +204,8 @@ for (const id of Object.keys(sitesState)) if (!lib.sites.some((s) => s.id === id
 // ─── 4. Score and keep the best ───────────────────────────────────────────────────
 
 const minScore = Number(lib.settings.minScore) || 0.35;
-const perNight = Number(lib.settings.perNight) || 25;
+const perNight = Number(lib.settings.perNight) || DEFAULT_SETTINGS.perNight;
+const perSite = Number(lib.settings.perSite) || Infinity;
 const now = new Date().toISOString();
 
 // With nothing saved there's nothing to match: only subscriptions count.
@@ -219,7 +220,7 @@ const waiting = kept.map(({ subscribed, ...s }) => {
   const still = !!site.everything && (subscribed || hasList(sitesState[site.id]));
   return { ...s, ...score(decodeVector(s.vec)), ...(still ? { subscribed: true } : {}) };
 }).filter((s) => s.subscribed || positives.length);
-const { items: suggestions, added } = pickSuggestions({ fresh, kept: waiting, minScore, perNight });
+const { items: suggestions, added } = pickSuggestions({ fresh, kept: waiting, minScore, perNight, perSite });
 counts.added = added;
 counts.suggestions = suggestions.length;
 
@@ -229,7 +230,7 @@ await writeJSON('items.json', itemsState);
 await writeJSON('vectors.json', vectors);
 await writeJSON('sites.json', sitesState);
 await rm(botPath('negatives.json'), { force: true });   // from when dismissals lowered scores
-await writeJSON('suggestions.json', { updatedAt: now, model: MODEL, items: suggestions });
+await writeJSON('suggestions.json', { updatedAt: now, newestAt: added ? now : previous.newestAt, model: MODEL, items: suggestions });
 await writeJSON('status.json', {
   lastRun: now,
   seconds: Math.round((Date.now() - started) / 1000),

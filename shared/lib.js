@@ -17,7 +17,8 @@ export const WORKFLOW = 'discover.yml';
 
 export const DEFAULT_SETTINGS = Object.freeze({
   minScore: 0.35,   // how close a new article must be to things you saved (0–1)
-  perNight: 25,     // most suggestions added per night
+  perNight: 10,     // most matches added per night
+  perSite: 0,       // most of those from any one site (0: no limit)
 });
 
 export function emptyLibrary() {

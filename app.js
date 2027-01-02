@@ -21,6 +21,11 @@ const ui = {
   sort: 'new',
   shown: PAGE,
   similarTo: null,
+  // Discover's folded groups. What was waiting before the latest search starts folded every time;
+  // the other two stay as you left them.
+  folded: new Set(['earlier', ...(() => { try { return JSON.parse(localStorage.getItem('memex:folded')) ?? []; } catch { return []; } })()]),
+  opened: new Set(),     // Discover's compact list: the articles whose details are showing
+  compact: (() => { try { return !!localStorage.getItem('memex:compact'); } catch { return false; } })(),
   editing: null,        // id of the item being edited, or null when adding
   looking: false,       // a "Look now" run is in progress
 };
@@ -53,6 +58,7 @@ function highlight(text, terms) {
   return out + esc(text.slice(at));
 }
 const ICON = {
+  more: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
   edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
   similar: '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="4"/><circle cx="16" cy="15" r="4"/></svg>',
   open: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
@@ -68,7 +74,7 @@ const errorText = (e) => (e instanceof GitHubError ? i18n.t(`github.${e.code}`, 
 const percent = (n) => i18n.num(n, { style: 'percent', maximumFractionDigits: 0 });
 
 let toastTimer = 0;
-function toast(text, action, onAction) {
+function toast(text, action, onAction, ms = action ? 6000 : 3000) {
   $('toast-text').textContent = text;
   const btn = $('toast-action');
   btn.hidden = !action;
@@ -76,7 +82,7 @@ function toast(text, action, onAction) {
   btn.onclick = () => { $('toast').hidden = true; onAction?.(); };
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, action ? 6000 : 3000);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, ms);
 }
 
 // ─── Rendering ─────────────────────────────────────────────────────────────────────
@@ -96,7 +102,7 @@ function render() {
   if (!connected) return;
   const lib = store.lib;
   $('n-library').textContent = lib.items.length || '';
-  $('n-discover').textContent = suggestions().length || '';
+  $('n-discover').textContent = byAge(suggestions()).fresh.length || '';   // what's piled up earlier doesn't nag
   $('n-sites').textContent = lib.sites.length || '';
   for (const tab of ['library', 'discover', 'sites']) {
     $(`tab-${tab}`).setAttribute('aria-selected', String(ui.tab === tab));
@@ -225,6 +231,18 @@ function suggestions() {
   return (store.bot.suggestions?.items || []).filter((s) => !saved.has(s.key) && !dismissed.has(s.key));
 }
 
+/** What the latest search brought, and what was waiting before it. */
+function byAge(list) {
+  const { newestAt, items = [] } = store.bot.suggestions || {};
+  const newest = Date.parse(newestAt) || Math.max(0, ...items.map((s) => Date.parse(s.foundAt) || 0));
+  // Pressing Look now during the day adds to last night's: it doesn't make them old.
+  const isNew = (s) => !s.foundAt || Date.parse(s.foundAt) > newest - 18 * 3600e3;
+  return { fresh: list.filter(isNew), earlier: list.filter((s) => !isNew(s)) };
+}
+
+let clearable = {};   // what each Remove all button removes: the articles you can see it stands for
+const cards = () => [...$('suggestions').querySelectorAll('.item')];
+
 function renderDiscover() {
   const list = suggestions();
   const lib = store.lib;
@@ -240,17 +258,16 @@ function renderDiscover() {
   $('look-now').classList.toggle('spinning', ui.looking);
   $('look-now').disabled = ui.looking || store.mode === 'demo';
 
-  // Everything from the sites you're subscribed to comes first, then the best of the others.
-  const subscribed = list.filter((s) => s.subscribed), matches = list.filter((s) => !s.subscribed);
-  const subscribing = subscribed.length > 0 || lib.sites.some((s) => s.everything);
+  const subscribing = lib.sites.some((s) => s.everything) || list.some((s) => s.subscribed);
   $('discover-title').textContent = i18n.t(subscribing ? 'discover.all' : 'discover');
-  const heading = (text, n) => `<h2 class="group-title">${text} <span class="count">${n}</span></h2>`;
+  const compact = ui.compact;
   const card = (s) => {
     const because = (s.because || []).map((id) => byId.get(id)).filter(Boolean);
     const pct = Math.round(Math.max(0, Math.min(1, s.score || 0)) * 100);
     const [a, b] = because.map((i) => `<b>${esc(titleOf(i))}</b>`);
-    return `<article class="item${s.image ? ' has-thumb' : ''}" data-url="${esc(s.url)}">
-      <div class="item-meta">${favicon(s.site)}<span>${esc(s.site)}</span><span>·</span><span>${esc(timeAgo(s.published || s.foundAt))}</span>
+    const open = ui.opened.has(s.url);
+    return `<article class="item${s.image ? ' has-thumb' : ''}${open ? ' open' : ''}" data-url="${esc(s.url)}" tabindex="-1">
+      <div class="item-meta">${favicon(s.site)}<span class="from">${esc(s.site)}</span><span class="when">·</span><span class="when">${esc(timeAgo(s.published || s.foundAt))}</span>
         ${s.score == null ? '' : `<span class="score" title="${esc(i18n.t('match.title'))}"><i style="--w:${pct}%"></i>${i18n.t('match', { percent: pct })}</span>`}</div>
       <h3 class="item-title"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></h3>
       ${s.description ? `<p class="item-desc">${esc(s.description)}</p>` : ''}
@@ -259,6 +276,7 @@ function renderDiscover() {
       <div class="item-foot">
         ${(s.tags || []).map((t) => `<span class="tag suggested" style="--h:${hue(t)}" title="${esc(i18n.t('suggestion.tag'))}">${esc(t)}</span>`).join('')}
         <span class="item-actions">
+          ${compact ? `<button type="button" class="mini" data-act="details" aria-expanded="${open}">${ICON.more}<span>${i18n.t('discover.details')}</span></button>` : ''}
           <button type="button" class="mini" data-act="summarize" title="${esc(i18n.t('item.summarizeTitle'))}">${ICON.summarize}<span>${i18n.t('item.summarize')}</span></button>
           <button type="button" class="mini" data-act="dismiss" title="${esc(i18n.t('suggestion.noTitle'))}">${ICON.no}<span>${i18n.t('suggestion.no')}</span></button>
           <button type="button" class="mini good" data-act="save" title="${esc(i18n.t('suggestion.saveTitle'))}">${ICON.save}<span>${i18n.t('save')}</span></button>
@@ -266,9 +284,25 @@ function renderDiscover() {
       </div>
     </article>`;
   };
-  $('suggestions').innerHTML = !subscribed.length ? matches.map(card).join('')
-    : heading(i18n.t('discover.subscribed'), subscribed.length) + subscribed.map(card).join('')
-      + (matches.length ? heading(i18n.t('discover.matches'), matches.length) + matches.map(card).join('') : '');
+  clearable = {};
+  const removeAll = (key, what, articles) => {
+    clearable[key] = articles;
+    return `<button type="button" class="mini" data-clear="${key}" aria-label="${esc(`${i18n.t('discover.removeAll')}: ${what}`)}">${ICON.no}<span>${i18n.t('discover.removeAll')}</span></button>`;
+  };
+  const group = (key, title, articles) => (articles.length
+    ? `<div class="group-head"><h2 class="group-title"><button type="button" data-fold="${key}" aria-expanded="${!ui.folded.has(key)}">${ICON.more}${title} <span class="count">${articles.length}</span></button></h2>${removeAll(key, title, articles)}</div>${ui.folded.has(key) ? '' : articles.map(card).join('')}` : '');
+  // Everything from the sites you're subscribed to comes first, then the best of the others.
+  const { fresh, earlier } = byAge(list);
+  const fromSubscriptions = (s) => s.subscribed, matching = (s) => !s.subscribed;
+  const hadFocus = focusedCard();
+  $('suggestions').classList.toggle('compact', compact);
+  $('suggestions').innerHTML = (!fresh.length && earlier.length ? `<p class="help center">${i18n.t('discover.newDone')}</p>` : '')
+    + group('subscribed', i18n.t('discover.subscribed'), fresh.filter(fromSubscriptions))
+    + group('matches', i18n.t('discover.matches'), fresh.filter(matching))
+    + group('earlier', i18n.t('discover.earlier'), earlier);
+  if (hadFocus) focusCard(hadFocus);
+  $('discover-tools').hidden = !list.length;
+  $('compact').setAttribute('aria-pressed', String(compact));
 
   const empty = !list.length;
   $('discover-empty').hidden = !empty;
@@ -283,6 +317,20 @@ function renderDiscover() {
     $('discover-empty-title').textContent = title;
     $('discover-empty-text').textContent = text;
   }
+}
+
+/** The card you're on: its address, its place in the list and the button pressed, if any. */
+function focusedCard() {
+  const el = document.activeElement?.closest('#suggestions .item');
+  return el && { url: el.dataset.url, at: cards().indexOf(el), act: document.activeElement.dataset.act };
+}
+/** Back to that card after drawing the list again or, if it's gone, the one that took its place. */
+function focusCard({ url, at, act }) {
+  const all = cards();
+  const same = all.find((el) => el.dataset.url === url);
+  const el = (same && act && same.querySelector(`[data-act="${act}"]`)) || same || all[Math.min(at, all.length - 1)];
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({ block: 'nearest' });
 }
 
 async function lookNow() {
@@ -608,11 +656,64 @@ $('ed-tags').addEventListener('click', (e) => { if (e.target === $('ed-tags')) $
 $('suggestions').addEventListener('click', (e) => {
   const card = e.target.closest('.item');
   const act = e.target.closest('[data-act]')?.dataset.act;
+  const clear = e.target.closest('[data-clear]')?.dataset.clear;
+  if (clear) { removeAll(clearable[clear]); return; }
+  const fold = e.target.closest('[data-fold]')?.dataset.fold;
+  if (fold) { toggleGroup(fold); return; }
   if (!card || !act) return;
+  actOn(card, act);
+});
+function actOn(card, act) {
   const s = suggestions().find((x) => x.url === card.dataset.url);
-  if (!s) return;
+  if (!s || card.classList.contains('leaving')) return;
+  if (act === 'details') {
+    if (!ui.opened.delete(s.url)) ui.opened.add(s.url);
+    renderDiscover();
+    return;
+  }
   if (act === 'summarize') { openSummary({ url: s.url, title: s.title, opening: s.description || '', suggested: true }); return; }
   decide(s, act);
+}
+function toggleGroup(key) {
+  if (!ui.folded.delete(key)) ui.folded.add(key);
+  try { localStorage.setItem('memex:folded', JSON.stringify([...ui.folded].filter((k) => k !== 'earlier'))); } catch {}
+  renderDiscover();
+  $('suggestions').querySelector(`[data-fold="${key}"]`).focus();
+}
+function removeAll(articles) {
+  const urls = articles.map((s) => s.key || s.url);
+  store.do(...urls.map((url) => ({ type: 'dismiss', url })));
+  toast(i18n.tn('discover.removedAll', urls.length), i18n.t('undo'), () => store.do(...urls.map((url) => ({ type: 'undismiss', url }))), 15e3);
+}
+$('compact').addEventListener('click', () => {
+  ui.compact = !ui.compact;
+  try { localStorage.setItem('memex:compact', ui.compact ? '1' : ''); } catch {}
+  renderDiscover();
+});
+
+// J and K move through the list. The other keys act on the article you're on, and nowhere else.
+const KEYS = { s: 'save', r: 'dismiss', m: 'summarize', d: 'details' };
+let lastCard = null;
+$('suggestions').addEventListener('focusin', () => { lastCard = focusedCard(); });
+addEventListener('keydown', (e) => {
+  if (ui.tab !== 'discover' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select') || document.querySelector('dialog[open]')) return;
+  const key = e.key.toLowerCase();
+  const all = cards();
+  const card = document.activeElement?.closest('#suggestions .item');
+  if (key === 'j' || key === 'k') {
+    if (!all.length) return;
+    e.preventDefault();
+    const was = card ? all.indexOf(card) : all.findIndex((el) => el.dataset.url === lastCard?.url);
+    const to = all[was < 0 ? 0 : Math.max(0, Math.min(all.length - 1, was + (key === 'j' ? 1 : -1)))];
+    to.focus({ preventScroll: true });
+    to.scrollIntoView({ block: 'nearest' });
+  } else if (card && !e.repeat && (key === 'o' || (key === 'enter' && e.target === card))) {
+    e.preventDefault();
+    card.querySelector('.item-title a').click();
+  } else if (card && !e.repeat && KEYS[key] && (key !== 'd' || ui.compact)) {
+    e.preventDefault();
+    actOn(card, KEYS[key]);
+  }
 });
 
 /** Turns a suggestion down, or opens the editor so you can check its tags and save it. */
@@ -632,7 +733,7 @@ function saveSuggestion(s, { title, tags, note }) {
   });
 }
 function slideAway(s, then) {
-  [...$('suggestions').children].find((el) => el.dataset.url === s.url)?.classList.add('leaving');
+  cards().find((el) => el.dataset.url === s.url)?.classList.add('leaving');
   setTimeout(then, 250);
 }
 function decideFromSummary(act) {
@@ -775,6 +876,7 @@ function renderSettings() {
   $('pickiness').value = s.minScore;
   $('pickiness-value').textContent = percent(s.minScore);
   $('per-night').value = String(s.perNight);
+  $('per-site').value = String(s.perSite);
   $('tag-admin').dataset.none = i18n.t('tags.none');
   $('tag-admin').innerHTML = tagCounts(store.lib).map(([t, n]) => `<li data-tag="${esc(t)}"><span class="tag" style="--h:${hue(t)}">${esc(t)}</span><span class="n">${i18n.tn('articles', n)}</span>
     <button type="button" class="mini" data-act="rename">${i18n.t('tags.rename')}</button><button type="button" class="mini" data-act="delete">${i18n.t('tags.delete')}</button></li>`).join('');
@@ -840,6 +942,7 @@ $('claude-forget').addEventListener('click', () => { claudeKey.forget(); renderS
 $('pickiness').addEventListener('input', () => { $('pickiness-value').textContent = percent($('pickiness').value); });
 $('pickiness').addEventListener('change', () => store.do({ type: 'settings', patch: { minScore: Number($('pickiness').value) } }));
 $('per-night').addEventListener('change', () => store.do({ type: 'settings', patch: { perNight: Number($('per-night').value) } }));
+$('per-site').addEventListener('change', () => store.do({ type: 'settings', patch: { perSite: Number($('per-site').value) } }));
 $('tag-admin').addEventListener('click', (e) => {
   const li = e.target.closest('li');
   const act = e.target.closest('[data-act]')?.dataset.act;

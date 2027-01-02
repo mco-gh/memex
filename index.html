@@ -170,6 +170,10 @@
           </div>
           <button type="button" class="soft-btn" id="look-now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><span data-i18n="look">Look now</span></button>
         </div>
+        <div class="list-head" id="discover-tools" hidden>
+          <p data-i18n-html="discover.keys" class="keys"><kbd>J</kbd> <kbd>K</kbd> move · <kbd>S</kbd> save · <kbd>R</kbd> remove · <kbd>M</kbd> summarize · <kbd>O</kbd> open</p>
+          <button type="button" class="chip" id="compact" aria-pressed="false" data-i18n="discover.compact">Compact list</button>
+        </div>
         <div class="items" id="suggestions"></div>
         <div class="empty" id="discover-empty" hidden>
           <div class="empty-art" aria-hidden="true">🔭</div>
@@ -291,8 +295,11 @@
         <label data-i18n="set.match" class="field-label" for="pickiness">How close a match must be</label>
         <input type="range" id="pickiness" min="0.2" max="0.6" step="0.01">
         <div class="range-ends"><span data-i18n="set.more">More suggestions</span><span id="pickiness-value"></span><span data-i18n="set.close">Only close matches</span></div>
-        <label data-i18n="set.most" class="field-label" for="per-night">Most new suggestions a night</label>
-        <select id="per-night"><option>10</option><option>25</option><option>50</option><option>100</option></select>
+        <label data-i18n="set.most" class="field-label" for="per-night">Most new matches a night</label>
+        <select id="per-night"><option>5</option><option>10</option><option>25</option><option>50</option><option>100</option></select>
+        <label data-i18n="set.perSite" class="field-label" for="per-site">Most of them from any one site</label>
+        <select id="per-site"><option data-i18n="set.noLimit" value="0">No limit</option><option>1</option><option>3</option><option>5</option><option>10</option></select>
+        <p data-i18n="set.subscriptions" class="help">Articles from your subscriptions come on top: these limits don’t apply to them.</p>
         <p data-i18n="set.next" class="help">Changes apply from the next run.</p>
       </fieldset>
 

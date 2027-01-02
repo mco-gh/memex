@@ -10,12 +10,17 @@ const time = (s) => {   // a site can't put an article at the top for good by da
  * scored against your library (no score if it's empty).
  *
  * Articles from sites you subscribed to (`subscribed`) are all kept, newest first. The others
- * have to match your library, and only so many are added a night. Returns {items, added}.
+ * have to match your library, and only so many are added a night, and from any one site: the
+ * closest. Returns {items, added}.
  */
-export function pickSuggestions({ fresh, kept, minScore, perNight, maxMatches = 150, maxSubscribed = 300 }) {
+export function pickSuggestions({ fresh, kept, minScore, perNight, perSite = Infinity, maxMatches = 150, maxSubscribed = 300 }) {
   const byScore = (a, b) => b.score - a.score;
   const scores = (least) => (s) => !s.subscribed && s.score >= least;
-  const matches = fresh.filter(scores(minScore)).sort(byScore).slice(0, perNight);
+  const fromSite = new Map();
+  const matches = fresh.filter(scores(minScore)).sort(byScore).filter(({ siteId }) => {
+    fromSite.set(siteId, (fromSite.get(siteId) || 0) + 1);
+    return fromSite.get(siteId) <= perSite;
+  }).slice(0, perNight);
   const arrived = fresh.filter((s) => s.subscribed);
   return {
     items: [
