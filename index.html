@@ -187,12 +187,12 @@
             <input data-i18n-placeholder="watch.hint" type="text" inputmode="url" id="site-url" placeholder="example.com/blog" autocomplete="off" required>
             <button data-i18n="watch" class="primary-btn">Watch</button>
           </div>
+          <p data-i18n-html="watch.help" class="help">Enter the address of a blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. If a site turns it away, Memex looks for another list the site publishes, and tells you if there isn’t one. Or press <b>Watch this site</b> in the extension.</p>
           <fieldset class="modes">
             <legend data-i18n="mode.which" class="field-label">Which articles to show</legend>
             <label><input type="radio" name="mode" id="mode-best" checked> <span><b data-i18n="mode.best">Best matches</b> <span data-i18n="mode.bestText" class="help">The ones closest to what you’ve saved.</span></span></label>
             <label><input type="radio" name="mode" id="mode-everything"> <span><b data-i18n="mode.everything">Everything</b> <span data-i18n="mode.everythingText" class="help">Every new article, like subscribing. Good for a blog or a Substack.</span></span></label>
           </fieldset>
-          <p data-i18n-html="watch.help" class="help">A blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. If a site turns it away, Memex looks for another list the site publishes, and tells you if there isn’t one. Or press <b>Watch this site</b> in the extension.</p>
         </form>
         <ul class="sites" id="sites"></ul>
         <div class="empty" id="sites-empty" hidden>

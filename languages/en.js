@@ -176,7 +176,7 @@ export default {
     'watch.label': 'Watch a site for new articles',
     'watch.hint': 'example.com/blog',
     'watch': 'Watch',
-    'watch.help': 'A blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. If a site turns it away, Memex looks for another list the site publishes, and tells you if there isn’t one. Or press <b>Watch this site</b> in the extension.',
+    'watch.help': 'Enter the address of a blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. If a site turns it away, Memex looks for another list the site publishes, and tells you if there isn’t one. Or press <b>Watch this site</b> in the extension.',
     'watch.empty': 'You’re not watching any sites yet',
     'watch.emptyText': 'Add the sites where you keep finding good things. Each night Memex reads what’s new on them and suggests the articles that match your library.',
     'watch.already': 'You’re already watching that.',

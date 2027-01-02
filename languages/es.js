@@ -176,7 +176,7 @@ export default {
     'watch.label': 'Sigue un sitio para ver sus artículos nuevos',
     'watch.hint': 'ejemplo.com/blog',
     'watch': 'Seguir',
-    'watch.help': 'Un blog, la portada de una revista o una de sus secciones. Memex usa el feed RSS del sitio si lo tiene y, si no, sus enlaces. Si un sitio lo rechaza, Memex busca otra lista que publique el sitio y te avisa si no la hay. También puedes pulsar <b>Watch this site</b> en la extensión.',
+    'watch.help': 'Escribe la dirección de un blog, de la portada de una revista o de una de sus secciones. Memex usa el feed RSS del sitio si lo tiene y, si no, sus enlaces. Si un sitio lo rechaza, Memex busca otra lista que publique el sitio y te avisa si no la hay. También puedes pulsar <b>Watch this site</b> en la extensión.',
     'watch.empty': 'Aún no sigues ningún sitio',
     'watch.emptyText': 'Añade los sitios donde sueles encontrar cosas buenas. Cada noche Memex lee lo nuevo que publican y sugiere los artículos que encajan con tu biblioteca.',
     'watch.already': 'Ya sigues ese sitio.',
