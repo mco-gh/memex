@@ -5,6 +5,9 @@
 //
 //   { version, items: [Item], sites: [Site], tags: [string], dismissed: [url], settings }
 //
+// A site is {id, url, title, addedAt, everything?, feed?, feeds?}. With `everything` you're
+// subscribed to it: all its new articles go to Discover, not only those that match.
+//
 // You (the app and the extension) are the only writers of library.json. The nightly
 // workflow only ever writes files under .memex/, so the two never conflict.
 
@@ -80,6 +83,13 @@ export function findSite(lib, url) {
     return path === '/' || new URL(key).pathname.startsWith(path);
   });
 }
+
+/**
+ * Whether a site gives Memex a real list of its articles (a feed or a news list), from what the
+ * nightly job recorded about it. Without one there are only its page's links, which lead to more
+ * than articles, so Memex can't show everything from there.
+ */
+export const hasList = (state) => !!(state?.feed || state?.news);
 
 /** Text fields captured with a page, trimmed to sizes that keep library.json small. */
 export function makeItem(fields) {
@@ -189,13 +199,19 @@ export function applyOp(lib, op) {
         if (feeds.length) watched.feeds = cleanFeeds([...feeds, ...(watched.feeds || [])]);
         break;
       }
-      lib.sites.push({ id: op.site.id || newId(), url, title: clip(op.site.title || hostOf(url), 120), addedAt: new Date().toISOString(), ...(op.site.feed ? { feed: op.site.feed } : {}), ...(feeds.length ? { feeds } : {}) });
+      lib.sites.push({ id: op.site.id || newId(), url, title: clip(op.site.title || hostOf(url), 120), addedAt: new Date().toISOString(), ...(op.site.everything ? { everything: true } : {}), ...(op.site.feed ? { feed: op.site.feed } : {}), ...(feeds.length ? { feeds } : {}) });
       break;
     }
     case 'site-feed': {   // where to find a site's feed, when Memex can't; '' lets it look for itself
       const site = lib.sites.find((s) => s.id === op.id);
       if (!site) break;
       if (op.feed) site.feed = op.feed; else delete site.feed;
+      break;
+    }
+    case 'site-mode': {   // all its new articles, or only those that match your library
+      const site = lib.sites.find((s) => s.id === op.id);
+      if (!site) break;
+      if (op.everything) site.everything = true; else delete site.everything;
       break;
     }
     case 'remove-site':
@@ -250,7 +266,8 @@ export function describeOps(ops) {
     case 'update-item': return 'Edit a saved article';
     case 'save-summary': return 'Save an article’s summary';
     case 'delete-item': return 'Remove a saved article';
-    case 'add-site': return `Watch ${hostOf(op.site.url)}`;
+    case 'add-site': return `${op.site.everything ? 'Subscribe to' : 'Watch'} ${hostOf(op.site.url)}`;
+    case 'site-mode': return op.everything ? 'Subscribe to a site' : 'Show only a site’s best matches';
     case 'site-feed': return op.feed ? 'Set a site’s feed address' : 'Clear a site’s feed address';
     case 'remove-site': return 'Stop watching a site';
     case 'dismiss': return `Not interested: ${hostOf(op.url)}`;

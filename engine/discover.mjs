@@ -7,7 +7,8 @@
 // 2. Fetches the text of newly saved articles and turns each into a meaning vector.
 // 3. Checks every watched site for new articles (its RSS/Atom feed, or its links).
 // 4. Scores each new article by how close it is in meaning to the things you saved, and
-//    keeps the best as suggestions. The ones you dismissed don't come back.
+//    keeps the best as suggestions. The ones you dismissed don't come back. From sites you
+//    subscribed to, it keeps every new article.
 // 5. Writes the results under .memex/ for the app to show. It never touches library.json.
 //
 // Every save changes the scores the next night: that's the learning. A dismissal doesn't: you may
@@ -15,8 +16,9 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { BOT_DIR, LIBRARY_PATH, cosine, decodeVector, encodeVector, hostOf, normalizeLibrary, normalizeUrl } from '../shared/lib.js';
+import { BOT_DIR, LIBRARY_PATH, cosine, decodeVector, encodeVector, hasList, hostOf, normalizeLibrary, normalizeUrl } from '../shared/lib.js';
 import { MODEL, embed } from './embed.mjs';
+import { pickSuggestions } from './pick.mjs';
 import { checkSite, feedOnly } from './sources.mjs';
 import { readArticle, stripTags } from './web.mjs';
 
@@ -25,12 +27,11 @@ const DATA = path.resolve(args.includes('--data') ? args[args.indexOf('--data') 
 const LIMITS = {
   enrichFetches: 80,       // saved articles fetched per run (the first run on a big library takes a few nights)
   perSiteFirstRun: 10,     // a newly watched site: look at its 10 newest articles
-  perSite: 25,             // after that: up to 25 new articles per site per night
+  perSite: 25,             // after that: up to 25 new articles per site per night (the rest wait)
   perListFirstRun: 100,    // sites that only give us a list of headlines need no page visits,
   perList: 300,            // so we can consider many more
   totalFetches: 250,       // across all sites
   keepDays: 30,            // suggestions you haven't acted on fade out after a month
-  maxSuggestions: 150,
   seenPerSite: 3000,
 };
 
@@ -123,7 +124,9 @@ for (const s of kept) known.add(s.key);
 
 const candidates = [];
 let budget = LIMITS.totalFetches;
-for (const site of lib.sites) {
+// Subscriptions first: an article that's on two of your sites then counts as one of theirs.
+const sites = [...lib.sites].sort((a, b) => !!b.everything - !!a.everything);
+for (const site of sites) {
   const state = sitesState[site.id] || {};
   sitesState[site.id] = state;
   state.url = site.url;
@@ -140,7 +143,10 @@ for (const site of lib.sites) {
       fresh.push({ ...e, key });
     }
     const listOnly = !!state.limited;
-    const take = fresh.slice(0, listOnly
+    const everything = !!site.everything && hasList(state);
+    const take = fresh.slice(0, everything
+      ? (firstRun ? LIMITS.perSiteFirstRun : LIMITS.perSite)
+      : listOnly
       ? (firstRun ? LIMITS.perListFirstRun : LIMITS.perList)
       : Math.min(firstRun ? LIMITS.perSiteFirstRun : LIMITS.perSite, Math.max(0, budget)));
     // On the first run, everything already on the site counts as seen, so only the newest
@@ -148,7 +154,7 @@ for (const site of lib.sites) {
     for (const e of firstRun ? fresh : take) seen.add(e.key);
     for (const e of take) {
       let info = { url: e.url, title: e.title, description: '', image: e.image || '', site: '', published: e.published, text: e.summary };
-      if (!listOnly && !refused && !feedOnly(e.url) && ((e.summary || '').length < 600 || !e.title)) {
+      if (!listOnly && !refused && budget > 0 && !feedOnly(e.url) && ((e.summary || '').length < 600 || !e.title)) {
         budget--;
         try {
           const page = await readArticle(e.url);
@@ -157,6 +163,7 @@ for (const site of lib.sites) {
           refused = err.kind === 'refused';
         }
       }
+      if (!info.title && everything) info.title = stripTags(info.text || '').slice(0, 80);   // short posts often have none
       if (!info.title) continue;
       const key = normalizeUrl(info.url) || e.key;
       if (known.has(key)) continue;
@@ -170,6 +177,7 @@ for (const site of lib.sites) {
         image: info.image || '',
         site: info.site || site.title || hostOf(info.url),
         siteId: site.id,
+        ...(everything ? { subscribed: true } : {}),
         published: info.published || '',
         text: [info.title, info.description, e.keywords, (info.text || '').slice(0, 1500)].filter(Boolean).join('. '),
       });
@@ -198,22 +206,21 @@ for (const id of Object.keys(sitesState)) if (!lib.sites.some((s) => s.id === id
 const minScore = Number(lib.settings.minScore) || 0.35;
 const perNight = Number(lib.settings.perNight) || 25;
 const now = new Date().toISOString();
-let suggestions = [];
 
-if (positives.length) {
-  if (candidates.length) log(`Embedding ${candidates.length} new article(s) from watched sites…`);
-  const vecs = await embed(candidates.map((c) => c.text));
-  const fresh = candidates
-    .map((c, i) => ({ c, vec: encodeVector(vecs[i]), s: score(vecs[i]) }))
-    .filter((x) => x.s && x.s.score >= minScore)
-    .sort((a, b) => b.s.score - a.s.score)
-    .slice(0, perNight)
-    .map(({ c, vec, s }) => { const { text, ...rest } = c; return { ...rest, ...s, foundAt: now, vec }; });
-  // Old suggestions are scored again: what you saved since then counts.
-  const rescored = kept.map((s) => ({ ...s, ...score(decodeVector(s.vec)) })).filter((s) => s.score >= minScore * 0.9);
-  suggestions = [...fresh, ...rescored].sort((a, b) => b.score - a.score).slice(0, LIMITS.maxSuggestions);
-  counts.added = fresh.length;
-}
+// With nothing saved there's nothing to match: only subscriptions count.
+const worth = positives.length ? candidates : candidates.filter((c) => c.subscribed);
+if (worth.length) log(`Embedding ${worth.length} new article(s) from watched sites…`);
+const vecs = await embed(worth.map((c) => c.text));
+const fresh = worth.map(({ text, ...rest }, i) => ({ ...rest, ...score(vecs[i]), foundAt: now, vec: encodeVector(vecs[i]) }));
+// Old suggestions are scored again: what you saved since then counts. So does changing your
+// mind about a site. One that failed tonight keeps what it had.
+const waiting = kept.map(({ subscribed, ...s }) => {
+  const site = lib.sites.find((x) => x.id === s.siteId);
+  const still = !!site.everything && (subscribed || hasList(sitesState[site.id]));
+  return { ...s, ...score(decodeVector(s.vec)), ...(still ? { subscribed: true } : {}) };
+}).filter((s) => s.subscribed || positives.length);
+const { items: suggestions, added } = pickSuggestions({ fresh, kept: waiting, minScore, perNight });
+counts.added = added;
 counts.suggestions = suggestions.length;
 
 // ─── 5. Write .memex/ ────────────────────────────────────────────────────────────
@@ -227,7 +234,7 @@ await writeJSON('status.json', {
   lastRun: now,
   seconds: Math.round((Date.now() - started) / 1000),
   counts,
-  note: !lib.items.length ? 'Save a few articles first: suggestions are matched against what you saved.'
+  note: !lib.items.length && !lib.sites.some((s) => s.everything) ? 'Save a few articles first: suggestions are matched against what you saved.'
     : !lib.sites.length ? 'Watch a few sites to get suggestions.'
     : '',
   errors,

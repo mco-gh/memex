@@ -240,13 +240,18 @@ function renderDiscover() {
   $('look-now').classList.toggle('spinning', ui.looking);
   $('look-now').disabled = ui.looking || store.mode === 'demo';
 
-  $('suggestions').innerHTML = list.map((s) => {
+  // Everything from the sites you're subscribed to comes first, then the best of the others.
+  const subscribed = list.filter((s) => s.subscribed), matches = list.filter((s) => !s.subscribed);
+  const subscribing = subscribed.length > 0 || lib.sites.some((s) => s.everything);
+  $('discover-title').textContent = i18n.t(subscribing ? 'discover.all' : 'discover');
+  const heading = (text, n) => `<h2 class="group-title">${text} <span class="count">${n}</span></h2>`;
+  const card = (s) => {
     const because = (s.because || []).map((id) => byId.get(id)).filter(Boolean);
-    const pct = Math.round(Math.max(0, Math.min(1, s.score)) * 100);
+    const pct = Math.round(Math.max(0, Math.min(1, s.score || 0)) * 100);
     const [a, b] = because.map((i) => `<b>${esc(titleOf(i))}</b>`);
     return `<article class="item${s.image ? ' has-thumb' : ''}" data-url="${esc(s.url)}">
       <div class="item-meta">${favicon(s.site)}<span>${esc(s.site)}</span><span>·</span><span>${esc(timeAgo(s.published || s.foundAt))}</span>
-        <span class="score" title="${esc(i18n.t('match.title'))}"><i style="--w:${pct}%"></i>${i18n.t('match', { percent: pct })}</span></div>
+        ${s.score == null ? '' : `<span class="score" title="${esc(i18n.t('match.title'))}"><i style="--w:${pct}%"></i>${i18n.t('match', { percent: pct })}</span>`}</div>
       <h3 class="item-title"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></h3>
       ${s.description ? `<p class="item-desc">${esc(s.description)}</p>` : ''}
       ${s.image ? `<img class="thumb" src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
@@ -260,13 +265,17 @@ function renderDiscover() {
         </span>
       </div>
     </article>`;
-  }).join('');
+  };
+  $('suggestions').innerHTML = !subscribed.length ? matches.map(card).join('')
+    : heading(i18n.t('discover.subscribed'), subscribed.length) + subscribed.map(card).join('')
+      + (matches.length ? heading(i18n.t('discover.matches'), matches.length) + matches.map(card).join('') : '');
 
   const empty = !list.length;
   $('discover-empty').hidden = !empty;
   $('discover-foot').hidden = empty;
   if (empty) {
-    const [title, text] = !lib.items.length ? [i18n.t('discover.saveFirst'), i18n.t('discover.saveFirstText')]
+    const [title, text] = !lib.items.length && subscribing ? (status?.lastRun ? [i18n.t('discover.caughtUp'), i18n.t('discover.caughtUpAll')] : [i18n.t('discover.nothing'), i18n.t('discover.tonight')])
+      : !lib.items.length ? [i18n.t('discover.saveFirst'), i18n.t('discover.saveFirstText')]
       : !lib.sites.length ? [i18n.t('discover.watchFirst'), i18n.t('discover.watchFirstText')]
       : status?.note ? [i18n.t('discover.nothing'), i18n.t(/^Save/.test(status.note) ? 'discover.noteSave' : 'discover.noteWatch')]
       : status?.lastRun ? [i18n.t('discover.caughtUp'), i18n.t('discover.caughtUpText')]
@@ -314,7 +323,7 @@ function renderSites() {
   // for a feed) must not close what you had open or lose what you were typing.
   const list = $('sites');
   const open = new Map([...list.querySelectorAll('.site-more[open]')].map((d) => [d.closest('.site').dataset.id, d.querySelector('input')?.value]));
-  const focused = list.contains(document.activeElement) && document.activeElement.matches('input') ? document.activeElement.id : '';
+  const focused = list.contains(document.activeElement) && document.activeElement.matches('input, select') ? document.activeElement.id : '';
   list.innerHTML = lib.sites.map((site) => {
     const st = siteStatus(site, store.bot.sites?.[site.id]);
     const id = esc(site.id);
@@ -322,9 +331,13 @@ function renderSites() {
     return `<li class="site" data-id="${id}">
       ${favicon(site.title)}
       <span class="site-text"><span class="site-title">${esc(site.title)}</span><a class="site-url" href="${esc(site.url)}" target="_blank" rel="noopener">${esc(site.url.replace(/^https?:\/\//, ''))}</a><span class="site-status${st.bad ? ' bad' : ''}">${esc(st.text)}</span>${st.note ? `<span class="site-note">${esc(st.note)}</span>` : ''}</span>
+      <select id="mode-${id}" class="site-mode" aria-label="${esc(i18n.t('mode.label', { site: site.title }))}">
+        <option value="best">${i18n.t('mode.best')}</option>
+        <option value="everything"${site.everything ? ' selected' : ''}>${i18n.t('mode.everything')}</option>
+      </select>
       <button type="button" class="mini" data-act="unwatch" title="${esc(i18n.t('watch.stopTitle'))}">${ICON.trash}<span>${i18n.t('watch.stop')}</span></button>
       ${more ? `<details class="site-more"${open.has(site.id) ? ' open' : ''}>
-        <summary>${i18n.t(st.bad ? 'feed.what' : 'feed.change')}</summary>
+        <summary>${i18n.t(st.bad || !site.feed ? 'feed.what' : 'feed.change')}</summary>
         ${st.advice ? `<p>${esc(st.advice)}</p>` : ''}
         ${st.askFeed ? `<form class="feed-form" novalidate>
           <label class="field-label" for="feed-${id}">${esc(i18n.t('feed.label', { site: site.title }))}</label>
@@ -660,9 +673,17 @@ $('site-form').addEventListener('submit', (e) => {
   if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
   if (!normalizeUrl(url)) { toast(i18n.t('badAddress')); return; }
   if (store.lib.sites.some((s) => normalizeUrl(s.url) === normalizeUrl(url))) { toast(i18n.t('watch.already')); return; }
-  store.do({ type: 'add-site', site: { url, title: hostOf(url) } });
-  $('site-url').value = '';
-  toast(i18n.t('watch.started', { site: hostOf(url) }));
+  const everything = $('mode-everything').checked;
+  store.do({ type: 'add-site', site: { url, title: hostOf(url), everything } });
+  $('site-form').reset();
+  toast(i18n.t(everything ? 'watch.subscribed' : 'watch.started', { site: hostOf(url) }));
+});
+$('sites').addEventListener('change', (e) => {
+  if (!e.target.matches('.site-mode')) return;
+  const site = store.lib.sites.find((s) => s.id === e.target.closest('.site').dataset.id);
+  const everything = e.target.value === 'everything';
+  store.do({ type: 'site-mode', id: site.id, everything });
+  toast(i18n.t(everything ? 'mode.nowEverything' : 'mode.nowBest', { site: site.title }));
 });
 $('sites').addEventListener('click', (e) => {
   const li = e.target.closest('.site');

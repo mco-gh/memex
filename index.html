@@ -165,7 +165,7 @@
       <div class="pane" role="tabpanel" id="pane-discover" aria-labelledby="tab-discover" hidden>
         <div class="card discover-head">
           <div>
-            <p data-i18n="discover" class="discover-title">New articles that match your library</p>
+            <p data-i18n="discover" class="discover-title" id="discover-title">New articles that match your library</p>
             <p class="help" id="discover-status"></p>
           </div>
           <button type="button" class="soft-btn" id="look-now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><span data-i18n="look">Look now</span></button>
@@ -187,6 +187,11 @@
             <input data-i18n-placeholder="watch.hint" type="text" inputmode="url" id="site-url" placeholder="example.com/blog" autocomplete="off" required>
             <button data-i18n="watch" class="primary-btn">Watch</button>
           </div>
+          <fieldset class="modes">
+            <legend data-i18n="mode.which" class="field-label">Which articles to show</legend>
+            <label><input type="radio" name="mode" id="mode-best" checked> <span><b data-i18n="mode.best">Best matches</b> <span data-i18n="mode.bestText" class="help">The ones closest to what you’ve saved.</span></span></label>
+            <label><input type="radio" name="mode" id="mode-everything"> <span><b data-i18n="mode.everything">Everything</b> <span data-i18n="mode.everythingText" class="help">Every new article, like subscribing. Good for a blog or a Substack.</span></span></label>
+          </fieldset>
           <p data-i18n-html="watch.help" class="help">A blog, a magazine’s home page or one section of it. Memex uses the site’s RSS feed if it has one, and its links if not. If a site turns it away, Memex looks for another list the site publishes, and tells you if there isn’t one. Or press <b>Watch this site</b> in the extension.</p>
         </form>
         <ul class="sites" id="sites"></ul>

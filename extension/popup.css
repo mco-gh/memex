@@ -47,6 +47,9 @@ textarea:focus, .tag-input:focus-within { outline: none; border-color: var(--vio
 .danger { color: light-dark(#c62045, #ff8fa6); }
 .watch { display: flex; align-items: center; gap: 0.6rem; margin-block-start: 0.4rem; padding: 0.6rem 0.75rem; border-radius: 14px; background: light-dark(#efeaff, #2b2552); font-size: 0.85rem; }
 .watch span { flex: 1; min-inline-size: 0; }
+#watch-row { flex-wrap: wrap; }
+.watch label { flex-basis: 100%; display: flex; align-items: center; gap: 0.45rem; margin: 0; font-weight: 600; cursor: pointer; }
+.watch input { margin: 0; accent-color: var(--violet); }
 .status { padding: 0.45rem 0.7rem; border-radius: 12px; font-weight: 700; background: light-dark(#e3fbf6, #10403c); color: light-dark(#0a5a52, #b8f7ee); }
 .error { padding: 0.45rem 0.7rem; border-radius: 12px; font-weight: 600; background: light-dark(#ffe3e8, #4a1a2a); color: light-dark(#a1173a, #ffb3c3); }
 kbd { font-family: ui-monospace, Menlo, monospace; font-size: 0.85em; padding: 0.05em 0.35em; border-radius: 5px; background: var(--border); }

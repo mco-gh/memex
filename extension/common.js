@@ -50,13 +50,13 @@ export async function freshLibrary() {
   return library;
 }
 
-/** The addresses of tonight's suggestions, as last read; pass true to read them again. */
+/** Tonight's suggestions, as last read: [{key, subscribed}]. Pass true to read them again. */
 export async function suggested(fresh = false) {
-  if (!fresh) return (await chrome.storage.local.get('suggested')).suggested ?? [];
+  if (!fresh) return (await chrome.storage.local.get('picks')).picks ?? [];
   const file = await new Library(await getConfig()).readJSON(`${BOT_DIR}/suggestions.json`);
-  const keys = (file?.data?.items ?? []).map((s) => s.key);
-  await chrome.storage.local.set({ suggested: keys });
-  return keys;
+  const picks = (file?.data?.items ?? []).map((s) => ({ key: s.key, subscribed: !!s.subscribed }));
+  await chrome.storage.local.set({ picks });
+  return picks;
 }
 
 export async function commit(ops) {

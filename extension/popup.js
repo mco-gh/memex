@@ -92,16 +92,22 @@ function renderPage() {
   // An article Discover suggests, that you haven't saved: turn it down from here too.
   const key = normalizeUrl(page.url);
   const dismissed = lib.dismissed.includes(key);
-  $('suggested').hidden = !!existing || !picks.includes(key);
-  $('suggested-text').textContent = dismissed ? 'Removed from Discover.' : '✨ Memex suggested this';
+  const pick = picks.find((p) => p.key === key);
+  $('suggested').hidden = !!existing || !pick;
+  $('suggested-text').textContent = dismissed ? 'Removed from Discover.' : pick?.subscribed ? '📬 From your subscriptions' : '✨ Memex suggested this';
   $('dismiss-btn').textContent = dismissed ? 'Undo' : 'Remove';
 
   const site = findSite(lib, page.url);
   const host = hostOf(page.url);
   $('watch-text').innerHTML = '';
-  $('watch-text').append(site ? `📡 Watching ${site.title || host} for new articles` : `📡 Get suggestions from ${host}`);
-  $('watch-btn').textContent = site ? 'Stop' : 'Watch this site';
+  if (site) $('everything').checked = !!site.everything;   // if not, leave it as you ticked it
+  $('watch-text').append(!site ? `📡 Get new articles from ${host}` : site.everything ? `📬 Subscribed to ${site.title || host}` : `📡 Watching ${site.title || host} for new articles`);
+  nameWatchButton(site);
   $('watch-btn').dataset.siteId = site?.id || '';
+}
+
+function nameWatchButton(site) {
+  $('watch-btn').textContent = site ? 'Stop' : $('everything').checked ? 'Subscribe' : 'Watch this site';
 }
 
 async function save() {
@@ -273,13 +279,32 @@ $('watch-btn').addEventListener('click', async () => {
   try {
     if (!id) page = await reading;   // its feeds, if you were quicker than the page
     const { origin, hostname } = new URL(page.url);
-    lib = await commit([id ? { type: 'remove-site', id } : { type: 'add-site', site: { url: origin, title: page.site || hostname.replace(/^www\./, ''), feeds: page.feeds } }]);
+    lib = await commit([id ? { type: 'remove-site', id } : { type: 'add-site', site: { url: origin, title: page.site || hostname.replace(/^www\./, ''), feeds: page.feeds, everything: $('everything').checked } }]);
+    if (id) $('everything').checked = false;
     renderPage();
   } catch (e) {
     $('save-error').textContent = e.message;
     $('save-error').hidden = false;
   } finally {
     btn.disabled = false;
+  }
+});
+
+// Before you watch a site this only sets what the button will do. After, it changes at once.
+$('everything').addEventListener('change', async () => {
+  const box = $('everything');
+  const id = $('watch-btn').dataset.siteId;
+  if (!id) { nameWatchButton(); return; }
+  box.disabled = true;
+  $('save-error').hidden = true;
+  try {
+    lib = await commit([{ type: 'site-mode', id, everything: box.checked }]);
+  } catch (e) {
+    $('save-error').textContent = e.message;
+    $('save-error').hidden = false;
+  } finally {
+    box.disabled = false;
+    renderPage();
   }
 });
 

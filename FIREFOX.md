@@ -74,7 +74,7 @@ Features
 • Summarize: get the main point of the page you're on, and a few key ones, before you decide whether to save it. Written by Anthropic's Claude with your own API key (optional; Anthropic charges your account, usually a few cents a summary). The summary is saved with the article in your library.
 • Remove: take an article that Memex suggested out of your suggestions, right from the toolbar button.
 • Share: send an article's title and link to someone from your device's share menu, or copy the link, without having to save it first. Your tags and note are never included.
-• Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night.
+• Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night. Tick "Every new article" to subscribe to a blog or a Substack: everything it publishes then shows up in Discover, not just the best matches.
 • Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
 • Discover: every night a job in your own GitHub account reads what's new on the sites you watch and suggests the articles closest in meaning to the ones you saved. Tomorrow's picks learn from everything you save.
 
@@ -202,6 +202,17 @@ permissions (the code is there, but nothing can call it).
 3. **Notes to reviewer**: the same as for 0.8.0.
 4. Replace the description with the one above.
 
+## Updating to 0.9.0
+
+1. In the Developer Hub: **Upload New Version**, `dist/memex-firefox.zip`. Source code: **Yes**,
+   `dist/memex-source.zip`.
+2. **Release notes**, to paste:
+   ```
+   Subscribe to a site: tick "Every new article" under Watch this site, and everything a blog or a Substack publishes shows up in Discover, not just the best matches.
+   ```
+3. **Notes to reviewer**: the same as for 0.8.0.
+4. Replace the description with the one above.
+
 ## Future versions
 
 Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, and on
@@ -212,6 +223,7 @@ the add-on's page in the Developer Hub choose **Upload New Version** with the ne
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 0.9.0 | 2027-01-02 | Subscribe to a site: every new article, not just the best matches | Not submitted yet |
 | 0.8.1 | 2026-12-31 | Remove instead of Not for me in the popup: it no longer affects what Discover picks | Published 2027-01-02 |
 | 0.8.0 | 2026-12-31 | Not for me in the popup, on suggested articles | Published 2026-12-31, superseded by 0.8.1 |
 | 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Published (live by 2026-12-30), superseded by 0.8.0 |

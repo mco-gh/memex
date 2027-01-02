@@ -2,7 +2,7 @@
 // (.memex/sites.json): how it's being read or, if it isn't, why not and what to do.
 // Only the web app uses this file: the extension doesn't come with its translations.
 import { locale, t, tn } from '../i18n.js';
-import { hostOf } from './lib.js';
+import { hasList, hostOf } from './lib.js';
 
 /** "3 hours ago", or the date if it's a month or more. */
 export function timeAgo(iso, now = Date.now()) {
@@ -80,5 +80,8 @@ export function siteStatus(site, s) {
     const who = host === hostOf(site.url) ? t('site.itself') : host;
     note = t(s.feed ? 'site.noteFeed' : 'site.noteNews', { why, who });
   }
-  return { text: found, bad: false, note, tried: [], askFeed: !!chosen };
+  // Subscribed, but there's no list of its articles to go by.
+  const noList = !!site.everything && !hasList(s);
+  if (noList) note = t('mode.noFeed');
+  return { text: found, bad: false, note, tried: [], askFeed: !!chosen || noList };
 }

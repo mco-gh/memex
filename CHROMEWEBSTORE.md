@@ -11,7 +11,7 @@ All file paths here are inside `/Users/mco/p/mco.dev/apps/memex`.
 ## Before you start (once, for both stores)
 
 **1. Check the ZIPs.** You need `dist/memex-chrome.zip` and `dist/memex-firefox.zip`,
-version 0.8.1. `dist/` isn't in git, so if it's missing or out of date, either run
+version 0.9.0. `dist/` isn't in git, so if it's missing or out of date, either run
 `scripts/package-extension.sh` in this folder, or download both ZIPs from
 https://github.com/mco-gh/memex/releases/latest (they're the same files).
 
@@ -65,7 +65,7 @@ FEATURES
 • Remove: take an article that Memex suggested out of your suggestions, right from the toolbar button.
 • Whole-article summaries at mco.dev/memex: some sites don't let Claude open their articles. Allow Memex to read one of those sites, and when you press Summarize in your library the article opens in a background tab, as you'd see it yourself, just long enough to read it.
 • Share: send an article's title and link to someone from your device's share menu, or copy the link, without having to save it first. Your tags and note are never included.
-• Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night.
+• Watch this site: one click adds the site, and any RSS feed it advertises, to the list Memex checks every night. Tick "Every new article" to subscribe to a blog or a Substack: everything it publishes then shows up in Discover, not just the best matches.
 • Your library at mco.dev/memex: search titles, tags, notes and article text, filter by tag or site, and see what's similar to any article.
 • Discover: every night a job in your own GitHub account reads what's new on the sites you watch and suggests the articles closest in meaning to the ones you saved. Tomorrow's picks learn from everything you save.
 
@@ -239,6 +239,15 @@ Only wording changes: on a suggested article, the popup's button says
 2. **Store listing**: replace the description with the one above.
 3. **Submit for review.** Privacy and test instructions stay the same.
 
+## Updating to 0.9.0
+
+New: a checkbox under **Watch this site** subscribes to the site (every new article, not just
+the best matches), and the popup says when an article comes from a subscription. No new permissions.
+
+1. **Package → Upload new package**: `dist/memex-chrome.zip`.
+2. **Store listing**: replace the description with the one above.
+3. **Submit for review.** Privacy and test instructions stay the same.
+
 ## Future versions
 
 Bump `version` in `extension/manifest.json`, run `scripts/package-extension.sh`, upload
@@ -251,6 +260,7 @@ email-like address.)
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 0.9.0 | 2027-01-02 | Subscribe to a site: every new article, not just the best matches | Not submitted yet |
 | 0.8.1 | 2026-12-31 | Remove instead of Not for me in the popup: it no longer affects what Discover picks | Published 2027-01-02 |
 | 0.8.0 | 2026-12-31 | Reads whole articles for the web app's summaries, on sites the user allows; Not for me in the popup | Published 2027-01-01, superseded by 0.8.1 |
 | 0.7.0 | 2026-12-30 | Summaries are saved with the article, in the extension and the web app | Published 2026-12-31, superseded by 0.8.0 |
